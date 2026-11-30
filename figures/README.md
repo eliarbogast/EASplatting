@@ -244,7 +244,8 @@ Colors: NSGA-II blue, MAP-Elites aqua, random orange, sweeps gray.
 - **Slide-ready now:** `compare.png` (one-slide summary), any `runs/*/plots.png` (method detail), `runs/*/renders.jpg` and `images/` (what it looks like; the robust-setting
   strip per scene is the natural hero image), the tables above (note the comparability caveats).
 - **Worth making (not done), best first:**
-  (Items 1 and 2: `python -m easplatting.viz.orbit` now makes the video with a removed-only panel; not rendered yet, waiting for the full-res runs.)
+  (Items 1 and 2: done for bonsai on 2026-11-30, `python -m easplatting.viz.orbit --run results/weighted/bonsai [--path flythrough]` writes
+  `orbit.mp4` / `flythrough.mp4` into the run folder; videos are not committed. The video shows the single smallest genome (38.2 % kept), not the seed mean.)
   1. Side-by-side orbit video, unpruned vs best genome on the same camera path, with a "kept 48%, 40.0 dB" overlay (needs GPU; build on bonsai / counter first, add garden / bicycle once settled).
   2. "What got removed": removed-only render and error x5 next to the final render, plus a top-down kept/removed plot (the `viewer.py` modes already render these).
   3. Wipe slider or steps 100 -> 70 -> 50 -> 40 % kept; threshold-sweep GIF (opacity 0 -> 0.2).
