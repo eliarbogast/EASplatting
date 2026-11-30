@@ -5,10 +5,59 @@ Every `python -m easplatting.runs.experiment` run publishes its figure here auto
 `runs/<run>/` (one folder per run: `plots.png` the standard 4-panel plot, `renders.jpg` the render overview, `summary.json`) and refreshes `compare.png`.
 **Layout:** `runs/` holds the main results, the full-resolution runs (`*_res1_sres1` = main, `*_res1` = ablation; per-view JPEGs in `images/`).
 `runs_halfres/` holds the earlier half-resolution runs (`*_4g`, `*_4g_v32_w35*`, the importance-score variants and the `*_front_*` runs); they are kept for the history of the search, not as headline numbers.
+`weighted/<scene>/` and `loso/<scene>/` hold the `summary.json` of the weighted-genome and transfer runs (tables: `python scripts/runs/summarize_weighted.py`).
 **Commit this folder with each run** (`results/` is git-ignored; the per-evaluation `log.jsonl` stays there).
 Regenerate everything from `results/`: `python -m easplatting.viz.plot_run --all`.
 
-> **Read the "Full-resolution fitness" section first:** everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
+> **Latest: the weighted-feature genome (first section below).** For the 4-gene results read "Full-resolution fitness" before the older tables: everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
+
+## Weighted-feature genome, full-res protocol (2026-11-30; `weighted/<scene>/`, `loso/<scene>/`)
+Genome: one weight per per-Gaussian feature rank (10 features, with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views,
+mean >= 40 dB and worst view >= 35 dB, no margin. 1,312 evaluations per run. `scripts/runs/run_main_plan.sh` reproduces it.
+
+**A. One scene: % of Gaussians kept (lower is better), mean ± std over seeds.** In brackets: the same runs cut off at 672 evaluations, the 4-gene budget.
+
+| Scene | CMA-ES, 10 seeds | GA, 10 seeds | Random, 5 seeds | 4-gene CMA-ES | 1-D sweep on `max` |
+|---|---|---|---|---|---|
+| bonsai | **39.6 ± 0.8** (41.7) | 43.1 ± 1.8 (46.7) | 51.0 ± 3.3 (52.4) | 52.1 | 52.0 |
+| counter | **37.1 ± 0.4** (38.9) | 40.6 ± 1.7 (45.4) | 47.6 ± 2.8 (51.8) | 44.1 | 44.0 |
+| garden | **50.9 ± 0.7** (52.9) | 52.9 ± 1.0 (56.9) | 56.3 ± 0.7 (61.4) | 57.8 | 57.1 |
+| bicycle | **51.3 ± 0.7** (52.7) | 53.2 ± 1.0 (55.7) | 56.7 ± 0.8 (62.3) | 55.7 | 55.6 |
+
+- **The richer genome beats the 1-D sweep and the 4-gene genome on all four scenes:** CMA-ES by 4-12 points, GA by 2-9 points.
+- **CMA-ES < GA < random on every scene** (one-sided Mann-Whitney, p <= 0.0007).
+- **The budget matters for the GA.** At 672 evaluations CMA-ES still beats the sweep everywhere, but the GA only does clearly on bonsai (it loses on counter, ties on garden and bicycle).
+- The 40 / 35 dB floors hold on the fitness views in every run (that is what "feasible" means).
+
+**B. Held-out test views: mean / worst PSNR vs unpruned (dB, averaged over seeds), and runs holding both floors there.**
+
+| Scene | CMA-ES | GA | Random | 1-D sweep |
+|---|---|---|---|---|
+| bonsai | 40.0 / **31.4** (0/10) | 40.4 / **32.3** (0/10) | 43.7 / 34.5 (1/5) | 39.9 / 38.1 |
+| counter | 40.3 / 36.8 (10/10) | 40.4 / 36.3 (8/10) | 43.6 / 39.0 (5/5) | 40.0 / 36.9 |
+| garden | 40.0 / **34.1** (1/10) | 40.3 / **34.2** (2/10) | 41.5 / 36.8 (4/5) | 39.8 / 35.9 |
+| bicycle | 39.0 / 37.3 (0/10) | 40.1 / 37.6 (6/10) | 42.5 / 39.9 (4/5) | 39.4 / 36.7 |
+
+- **On bonsai and garden the evolved genomes miss the worst-view floor on new viewpoints**; on counter and bicycle they hold it. Part of the size gain on the first two is bought with held-out quality.
+- The sweep holds the worst-view floor on all four, but misses the 40 dB mean slightly (by 0.04-0.6 dB). Bicycle CMA-ES misses the mean by about 1 dB.
+- Random search passes more often because it keeps more Gaussians.
+
+**C. Leave-one-scene-out (3 seeds): evolve on three scenes, apply to the fourth. % kept on the unseen scene.**
+*As is* = nothing searched on it. *Re-fit* = evolved weights kept, only the cutoff bisected on its fitness views (12 evaluations).
+† = misses the floors on the unseen scene's fitness views.
+
+| Unseen scene | its own sweep | its own CMA-ES / GA | as is: one cutoff / CMA-ES / GA | re-fit: CMA-ES / GA |
+|---|---|---|---|---|
+| bonsai | 52.0 | 39.6 / 43.1 | 57.1 / 51.3 / 54.6 | 43.5 / 46.9 |
+| counter | 44.0 | 37.1 / 40.6 | 57.1 / 52.2 / 54.0 | 46.8 / 41.0 |
+| garden | 57.1 | 50.9 / 52.9 | 55.6† / 51.8 / 54.6 | 50.9 / 53.9 |
+| bicycle | 55.6 | 51.3 / 53.2 | 57.1 / 50.9† / 55.3† | 52.4 / 57.4 |
+
+- **With the cutoff re-fit, borrowed weights beat the scene's own 1-D sweep in 6 of 8 cases** (not counter CMA-ES, not bicycle GA). 3 seeds, no significance tests; seeds spread widely on counter (CMA-ES 43.8-51.7).
+- The gap to evolving on the scene itself ranges from 0.1 to 9.6 points.
+- **As is,** evolved genomes keep fewer Gaussians than one transferred cutoff in every case, but miss the floors on bicycle. The shared cutoff is set by the hardest training scene, so it is often far from the unseen scene's best (counter: 52-57 % vs its own 44).
+- "Unseen" means no search on it: its features still come from its own train views (`fisher` also uses its photos).
+- Held-out test floors after the re-fit (CMA-ES / GA, of 3): bonsai 0 / 1, counter 3 / 1, garden 0 / 0, bicycle 3 / 2.
 
 ## Weighted-feature genome: GA variants on bonsai (2026-11-29; full-res protocol; `weighted_tune/bonsai/summary.json`)
 Genome: weights over 10 per-Gaussian feature ranks (with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB,
@@ -28,7 +77,7 @@ worst >= 35 dB, 1,312 evaluations per run. **Bonsai only, 3 seeds, no significan
 
 - **No variant beat the original GA**, so `ga` stays. Crossover and step-size changes move the mean by 0-2 points (within noise), except the small step 0.03, which is clearly worse.
 - CMA-ES keeps ~2.4 points fewer than the best GA.
-- Every evolved genome is about 10-12 points under the 1-D sweep, **but misses the 35 dB worst-view floor on the test views** (31-34 dB), while the sweep holds it (38.1). Part of the size gain is bought with held-out quality.
+- On bonsai every evolved genome (bar `ga_cx003`) is about 8-12 points under the 1-D sweep, **but misses the 35 dB worst-view floor on the test views** (31-34 dB), while the sweep holds it (38.1). Part of the size gain is bought with held-out quality.
 
 ## Headline (2026-11-18; 4 genes, 3 seeds, 672 evals per GA/random run, sweeps 64 evals per gene)
 % of Gaussians kept (lower is better); quality is always measured against the unpruned render.
@@ -189,7 +238,9 @@ Colors: NSGA-II blue, MAP-Elites aqua, random orange, sweeps gray.
   barely beat a 1-D sweep (negative result); (3) an importance gene cuts the count by another ~25 points; (4) the mean-PSNR constraint hides
   badly damaged views, so we constrain the worst view too; (5) honest numbers: 51-66% kept at 40 dB mean / 35 dB worst; (6) negative result on the
   algorithm: the GA beats random search but not CMA-ES or a refined importance sweep (one basin), and the Pareto-front searchers (NSGA-II, MAP-Elites)
-  do not beat the sweep's own front; (7) next: a search space a sweep cannot cover (evolved importance score, per-region thresholds).
+  do not beat the sweep's own front; (7) a search space the sweep cannot cover (weights over 10 per-Gaussian features): CMA-ES 37-51 % kept,
+  4-12 points under the sweep on all four scenes, GA 2-9; (8) the weights transfer to an unseen scene once the cutoff is re-fit (6 of 8 cases);
+  (9) limit: on bonsai and garden the evolved genomes miss the worst-view floor on new viewpoints.
 - **Slide-ready now:** `compare.png` (one-slide summary), any `runs/*/plots.png` (method detail), `runs/*/renders.jpg` and `images/` (what it looks like; the robust-setting
   strip per scene is the natural hero image), the tables above (note the comparability caveats).
 - **Worth making (not done), best first:**

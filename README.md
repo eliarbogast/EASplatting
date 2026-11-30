@@ -7,7 +7,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 [NerfBaselines](https://nerfbaselines.github.io/mipnerf360) Mip-NeRF 360 protocol.
 (EA class project: Eli + Areeb.)
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat's own eval), an interactive viewer, and the EA with two genomes:
   - **4 genes** (opacity, max scale, max anisotropy, importance percentile), searched by GA, random, CMA-ES, NSGA-II, MAP-Elites and 1-D sweeps on bonsai, counter, garden and bicycle.
@@ -15,10 +15,12 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Main result so far (4 genes)** (full-res fitness and scores, mean PSNR >= 40 dB and worst view >= 35 dB vs the unpruned render, % of Gaussians kept by CMA-ES):
   bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7, against 64-73% for the best opacity-only threshold (10 seeds, all floors hold). The importance gene is the big win.
 - **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
-- **Weighted features:** earlier half-res exploration (two scenes, 2 seeds) went well past the sweep (bonsai 51 -> ~40 % kept). The full-res re-run is in progress;
-  first bonsai numbers (3 seeds): CMA-ES 39.7, GA 42.1, sweep 52.0 % kept, but the evolved genomes miss the worst-view floor on test views. No GA variant beat the original.
+- **Weighted features (full res, 2026-11-30):** beats the 1-D sweep on all four scenes. % kept by CMA-ES / GA vs the sweep: bonsai 39.6 / 43.1 vs 52.0,
+  counter 37.1 / 40.6 vs 44.0, garden 50.9 / 52.9 vs 57.1, bicycle 51.3 / 53.2 vs 55.6 (10 seeds). CMA-ES < GA < random everywhere.
+  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views.
+- **Transfer:** weights evolved on three scenes, with only the cutoff re-fit on the fourth, beat that scene's own sweep in 6 of 8 cases (3 seeds).
 - **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
-- **Next:** finish the full-res weighted and leave-one-scene-out runs, then an FPS-aware objective, fine-tuned finals and talk visuals.
+- **Next:** close the held-out worst-view gap, then an FPS-aware objective, fine-tuned finals and talk visuals.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
 

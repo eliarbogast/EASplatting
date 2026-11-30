@@ -4,8 +4,8 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 (EA class project, Eli Arbogast + Areeb). A genome of thresholds → keep-mask over
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
-**Current phase: the EA is built and being evaluated** (4-gene results on four Mip-NeRF 360 scenes in `figures/README.md`). Now: the weighted-feature
-genome on the full-res protocol and leave-one-scene-out transfer (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+**Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
+`figures/README.md`). Next: the held-out worst-view gap (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
@@ -56,7 +56,7 @@ Elsewhere
 - `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
-- `scripts/runs/` `run_main_plan.sh` (the current study), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
+- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
 - `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
   in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
   ~17 MB/run). Commit it with every run.

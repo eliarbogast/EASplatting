@@ -5,7 +5,7 @@ Eli + Areeb. How to run things: [`RUNNING.md`](RUNNING.md). Results: [`figures/R
 Background and fitness-design options: [`BACKGROUND.md`](BACKGROUND.md) sections 5-8. The early open questions, the
 parked decisions and the first prototype are in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
 **Built and verified.** On a real GPU (RTX 5070 Ti): scene loading, cameras, rendering, metrics (match NerfBaselines and gsplat's own
 eval), the evaluation report, the interactive viewer, the threshold -> mask logic, data/setup/measurement scripts.
@@ -18,24 +18,23 @@ eval), the evaluation report, the interactive viewer, the threshold -> mask logi
 - tools: `runs/experiment.py`, `runs/front.py`, `runs/rescore.py`; figures, render strips, video and viewer in `viz/`.
 CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `requirements.txt` must list every third-party import).
 
-**Now (2026-11-29): weighted genome on the full-res protocol.**
-- Protocol: full-res fitness and scores, 32 views, mean >= 40 dB and worst view >= 35 dB, no extra margin; 1,312 evaluations per run.
-- `learned` is replaced by the repaired gate score `learned2` in the 10-feature set.
-- GA variants (crossover, self-adaptive / fixed / decaying step size) were compared on bonsai, 3 seeds: none beat the original `ga`
-  (42.1 % kept; CMA-ES 39.7, sweep 52.0), so `ga` stays. Table in `figures/README.md`.
-- Running (`scripts/runs/run_main_plan.sh`, about 7 h): single-scene sweep, CMA-ES and `ga` at 10 seeds, random at 5; then leave-one-scene-out
-  sweep, CMA-ES and `ga` at 3 seeds (random left out for now). More seeds can be added later; finished runs are skipped.
-- Watch: on bonsai the evolved genomes' worst TEST view is 31-34 dB although the 35 dB floor holds on the fitness views (held-out poses); the sweep's is 38.
+**Done 2026-11-30: weighted genome on the full-res protocol** (tables in `figures/README.md`, first section; `scripts/runs/run_main_plan.sh`).
+- Protocol: full-res fitness and scores, 32 views, mean >= 40 dB and worst view >= 35 dB, no margin; 1,312 evaluations per run; `learned2` replaces `learned`.
+- GA variants (crossover, self-adaptive / fixed / decaying step size), bonsai, 3 seeds: none beat the original `ga`, so `ga` stayed.
+- CMA-ES / GA keep 4-12 / 2-9 points fewer Gaussians than the 1-D sweep on all four scenes (10 seeds); CMA-ES < GA < random (p <= 0.0007).
+  This is the setting where evolutionary search earns its place over the sweep, with CMA-ES ahead of the GA.
+- Held out: bonsai and garden evolved genomes miss the 35 dB worst floor on test views; counter and bicycle hold it.
+- Leave-one-scene-out (3 seeds): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
 
 **Results so far** (details and caveats in `figures/README.md`):
 - The importance gene is the big win: 43-51% kept (mean PSNR >= 40 dB) vs 65-74% for the best opacity threshold; once the worst view is
   constrained (>= 35 dB) the honest number is 51-66%.
-- The EA does not earn its place yet: the GA beats random search by 9-21 points but loses to CMA-ES and the refined 1-D importance sweep on every
+- (4 genes) The EA does not earn its place here: the GA beats random search by 9-21 points but loses to CMA-ES and the refined 1-D importance sweep on every
   scene (one basin, reached by a single importance cutoff). NSGA-II and MAP-Elites lose to the importance sweep's own front.
 - **Half-res fitness over-reports quality (2026-11-20).** Re-scoring the main runs' genomes at full res shows the 40 / 35 dB floors fail on counter, garden and bicycle
   (garden worst view 29 dB, bicycle 27 dB). Evolving on full-res fitness views (10 seeds) costs +1 point kept indoors and +11 to +13 outdoors; importance beats opacity by 20-23 points on bonsai and
   counter but only 6 on bicycle and ~2 (a tie) on garden. GA < random everywhere and CMA-ES < GA, CMA-ES ties the refined sweep. **Full-res fitness is now the main setting** (`experiment.py --fit-scale 1`); on garden / bicycle full-res importance scores (`--score-scale 1`) are needed too (CMA-ES: bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7 % kept; all runs hold both floors at full res).
-- **Harder-search branch** (`explore/harder-search-2026-11-19`, not merged; bonsai + counter only, half-res fitness, 2 seeds, no significance tests; write-up in that branch's `figures/README.md`):
+- **Harder-search branch** (superseded by the full-res runs above; `explore/harder-search-2026-11-19`, not merged; bonsai + counter only, half-res fitness, 2 seeds, no significance tests; write-up in that branch's `figures/README.md`):
   - A genome of weights over 10 per-Gaussian feature ranks (max, opacity, volume, views, camdist, sum, density, lg, fisher, learned) plus per-region cutoffs contains the 1-D sweep and goes past it:
     bonsai 51.0 -> ~40 % kept, counter 42.7 -> ~37. Random search does not find it, GA and CMA-ES do (CMA-ES better by 1-3 points, no warm start needed). This is the first setting where the EA earns its place.
   - Evolved genomes miss the floors on held-out views (bonsai: new poses; counter: half-res fitness vs full-res test, fixed by a +1 dB margin).
@@ -43,11 +42,6 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
   - Features added later (tail, edge, footprint, depth, knn, scale / anisotropy, leave-out) were within noise: the set is saturated. Fixing the gate learner (loss rescale) and a Jacobian Fisher score still left them weak (good mean, bad worst view).
   - FPS: 1.3-1.6x at ~40 % kept; Gaussian count is a poor speed proxy (opacity pruning is faster at equal count).
 - The `learned` and `fisher` scores failed in this simple form (worse than opacity alone), so there is no honest comparison with published scores yet.
-
-**2026-11-29 (code ready, runs pending):** the weighted-feature genome was rewritten for the full-res protocol (`weighted.py`), with `learned` replaced by the
-repaired gate score `learned2`; leave-one-scene-out transfer (`loso.py`) is staged; `ea.py` has optional crossover and self-adaptive or decaying step size
-(off by default, old results unchanged). GA variants are compared on bonsai only, so the other three scenes are the test of the chosen one. Next steps 1
-and 5 below are these runs.
 
 ## Decisions already made
 - **Renderer: gsplat 1.5.3** (latest release; 1.6.0 on main is unreleased with a different trainer API). Batched
@@ -72,10 +66,10 @@ and 5 below are these runs.
 
 ## Next steps (in order)
 0. **Done 2026-11-20: importance scores at full res** (`--score-scale 1`) recover garden 63.1 -> 57.8 and bicycle 65.0 -> 55.7 % kept (CMA-ES) and restore the importance-over-opacity gap (-7 / -16). Indoors it makes no difference (counter 44.0 -> 44.1, bonsai 49.9 -> 52.1), so full-res scores are the main protocol on all four scenes (CMA-ES 52.1 / 44.1 / 57.8 / 55.7). Open: mixed fitness (full-res worst-view check only), 0.75 resolution for cost.
-1. **Weighted-feature genome on the main protocol** (running, see above): all four scenes, Mann-Whitney against CMA-ES and random, compared with CMA-ES on 4 genes and the refined sweep. Depth shells and the extra features are dropped.
-   The code was rewritten on `main`, so the exploration branch is not merged; it stays as the record of the half-res study.
-2. **Leave-one-scene-out** (`runs/loso.py`, after step 1): evolve on three scenes, apply to the fourth, as is and with only the cutoff re-fit, against a transferred `max` cutoff and the per-scene result. The held-out scene still needs its features from its own train views (`fisher` uses photos).
-3. **Held-out worst view:** floors hold on the fitness views but not on new poses; try a margin (`--tau 41 --worst-tau 36`) or more fitness views.
+1. **Done 2026-11-30: weighted-feature genome on the main protocol** and **leave-one-scene-out** (see Status). The code was rewritten on `main`, so the
+   exploration branch is not merged; it stays as the record of the half-res study.
+2. **Held-out worst view** (the main open weakness): try a margin (`--tau 41 --worst-tau 36`, saved to separate folders) or more fitness views, bonsai and garden first.
+3. **Firm up transfer:** 10 seeds for leave-one-scene-out, add random search there, and test the "6 of 8" result.
 4. **FPS-aware objective.** Measured on the branch: 1.3-1.6x at ~40 % kept, and count is a poor proxy (opacity pruning is faster at equal count). Add FPS or a render-cost term to the size objective and report it in the main tables.
 5. **Fine-tune finals only** and a byte-size objective (SH-degree gene) for comparison with LightGaussian-style numbers (`lg` is our baseline, no fine-tune).
 6. **Final study design:** 20-30 seeds on the winning comparison, with the Mann-Whitney / Wilcoxon tests from `BACKGROUND.md` section 8.
@@ -203,10 +197,10 @@ badly damaged view (see `figures/README.md`), so also constrain the worst; a min
 ## Open questions
 Most early questions were answered by the experiments; the list and answers are in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 Still open:
-1. **Size in bytes?** Needs an SH-degree-cap gene and the byte-size objective (next step 4).
+1. **Size in bytes?** Needs an SH-degree-cap gene and the byte-size objective (next step 5).
 2. **Fine-tune after pruning?** Strictly training-free is cheaper and cleaner; fine-tuning matches LP-3DGS / Speedy-Splat. *Lean:* prune-only in the loop,
    optional fine-tune of the final solution, reported separately (~1-1.5 min per solution).
-3. **Transfer:** does a genome evolved on one scene work on another? Cheap to test, a stronger story than per-scene numbers.
+3. **Transfer:** tested 2026-11-30 with 3 seeds (`figures/README.md`, table C); is it strong enough to claim, and with how many seeds (next step 3)?
 4. **Which comparison gets the 20-30 seeds** (next step 6), and is it fine to report that CMA-ES / a refined sweep match the GA on the current 4-gene space?
 5. **Fitness-floor values:** is 40 dB mean / 35 dB worst the right pair, or should every scene use `--allowed-loss`? (A fixed 40 dB means different real
    losses per scene, so kept % is not comparable across scenes or with papers.)
