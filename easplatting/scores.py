@@ -12,6 +12,7 @@ def learned_gates(
     batch_size=8,
     learning_rate=0.05,
     start=2.0,
+    normalize=False,
 ):
     # a keep gate per gaussian, learned by gradient descent: the gated render must
     # match the unpruned render and every open gate costs something
@@ -38,6 +39,9 @@ def learned_gates(
             gradient = torch.autograd.grad(error, logits, retain_graph=True)[0]
             sparsity = gradient.abs()[gradient != 0].median()
         loss = error + sparsity * torch.sigmoid(logits).sum()
+        if normalize:
+            # gradients are far below adam's eps (1e-8): rescale to order 1
+            loss = loss / sparsity
 
         optimizer.zero_grad()
         loss.backward()

@@ -35,7 +35,9 @@ class RangeHandler(BaseHTTPRequestHandler):
                 self.send_error(416)
                 return
             self.send_response(206)
-            self.send_header("Content-Range", f"bytes {start}-{len(PAYLOAD) - 1}/{len(PAYLOAD)}")
+            self.send_header(
+                "Content-Range", f"bytes {start}-{len(PAYLOAD) - 1}/{len(PAYLOAD)}"
+            )
         else:
             self.send_response(200)
         body = PAYLOAD[start:]
@@ -58,11 +60,11 @@ def test_download_and_resume(server, tmp_path):
     download(f"{server}/f", out, quiet=True)
     assert out.read_bytes() == PAYLOAD
 
-    out.write_bytes(PAYLOAD[:123_456])                       # partial file -> resumes
+    out.write_bytes(PAYLOAD[:123_456])  # partial file -> resumes
     download(f"{server}/f", out, quiet=True)
     assert out.read_bytes() == PAYLOAD
 
-    download(f"{server}/f", out, quiet=True)                 # already complete (416) -> untouched
+    download(f"{server}/f", out, quiet=True)  # already complete (416) -> untouched
     assert out.read_bytes() == PAYLOAD
 
 
@@ -77,7 +79,11 @@ def test_server_without_range_restarts(server, tmp_path):
 def test_cli_exit_codes(server, tmp_path):
     cmd = [sys.executable, str(ROOT / "scripts" / "download.py"), "get", "-q"]
     ok = subprocess.run(cmd + [f"{server}/f", str(tmp_path / "a.bin")])
-    bad = subprocess.run(cmd + [f"{server}/missing", str(tmp_path / "b.bin")], capture_output=True, text=True)
+    bad = subprocess.run(
+        cmd + [f"{server}/missing", str(tmp_path / "b.bin")],
+        capture_output=True,
+        text=True,
+    )
     assert ok.returncode == 0 and bad.returncode == 1 and "404" in bad.stderr
 
 
@@ -90,8 +96,10 @@ def test_unzip_overwrite_modes(tmp_path):
     (dest / "d").mkdir(parents=True)
     (dest / "d" / "one.txt").write_text("old")
 
-    assert unzip(z, dest, overwrite=False) == 1              # only two.txt is extracted
-    assert (dest / "d" / "one.txt").read_text() == "old" and (dest / "two.txt").read_text() == "new"
+    assert unzip(z, dest, overwrite=False) == 1  # only two.txt is extracted
+    assert (dest / "d" / "one.txt").read_text() == "old" and (
+        dest / "two.txt"
+    ).read_text() == "new"
     unzip(z, dest, overwrite=True)
     assert (dest / "d" / "one.txt").read_text() == "new"
 
@@ -99,7 +107,7 @@ def test_unzip_overwrite_modes(tmp_path):
 def make_zip(path, force_zip64):
     files = {
         "bonsai/sparse/0/cameras.bin": os.urandom(1000),
-        "bonsai/images_2/a.jpg": b"A" * 300_000,                    # compressible -> deflate
+        "bonsai/images_2/a.jpg": b"A" * 300_000,  # compressible -> deflate
         "bonsai/images_2/b.jpg": os.urandom(50_000),
         "bonsai/images/a.jpg": os.urandom(10),
         "garden/sparse/0/cameras.bin": os.urandom(10),
@@ -124,22 +132,45 @@ def test_extract_prefixes_zip64_and_resume(tmp_path, monkeypatch):
         files = make_zip(zp, z64)
         if z64:
             raw = zp.read_bytes()
-            assert b"PK\x06\x06" in raw and b"PK\x06\x07" in raw         # zip64 EOCD + locator present
+            assert (
+                b"PK\x06\x06" in raw and b"PK\x06\x07" in raw
+            )  # zip64 EOCD + locator present
         src = Source(str(zp))
         members = central_directory(src)
         assert {m["name"] for m in members} == set(files)
-        sel = [m for m in members if m["name"].startswith(("bonsai/sparse/", "bonsai/images_2/"))]
+        sel = [
+            m
+            for m in members
+            if m["name"].startswith(("bonsai/sparse/", "bonsai/images_2/"))
+        ]
         out = tmp_path / f"out{int(z64)}"
-        assert sum(extract(src, m, out) for m in sel) == sum(len(files[m["name"]]) for m in sel)
+        assert sum(extract(src, m, out) for m in sel) == sum(
+            len(files[m["name"]]) for m in sel
+        )
         for m in sel:
             assert (out / m["name"]).read_bytes() == files[m["name"]]
-        assert not (out / "bonsai/images/a.jpg").exists() and not (out / "garden").exists()
-        assert sum(extract(src, m, out) for m in sel) == 0            # resume: nothing re-downloaded
+        assert (
+            not (out / "bonsai/images/a.jpg").exists() and not (out / "garden").exists()
+        )
+        assert (
+            sum(extract(src, m, out) for m in sel) == 0
+        )  # resume: nothing re-downloaded
 
 
 def test_cli_list(tmp_path):
     zp = tmp_path / "t.zip"
     make_zip(zp, False)
-    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "download.py"), "zip-members", str(zp),
-                        "--list", "--prefix", "bonsai/"], capture_output=True, text=True)
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "download.py"),
+            "zip-members",
+            str(zp),
+            "--list",
+            "--prefix",
+            "bonsai/",
+        ],
+        capture_output=True,
+        text=True,
+    )
     assert r.returncode == 0 and "selected 4" in r.stdout

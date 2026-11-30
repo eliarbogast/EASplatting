@@ -2,14 +2,9 @@
 
     python -m easplatting.front --scene bonsai --views 32 --importance max
 
-Every method logs every evaluation as (kept, mean PSNR, worst-view PSNR, importance
-share). Quality is the worst fitness-view PSNR (--quality mean for the mean), clipped to
-[20, 60] dB. A front is the non-dominated set of (kept, quality) over a run's
-evaluations. Hypervolume is the area it dominates up to the reference point (kept = 1,
-quality = 20 dB) divided by the whole box, so 1.0 would mean nothing kept at 60 dB.
-MAP-Elites keeps the best quality per cell of (kept, importance share).
-Output: results/<scene>_front_v<views>[_i<mode>]/ with log.jsonl and summary.json, then
-plot_front.publish_front() copies front.png and summary.json into figures/runs/.
+Quality is the worst-view PSNR (--quality mean for the mean), clipped to [20, 60] dB.
+Hypervolume 1.0 would mean nothing kept at 60 dB.
+Writes results/<scene>_front_v<views>/ and publishes front.png into figures/runs/.
 """
 
 import argparse

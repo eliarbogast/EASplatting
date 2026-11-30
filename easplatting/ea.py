@@ -14,6 +14,9 @@ def evolutionary_algorithm(
     mutation_size=0.1,
     tournament_size=4,
     num_tournament_winners=2,
+    crossover_rate=0.0,
+    self_adaptive=False,
+    final_mutation_size=None,
 ):
 
     # initialize record keeping
@@ -32,6 +35,7 @@ def evolutionary_algorithm(
     population = []
     for i in range(num_parents):
         population.append(Individual(fitness_function, genome_length))
+        population[i].mutation_size = mutation_size
 
     # get population fitness
     for i in range(len(population)):
@@ -45,9 +49,34 @@ def evolutionary_algorithm(
             parent1 = np.random.choice(population)
             child1 = copy.copy(parent1)  # shallow: mutation assigns a new genome array
 
+            # uniform crossover: each gene comes from one of two parents
+            if crossover_rate > 0 and np.random.rand() < crossover_rate:
+                parent2 = np.random.choice(population)
+                from_parent2 = np.random.rand(genome_length) < 0.5
+                child1.genome = np.where(from_parent2, parent2.genome, parent1.genome)
+                child1.mutation_size = np.sqrt(
+                    parent1.mutation_size * parent2.mutation_size
+                )
+
+            # self adaptation: the step size is inherited and mutates too
+            if self_adaptive:
+                child1.mutation_size = np.clip(
+                    child1.mutation_size
+                    * np.exp(np.random.randn() / np.sqrt(genome_length)),
+                    0.001,
+                    0.5,
+                )
+
+            # decay: the step size shrinks smoothly to its final value
+            if final_mutation_size is not None:
+                progress = generation_num / max(total_generations - 1, 1)
+                shrink = (final_mutation_size / mutation_size) ** progress
+                child1.mutation_size = mutation_size * shrink
+
             # mutation
             child1.genome = np.clip(
-                child1.genome + (np.random.rand(genome_length) * 2 - 1) * mutation_size,
+                child1.genome
+                + (np.random.rand(genome_length) * 2 - 1) * child1.mutation_size,
                 0,
                 1,
             )

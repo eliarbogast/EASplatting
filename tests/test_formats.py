@@ -8,12 +8,27 @@ import numpy as np
 import torch
 from PIL import Image
 
-from easplatting.cameras import Cameras, evenly_spaced, frustum_check, load_cameras, load_colmap, load_image, split_indices
+from easplatting.cameras import (
+    Cameras,
+    evenly_spaced,
+    frustum_check,
+    load_cameras,
+    load_colmap,
+    load_image,
+    split_indices,
+)
 from conftest import F, H, N_CAMS, W, write_colmap
-from easplatting.gs_loader import activate, bytes_per_gaussian, load_ply, load_scene, prune, save_ply
+from easplatting.gs_loader import (
+    activate,
+    bytes_per_gaussian,
+    load_ply,
+    load_scene,
+    prune,
+    save_ply,
+)
 
+# scenes
 
-# ------------------------------------------------------------------ scenes
 
 def test_ply_roundtrip_and_activation(tmp_path, raw_scene):
     save_ply(raw_scene, tmp_path / "s.ply")
@@ -28,12 +43,13 @@ def test_ply_roundtrip_and_activation(tmp_path, raw_scene):
 
 
 def test_ply_sh_layout_is_channel_major(tmp_path, raw_scene):
-    """f_rest_0..14 must be the R channel of SH bands 1..15 (Inria / gsplat convention)."""
+    # f_rest_0..14 must be the R channel of SH bands 1..15 (Inria / gsplat convention).
     save_ply(raw_scene, tmp_path / "s.ply")
     from plyfile import PlyData
+
     v = PlyData.read(str(tmp_path / "s.ply"))["vertex"]
-    assert np.allclose(v["f_rest_0"], raw_scene["shN"][:, 0, 0].numpy())   # band 1, R
-    assert np.allclose(v["f_rest_1"], raw_scene["shN"][:, 1, 0].numpy())   # band 2, R
+    assert np.allclose(v["f_rest_0"], raw_scene["shN"][:, 0, 0].numpy())  # band 1, R
+    assert np.allclose(v["f_rest_1"], raw_scene["shN"][:, 1, 0].numpy())  # band 2, R
     assert np.allclose(v["f_rest_15"], raw_scene["shN"][:, 0, 1].numpy())  # band 1, G
 
 
@@ -53,20 +69,34 @@ def test_prune_keeps_non_tensor_fields(raw_scene):
     assert p["means"].shape[0] == int(m.sum()) and p["sh_degree"] == 3
 
 
-# ----------------------------------------------------------------- cameras
+# cameras
+
 
 def test_colmap_bin_and_txt_agree(tmp_path, ring_c2ws):
     write_colmap(tmp_path / "b", ring_c2ws, factor_dirs=("images", "images_2"))
-    write_colmap(tmp_path / "t", ring_c2ws, factor_dirs=("images", "images_2"), text=True)
-    cb, ct = load_colmap(tmp_path / "b", images="images_2"), load_colmap(tmp_path / "t", images="images_2")
+    write_colmap(
+        tmp_path / "t", ring_c2ws, factor_dirs=("images", "images_2"), text=True
+    )
+    cb, ct = load_colmap(tmp_path / "b", images="images_2"), load_colmap(
+        tmp_path / "t", images="images_2"
+    )
     assert cb.names == sorted(cb.names) and len(cb) == N_CAMS
-    assert torch.allclose(cb.viewmats, ct.viewmats, atol=1e-5) and torch.allclose(cb.Ks, ct.Ks)
+    assert torch.allclose(cb.viewmats, ct.viewmats, atol=1e-5) and torch.allclose(
+        cb.Ks, ct.Ks
+    )
     # images_2: intrinsics scaled by the ACTUAL image size
     assert cb.size == (W // 2, H // 2)
-    assert abs(cb.Ks[0, 0, 0] - F / 2) < 1e-3 and abs(cb.Ks[0, 0, 2] - (W / 2 + 3) / 2) < 1e-3
+    assert (
+        abs(cb.Ks[0, 0, 0] - F / 2) < 1e-3
+        and abs(cb.Ks[0, 0, 2] - (W / 2 + 3) / 2) < 1e-3
+    )
     # poses: world->camera, OpenCV, matching what we wrote
-    assert torch.allclose(cb.viewmats[0], torch.tensor(np.linalg.inv(ring_c2ws[0])).float(), atol=1e-5)
-    assert torch.allclose(cb.centers()[3], torch.tensor(ring_c2ws[3][:3, 3]).float(), atol=1e-5)
+    assert torch.allclose(
+        cb.viewmats[0], torch.tensor(np.linalg.inv(ring_c2ws[0])).float(), atol=1e-5
+    )
+    assert torch.allclose(
+        cb.centers()[3], torch.tensor(ring_c2ws[3][:3, 3]).float(), atol=1e-5
+    )
 
 
 def test_colmap_missing_image_folder_falls_back(colmap_scene):
@@ -84,7 +114,13 @@ def test_frustum_check_detects_wrong_convention(colmap_scene, ring_c2ws):
     good = load_colmap(d, images="images_2")
     assert frustum_check(pts, good).min() > 0.9
     # Using camera->world as if it were world->camera (a classic bug) -> nothing visible
-    bad = Cameras(good.names, torch.tensor(np.stack(ring_c2ws)).float(), good.Ks, good.widths, good.heights)
+    bad = Cameras(
+        good.names,
+        torch.tensor(np.stack(ring_c2ws)).float(),
+        good.Ks,
+        good.widths,
+        good.heights,
+    )
     assert frustum_check(pts, bad).max() < 0.05
 
 
@@ -93,8 +129,16 @@ def test_inria_and_exported_cameras_json(tmp_path, colmap_scene, ring_c2ws):
     ref = load_colmap(d, images="images")
     entries = []
     for i, c2w in enumerate(ring_c2ws):
-        e = dict(id=i, img_name=f"img_{i:03d}", width=W, height=H, position=c2w[:3, 3].tolist(),
-                 rotation=c2w[:3, :3].tolist(), fx=intr["fx"], fy=intr["fy"])
+        e = dict(
+            id=i,
+            img_name=f"img_{i:03d}",
+            width=W,
+            height=H,
+            position=c2w[:3, 3].tolist(),
+            rotation=c2w[:3, :3].tolist(),
+            fx=intr["fx"],
+            fy=intr["fy"],
+        )
         entries.append(e)
     # plain Inria file: principal point assumed at center, images found via --image-dir
     (tmp_path / "inria").mkdir()
@@ -104,11 +148,17 @@ def test_inria_and_exported_cameras_json(tmp_path, colmap_scene, ring_c2ws):
     assert ci.image_paths[0] is not None and ci.Ks[0, 0, 2] == W / 2
     # exported (export_gsplat_cameras.py) file: explicit cx/cy + image_path
     for e in entries:
-        e.update(cx=intr["cx"], cy=intr["cy"], image_path=str(d / "images" / f"{e['img_name']}.jpg"))
+        e.update(
+            cx=intr["cx"],
+            cy=intr["cy"],
+            image_path=str(d / "images" / f"{e['img_name']}.jpg"),
+        )
     (tmp_path / "exp").mkdir()
     (tmp_path / "exp" / "cameras.json").write_text(json.dumps(entries))
     ce = load_cameras(tmp_path / "exp" / "cameras.json")
-    assert torch.allclose(ce.Ks, ref.Ks, atol=1e-4) and all(p is not None for p in ce.image_paths)
+    assert torch.allclose(ce.Ks, ref.Ks, atol=1e-4) and all(
+        p is not None for p in ce.image_paths
+    )
 
 
 def test_blender_opengl_conversion(tmp_path, ring_c2ws):
@@ -117,15 +167,25 @@ def test_blender_opengl_conversion(tmp_path, ring_c2ws):
     frames = []
     for i, c2w in enumerate(ring_c2ws):
         gl = c2w.copy()
-        gl[:3, 1:3] *= -1                                    # OpenCV -> OpenGL
+        gl[:3, 1:3] *= -1  # OpenCV -> OpenGL
         frames.append(dict(file_path=f"./train/r_{i}", transform_matrix=gl.tolist()))
         Image.new("RGBA", (200, 200), (255, 0, 0, 128)).save(b / "train" / f"r_{i}.png")
-    (b / "transforms_train.json").write_text(json.dumps(dict(camera_angle_x=2 * math.atan(100 / F), frames=frames)))
+    (b / "transforms_train.json").write_text(
+        json.dumps(dict(camera_angle_x=2 * math.atan(100 / F), frames=frames))
+    )
     c = load_cameras(b)
     assert c.size == (200, 200) and abs(c.Ks[0, 0, 0] - F) < 1e-3
-    assert torch.allclose(c.viewmats, torch.tensor(np.stack([np.linalg.inv(m) for m in ring_c2ws])).float(), atol=1e-5)
+    assert torch.allclose(
+        c.viewmats,
+        torch.tensor(np.stack([np.linalg.inv(m) for m in ring_c2ws])).float(),
+        atol=1e-5,
+    )
     img = load_image(c.image_paths[0], background=(1, 1, 1))  # RGBA composited on white
-    assert img.shape == (200, 200, 3) and abs(img[0, 0, 0] - 1) < 1e-2 and abs(img[0, 0, 1] - 127 / 255) < 0.01
+    assert (
+        img.shape == (200, 200, 3)
+        and abs(img[0, 0, 0] - 1) < 1e-2
+        and abs(img[0, 0, 1] - 127 / 255) < 0.01
+    )
 
 
 def test_splits_match_llffhold8():

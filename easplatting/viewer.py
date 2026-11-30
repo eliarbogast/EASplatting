@@ -1,26 +1,10 @@
-"""
-viewer.py — interactive viser viewer for threshold-pruning a trained 3DGS scene.
+"""viewer.py — interactive viewer for threshold pruning (viser + nerfview, GPU).
 
-Drag the threshold sliders and watch Gaussians disappear, with live kept count, estimated size,
-render time and PSNR of the current view vs the unpruned render. Doubles as a sanity check of the
-mask logic and as a way to eyeball what the EA's thresholds do before running it.
+    python -m easplatting.viewer --scene point_cloud.ply --cameras data/360_v2/bonsai
+        --images images_2
 
-    python -m easplatting.viewer --scene pretrained/nb/gaussian-splatting/mipnerf360/bonsai/point_cloud.ply \
-        --cameras data/360_v2/bonsai --images images_2          # --cameras is optional
-    # then open http://localhost:8080
-    # Headless / cluster: binds to 127.0.0.1 only; from your laptop run
-    #   ssh -L 8080:<gpu-node>:8080 <login-host>     (or -L 8080:localhost:8080 <host> if you are on the node)
-
-Sliders threshold ACTIVATED values (sigmoid opacity, exp scale), in log10 space; the top/left end
-of each slider is "off" (keeps everything). A Gaussian is kept when ALL conditions pass:
-    opacity >= min_opacity  and  max(scale) <= max_scale  and  max(scale)/min(scale) <= max_anisotropy
-
-View modes: pruned | unpruned | removed only (what the thresholds delete) | error x5 (|pruned - unpruned|).
-
-Pass --cameras to get a "go to camera" dropdown (and a sensible start pose / up direction); a
-gsplat-trainer scene (.pt) needs the exported cameras.json, as everywhere else.
-
-Requires: viser and nerfview (installed with gsplat's trainer deps), a CUDA GPU.
+Open http://localhost:8080. It binds to 127.0.0.1 only (use ssh -L when remote).
+View modes: pruned, unpruned, removed only, error x5.
 """
 
 import argparse
@@ -33,7 +17,13 @@ import numpy as np
 import torch
 
 from easplatting.cameras import Cameras, load_cameras, split_indices
-from easplatting.gs_loader import activate, bytes_per_gaussian, load_scene, prune, save_ply
+from easplatting.gs_loader import (
+    activate,
+    bytes_per_gaussian,
+    load_scene,
+    prune,
+    save_ply,
+)
 from easplatting.metrics import psnr_fast
 from easplatting.render import render_views
 from easplatting.thresholds import gene_stats, keep_mask, slider_bounds
@@ -41,10 +31,11 @@ from easplatting.thresholds import gene_stats, keep_mask, slider_bounds
 VIEW_MODES = ("pruned", "unpruned", "removed only", "error x5")
 
 
-# ------------------------------------------------------------------------ rendering
+# rendering
+
 
 class ViewerState:
-    """Scene + current thresholds; shared between the GUI callbacks and the render thread."""
+    # Scene + current thresholds; shared between the GUI callbacks and the render thread.
 
     def __init__(self, raw, act, device):
         self.raw, self.act, self.device = raw, act, device
@@ -52,24 +43,28 @@ class ViewerState:
         self.bounds = slider_bounds(self.stats)
         self.n_total = act["means"].shape[0]
         self.mask = torch.ones(self.n_total, dtype=torch.bool, device=device)
-        self.thresholds = dict(min_opacity=0.0, max_scale=float("inf"), max_anisotropy=float("inf"))
+        self.thresholds = dict(
+            min_opacity=0.0, max_scale=float("inf"), max_anisotropy=float("inf")
+        )
         self.view_mode = "pruned"
         self.show_psnr = True
-        self._cache = (None, None, None)          # (mask it was built for, kept, removed)
+        self._cache = (None, None, None)  # (mask it was built for, kept, removed)
 
     def set_log_thresholds(self, op_log, scale_log, aniso_log):
         lo_op, hi_op = self.bounds["min_opacity"]
         _, hi_s = self.bounds["max_scale"]
         _, hi_a = self.bounds["max_anisotropy"]
         # slider ends mean "off": store those as no-op thresholds so saved JSONs read cleanly
-        th = dict(min_opacity=0.0 if op_log <= lo_op + 1e-6 else 10 ** op_log,
-                  max_scale=float("inf") if scale_log >= hi_s - 1e-6 else 10 ** scale_log,
-                  max_anisotropy=float("inf") if aniso_log >= hi_a - 1e-6 else 10 ** aniso_log)
+        th = dict(
+            min_opacity=0.0 if op_log <= lo_op + 1e-6 else 10**op_log,
+            max_scale=float("inf") if scale_log >= hi_s - 1e-6 else 10**scale_log,
+            max_anisotropy=float("inf") if aniso_log >= hi_a - 1e-6 else 10**aniso_log,
+        )
         self.thresholds = th
         self.mask = keep_mask(self.stats, **th)
 
     def splats(self):
-        """(mask, kept, removed) dicts for the current mask; rebuilt only when the mask changed."""
+        # (mask, kept, removed) dicts for the current mask; rebuilt only when the mask changed.
         mask = self.mask
         if self._cache[0] is not mask:
             self._cache = (mask, prune(self.act, mask), prune(self.act, ~mask))
@@ -83,8 +78,10 @@ def _sync(device):
 
 @torch.no_grad()
 def render_view(state, viewmat, K, W, H):
-    """One frame in the current view mode -> (H, W, 3) float in [0, 1], plus stats."""
-    cams = Cameras(names=["v"], viewmats=viewmat[None], Ks=K[None], widths=[W], heights=[H])
+    # One frame in the current view mode -> (H, W, 3) float in [0, 1], plus stats.
+    cams = Cameras(
+        names=["v"], viewmats=viewmat[None], Ks=K[None], widths=[W], heights=[H]
+    )
     mask, kept, removed = state.splats()
     mode, n_kept = state.view_mode, int(mask.sum())
 
@@ -93,41 +90,72 @@ def render_view(state, viewmat, K, W, H):
     if mode == "unpruned":
         img = render_views(state.act, cams)
     elif mode == "removed only":
-        img = render_views(removed, cams) if n_kept < state.n_total else torch.zeros(1, H, W, 3, device=state.device)
+        img = (
+            render_views(removed, cams)
+            if n_kept < state.n_total
+            else torch.zeros(1, H, W, 3, device=state.device)
+        )
     else:
         img = render_views(kept, cams)
     _sync(state.device)
-    ms = (time.perf_counter() - t0) * 1e3          # time of the image shown, not of the PSNR reference
+    ms = (
+        time.perf_counter() - t0
+    ) * 1e3  # time of the image shown, not of the PSNR reference
 
     db = None
     if mode in ("pruned", "error x5") and (state.show_psnr or mode == "error x5"):
         full = render_views(state.act, cams)
         db = float(psnr_fast(img, full, max_db=99.0)[0])
         if mode == "error x5":
-            img = ((img - full).abs().mean(-1, keepdim=True) * 5).clamp(0, 1).expand_as(img)
+            img = (
+                ((img - full).abs().mean(-1, keepdim=True) * 5)
+                .clamp(0, 1)
+                .expand_as(img)
+            )
     return img[0], dict(ms=ms, n_kept=n_kept, psnr=db)
 
 
-# ------------------------------------------------------------------------------ app
+# app
+
 
 def camera_to_viser(cams, i):
-    """Dataset camera i -> (position, wxyz, fov) for a viser client camera (OpenCV frame)."""
+    # Dataset camera i -> (position, wxyz, fov) for a viser client camera (OpenCV frame).
     import viser.transforms as vt
+
     c2w = torch.linalg.inv(cams.viewmats[i].double()).numpy()
     fy = float(cams.Ks[i][1, 1])
-    return c2w[:3, 3], vt.SO3.from_matrix(c2w[:3, :3]).wxyz, 2 * math.atan(cams.heights[i] / (2 * fy))
+    return (
+        c2w[:3, 3],
+        vt.SO3.from_matrix(c2w[:3, :3]).wxyz,
+        2 * math.atan(cams.heights[i] / (2 * fy)),
+    )
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--scene", required=True, help="point_cloud.ply or gsplat ckpt .pt")
-    ap.add_argument("--cameras", default=None, help="optional: COLMAP dir / cameras.json (camera jump + start pose)")
-    ap.add_argument("--images", default="images", help="COLMAP image folder (only used to size the cameras)")
-    ap.add_argument("--host", default="127.0.0.1",
-                    help="bind address; localhost by default so a shared cluster node doesn't expose the "
-                         "viewer to the network (use SSH port forwarding); 0.0.0.0 to expose it")
+    ap.add_argument(
+        "--cameras",
+        default=None,
+        help="optional: COLMAP dir / cameras.json (camera jump + start pose)",
+    )
+    ap.add_argument(
+        "--images",
+        default="images",
+        help="COLMAP image folder (only used to size the cameras)",
+    )
+    ap.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="bind address; localhost by default so a shared cluster node doesn't expose the "
+        "viewer to the network (use SSH port forwarding); 0.0.0.0 to expose it",
+    )
     ap.add_argument("--port", type=int, default=8080)
-    ap.add_argument("--out", default="results/viewer", help="where the save buttons write")
+    ap.add_argument(
+        "--out", default="results/viewer", help="where the save buttons write"
+    )
     args = ap.parse_args()
 
     import nerfview
@@ -138,13 +166,18 @@ def main():
     act = activate(raw)
     state = ViewerState(raw, act, device)
     n = state.n_total
-    print(f"Loaded {n:,} Gaussians (SH degree {act['sh_degree']}); serving on {args.host}:{args.port}")
+    print(
+        f"Loaded {n:,} Gaussians (SH degree {act['sh_degree']}); serving on {args.host}:{args.port}"
+    )
 
     cams = names = None
     if args.cameras:
         cams = load_cameras(args.cameras, images=args.images, split="all")
         _, test = split_indices(len(cams), 8)
-        names = [f"{nm}{' (test)' if i in set(test) else ''}" for i, nm in enumerate(cams.names)]
+        names = [
+            f"{nm}{' (test)' if i in set(test) else ''}"
+            for i, nm in enumerate(cams.names)
+        ]
 
     def render_fn(camera_state, render_tab_state):
         if render_tab_state.preview_render:
@@ -154,7 +187,7 @@ def main():
         viewmat = torch.from_numpy(camera_state.c2w).float().inverse().to(device)
         K = torch.from_numpy(camera_state.get_K((W, H))).float().to(device)
         img, info = render_view(state, viewmat, K, W, H)
-        if not hasattr(h, "psnr"):                 # GUI still being built
+        if not hasattr(h, "psnr"):  # GUI still being built
             return img.cpu().numpy()
         h.kept.value = f"{info['n_kept']:,} / {n:,} ({100 * info['n_kept'] / n:.1f}%)"
         h.size.value = f"{info['n_kept'] * bytes_per_gaussian(raw) / 1e6:.0f} MB of {n * bytes_per_gaussian(raw) / 1e6:.0f} MB"
@@ -166,16 +199,31 @@ def main():
     viewer = nerfview.Viewer(server=server, render_fn=render_fn, mode="rendering")
     gui, b = server.gui, state.bounds
 
-    class h:                       # GUI handles used by the render thread
+    class h:  # GUI handles used by the render thread
         pass
 
     with gui.add_folder("Pruning thresholds"):
-        s_op = gui.add_slider("min opacity (log10)", min=b["min_opacity"][0], max=b["min_opacity"][1],
-                              step=0.01, initial_value=b["min_opacity"][0])
-        s_sc = gui.add_slider("max scale (log10)", min=b["max_scale"][0], max=b["max_scale"][1],
-                              step=0.01, initial_value=b["max_scale"][1])
-        s_an = gui.add_slider("max anisotropy (log10)", min=b["max_anisotropy"][0], max=b["max_anisotropy"][1],
-                              step=0.01, initial_value=b["max_anisotropy"][1])
+        s_op = gui.add_slider(
+            "min opacity (log10)",
+            min=b["min_opacity"][0],
+            max=b["min_opacity"][1],
+            step=0.01,
+            initial_value=b["min_opacity"][0],
+        )
+        s_sc = gui.add_slider(
+            "max scale (log10)",
+            min=b["max_scale"][0],
+            max=b["max_scale"][1],
+            step=0.01,
+            initial_value=b["max_scale"][1],
+        )
+        s_an = gui.add_slider(
+            "max anisotropy (log10)",
+            min=b["max_anisotropy"][0],
+            max=b["max_anisotropy"][1],
+            step=0.01,
+            initial_value=b["max_anisotropy"][1],
+        )
         t_vals = gui.add_text("thresholds", "off / off / off", disabled=True)
         btn_3dgs = gui.add_button("preset: opacity 0.005 (3DGS cull)")
         btn_reset = gui.add_button("reset (keep all)")
@@ -195,8 +243,13 @@ def main():
         state.set_log_thresholds(s_op.value, s_sc.value, s_an.value)
         th = state.thresholds
         fmt = lambda v, off: "off" if v == off else f"{v:.4g}"
-        t_vals.value = " / ".join([fmt(th["min_opacity"], 0.0), fmt(th["max_scale"], float("inf")),
-                                   fmt(th["max_anisotropy"], float("inf"))])
+        t_vals.value = " / ".join(
+            [
+                fmt(th["min_opacity"], 0.0),
+                fmt(th["max_scale"], float("inf")),
+                fmt(th["max_anisotropy"], float("inf")),
+            ]
+        )
         viewer.rerender(_)
 
     for s in (s_op, s_sc, s_an):
@@ -204,11 +257,17 @@ def main():
 
     @btn_3dgs.on_click
     def _(_):
-        s_op.value = max(b["min_opacity"][0], math.log10(0.005))       # fires on_thresholds via on_update
+        s_op.value = max(
+            b["min_opacity"][0], math.log10(0.005)
+        )  # fires on_thresholds via on_update
 
     @btn_reset.on_click
     def _(_):
-        s_op.value, s_sc.value, s_an.value = b["min_opacity"][0], b["max_scale"][1], b["max_anisotropy"][1]
+        s_op.value, s_sc.value, s_an.value = (
+            b["min_opacity"][0],
+            b["max_scale"][1],
+            b["max_anisotropy"][1],
+        )
 
     @mode.on_update
     def _(_):
@@ -225,10 +284,20 @@ def main():
     @btn_json.on_click
     def _(_):
         out.mkdir(parents=True, exist_ok=True)
-        th = {k: (None if math.isinf(v) or v == 0.0 else v) for k, v in state.thresholds.items()}
+        th = {
+            k: (None if math.isinf(v) or v == 0.0 else v)
+            for k, v in state.thresholds.items()
+        }
         kept = int(state.mask.sum())
-        rec = dict(scene=args.scene, thresholds=th, n_total=n, n_kept=kept, kept_fraction=kept / n,
-                   est_mb=kept * bytes_per_gaussian(raw) / 1e6, time=time.strftime("%Y-%m-%d %H:%M:%S"))
+        rec = dict(
+            scene=args.scene,
+            thresholds=th,
+            n_total=n,
+            n_kept=kept,
+            kept_fraction=kept / n,
+            est_mb=kept * bytes_per_gaussian(raw) / 1e6,
+            time=time.strftime("%Y-%m-%d %H:%M:%S"),
+        )
         p = out / "thresholds.json"
         p.write_text(json.dumps(rec, indent=1))
         print("saved", p, rec)
@@ -247,7 +316,11 @@ def main():
 
         def go(client, i):
             pos, wxyz, fov = camera_to_viser(cams, i)
-            client.camera.position, client.camera.wxyz, client.camera.fov = pos, wxyz, fov
+            client.camera.position, client.camera.wxyz, client.camera.fov = (
+                pos,
+                wxyz,
+                fov,
+            )
 
         @btn_go.on_click
         def _(_):

@@ -165,6 +165,25 @@ loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget:
 Redo figures without rerunning a search: `python -m easplatting.plot_run --all` (plots + `compare.png`), `python -m easplatting.strip results/<run>` (renders; needs the GPU),
 `python -m easplatting.plot_run results/<run> --images` (publish a run's full-resolution images, ~17 MB). After a run, update the tables in `figures/README.md`.
 
+### Weighted-feature genome, leave-one-scene-out and video
+
+Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB, worst >= 35 dB.
+
+```bash
+python -m easplatting.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
+python -m easplatting.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
+python -m easplatting.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
+bash scripts/run_weighted.sh                                            # all scenes; METHODS=... overrides the method list
+bash scripts/run_loso.sh
+python scripts/summarize_weighted.py                                    # tables and Mann-Whitney p values
+python -m easplatting.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
+```
+
+Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
+`ga_cx02` (crossover, step 0.03 / 0.2) and `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01). 1,312 evaluations per run.
+Output: `results/weighted/<scene>/` and `results/loso/<held out>/`. Finished runs are skipped on restart. From Claude Code, set
+`PY=/home/eli/miniforge3/envs/gsprune/bin/python` for the scripts and wrap them in `gpu-run`.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |

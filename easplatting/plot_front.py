@@ -1,13 +1,8 @@
-"""plot_front.py — the standard figure of a front.py run (CPU only).
+"""plot_front.py — the figure of a front.py run (CPU).
 
     python -m easplatting.plot_front results/<scene>_front_v32
 
-front.png (reads summary.json written by front.py):
-  A  size-quality fronts on the fitness views, every seed (higher and further left wins)
-  B  hypervolume of the front found so far vs evaluations
-  C  the best front of each method re-measured on the held-out test views
-  D  the MAP-Elites archive: best quality per cell of (kept, importance share)
-Colors: NSGA-II blue, MAP-Elites aqua, random orange, sweeps gray.
+A fronts, B hypervolume vs evaluations, C test-view fronts, D MAP-Elites archive.
 """
 
 import argparse

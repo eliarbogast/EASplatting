@@ -22,10 +22,12 @@ Code lives in the `easplatting/` package; run tools as `python -m easplatting.<n
   `keep_mask`); the genome decoder reuses it
 - `easplatting/genome.py` (genome in [0,1]^3 or ^4 -> thresholds, with "off" zones; 4th gene = importance percentile),
   `fitness.py` (`Individual`, feasibility-first `make_fitness_function`), `ea.py` (`evolutionary_algorithm`: mutation +
-  tournament selection, elitism, no crossover; keep its comments short), `experiment.py` (`python -m easplatting.experiment`:
+  tournament selection, elitism; optional crossover and self-adaptive or decaying step size, off by default; keep its comments short), `experiment.py` (`python -m easplatting.experiment`:
   GA / random / CMA-ES / 1-D sweeps on one scene, JSONL log per evaluation, summary with held-out test PSNR)
-- `easplatting/scores.py` the gradient-based importance scores (`learned` gates, `fisher`; both currently weak). The 4th gene's other scores (`sum`/`max`/
+- `easplatting/scores.py` the gradient-based importance scores (`learned` gates, `fisher`; both currently weak; `learned2` is the gate learner with the gradient-scale fix). The 4th gene's other scores (`sum`/`max`/
   `density`/`lg`) come from `experiment.importance_scores` via `render.gaussian_contributions` / `per_view_contributions`, cached in `results/cache/`
+- `easplatting/weighted.py` (`python -m easplatting.weighted`: genome = weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants
+  by name), `loso.py` (`python -m easplatting.loso`: leave-one-scene-out transfer); `scripts/run_weighted.sh`, `run_loso.sh`, `summarize_weighted.py`
 - `easplatting/nsga2.py` (NSGA-II + hypervolume helpers), `map_elites.py`, `cmaes.py`: the other searchers, same style and interface
   idea as `ea.py` (plain functions returning arrays over time). `front.py` (`python -m easplatting.front`) runs NSGA-II / MAP-Elites /
   random / sweeps on the size-quality plane and `plot_front.py` draws `front.png`
@@ -33,6 +35,7 @@ Code lives in the `easplatting/` package; run tools as `python -m easplatting.<n
 - `easplatting/strip.py` render strip per run (unpruned vs best genomes, error maps, 4x zoom of the worst spot; GPU), `renders.jpg` + lossless full-res `images/` (always in `results/<run>/`), published to `figures/`
 - `easplatting/evaluate.py` end-to-end check: scene + cameras -> renders -> metrics -> `report.json`
 - `easplatting/rescore.py` re-scores finished runs' best genomes at full resolution (`python -m easplatting.rescore --runs <run> ...`), no new search; `experiment.py --fit-scale 1` evolves on full-res fitness views (`--score-scale 1` also computes importance scores at full res)
+- `easplatting/orbit.py` presentation video (orbit or flythrough): unpruned | best genome | removed only, with an info overlay
 - `easplatting/viewer.py` interactive viser viewer for threshold pruning
 - `easplatting/export_gsplat_cameras.py` cameras in gsplat-trainer's normalized frame
 - `scripts/` `setup_local.sh`, `get_data.sh`,
@@ -47,8 +50,9 @@ Code lives in the `easplatting/` package; run tools as `python -m easplatting.<n
   move retired material there (with a line in its README) instead of deleting it
 
 ## Conventions that must not drift
+- All Python is `black` formatted (run `black easplatting scripts tests` after edits).
 - Code style for algorithm code: match `ea.py` (black formatting, 88 columns, one argument per line when wrapped, trailing commas,
-  short lowercase comments for each step such as `# the assessment procedure`, no type hints). Keep implementations simple.
+  short lowercase comments for each step such as `# the assessment procedure`, short `#` comments instead of function docstrings, no new type hints). Keep implementations simple.
 - Scene dicts hold RAW params: log scales, logit opacity, unnormalized quats, SH split
   `sh0 (N,1,3)` / `shN (N,K,3)`. Call `activate()` before thresholding or rendering;
   genes threshold ACTIVATED values (sigmoid opacity, exp scale).

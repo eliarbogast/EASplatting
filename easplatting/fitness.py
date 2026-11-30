@@ -22,33 +22,60 @@ class Individual:
         self.fitness, self.kept, self.psnr = self.fitness_function(self.genome)
 
 
-def make_fitness_function(scene, stats, bounds, cameras, baselines, tau, worst_tau=None):
-    """ scene: activated scene, stats: thresholds.gene_stats(scene), bounds: log10 range of each gene
-        cameras, baselines: fitness views and their unpruned renders
-        tau: mean PSNR (dB) the pruned renders must keep vs the baselines
-        worst_tau: optional floor for the single worst view (a mean can hide one badly damaged view)
-        returns fitness_function(genome) -> (fitness, kept fraction, mean PSNR)
-    """
+def make_fitness_function(
+    scene,
+    stats,
+    bounds,
+    cameras,
+    baselines,
+    tau,
+    worst_tau=None,
+):
+    # the genome is decoded into thresholds
+    def mask_function(genome):
+        return keep_mask(stats, *decode(genome, bounds))
+
+    return make_mask_fitness(scene, mask_function, cameras, baselines, tau, worst_tau)
+
+
+def make_mask_fitness(
+    scene,
+    mask_function,
+    cameras,
+    baselines,
+    tau,
+    worst_tau=None,
+):
+    # mask_function(genome) -> keep-mask, so any genome encoding works
+    # tau: mean PSNR floor vs the unpruned renders, worst_tau: worst view floor
+    # returns fitness_function(genome) -> (fitness, kept, mean PSNR)
     def fitness_function(genome):
-        mask = keep_mask(stats, *decode(genome, bounds))
+        mask = mask_function(genome)
         kept = mask.sum().item() / mask.numel()
-        if mask.sum() < 1000: # degenerate, skip rendering
+        if mask.sum() < 1000:  # degenerate, skip rendering
             return -999999.0, kept, 0.0
+
         rendered = render_views(prune(scene, mask), cameras)
         views = psnr_fast(rendered, baselines, max_db=60)
         psnr = views.mean().item()
-        shortfall = max(tau - psnr, 0.0 if worst_tau is None else worst_tau - views.min().item())
-        if shortfall <= 0: # feasible: fewer Gaussians is better
+        shortfall = tau - psnr
+        if worst_tau is None:
+            shortfall = max(shortfall, 0.0)
+        else:
+            shortfall = max(shortfall, worst_tau - views.min().item())
+
+        # feasible: fewer Gaussians is better
+        if shortfall <= 0:
             return 1.0 - kept, kept, psnr
-        return -1000.0 - shortfall, kept, psnr # infeasible: always worse than feasible
+        # infeasible: always worse than feasible
+        return -1000.0 - shortfall, kept, psnr
+
     return fitness_function
 
 
 def make_objective_function(scene, stats, bounds, cameras, baselines):
-    """ returns objective_function(genome) -> (kept, mean PSNR, worst PSNR, share)
-        no constraint: the raw size and quality of a genome, for fronts and archives
-        share: fraction of the removed Gaussians that the importance gene removes
-    """
+    # objective_function(genome) -> (kept, mean PSNR, worst PSNR, share), unconstrained
+    # share: fraction of the removed Gaussians that the importance gene removes
 
     def objective_function(genome):
         thresholds = decode(genome, bounds)

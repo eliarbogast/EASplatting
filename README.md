@@ -17,8 +17,9 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin). On the exploration branch, a genome of weights over 10 per-Gaussian features goes past the sweep
   (bonsai 51 -> ~40 % kept, counter 43 -> ~37; random search fails, GA / CMA-ES succeed, and it transfers across scenes) but was run at half-res fitness on two scenes with 2 seeds.
 - **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res (`--fit-scale 1 --score-scale 1`).
-- **Next:** re-run the weighted-feature genome on this full-res protocol (all four scenes, 10 seeds) and merge the branch, FPS-aware objective (speed-up is 1.3-1.6x at ~40 % kept; count is a poor proxy),
-  leave-one-scene-out, fine-tuned finals, talk visuals. Details, the plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md); all tables: [`figures/README.md`](figures/README.md).
+- **Next (2026-11-29):** the weighted-feature genome now runs on the full-res protocol (`weighted.py`), with leave-one-scene-out transfer (`loso.py`), GA variants in
+  `ea.py` and a presentation video tool (`orbit.py`). Full-res runs are pending, so there are no results for them yet. After that: FPS-aware objective, fine-tuned finals, talk visuals.
+  Details: [`docs/EA_PLAN.md`](docs/EA_PLAN.md); how to run: [`docs/RUNNING.md`](docs/RUNNING.md) section 9; all tables: [`figures/README.md`](figures/README.md).
 
 ## Quickstart (Linux + NVIDIA GPU)
 
@@ -52,12 +53,14 @@ are local and git-ignored; `figures/` is tracked.
 easplatting/   the code; run a tool with  python -m easplatting.<name>
                loading and rendering: gs_loader, cameras, render, metrics, thresholds
                the EA: genome, fitness, ea, cmaes, nsga2, map_elites, scores, experiment (one scene, all searchers), front, rescore (full-res re-score)
-               outputs: plot_run, plot_front, strip (render strips), evaluate (end-to-end check), viewer (viser)
+               weighted features: weighted (one scene), loso (leave-one-scene-out)
+               outputs: plot_run, plot_front, strip (render strips), orbit (video), evaluate (end-to-end check), viewer (viser)
 scripts/       setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
+               run_weighted.sh, run_loso.sh, summarize_weighted.py
 tests/         CPU tests with a fake gsplat
 docs/          RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
 figures/       TRACKED results: README.md, compare.png, runs/<run>/ (full-res main results: plots.png, renders.jpg, summary.json, images/),
                runs_halfres/<run>/ (earlier half-res runs)
 ```
 
-The weighted-feature genome, transfer and FPS experiments live on the unmerged branch `explore/harder-search-2026-11-19`.
+The original half-res exploration (first weighted genome, FPS) stays on the unmerged branch `explore/harder-search-2026-11-19`.

@@ -18,27 +18,60 @@ import torch
 __version__ = "fake-0.0"
 
 
-def rasterization(means, quats, scales, opacities, colors, viewmats, Ks, width, height,
-                  near_plane=0.01, far_plane=1e10, sh_degree=None, backgrounds=None,
-                  packed=True, rasterize_mode="classic", **kwargs):
+def rasterization(
+    means,
+    quats,
+    scales,
+    opacities,
+    colors,
+    viewmats,
+    Ks,
+    width,
+    height,
+    near_plane=0.01,
+    far_plane=1e10,
+    sh_degree=None,
+    backgrounds=None,
+    packed=True,
+    rasterize_mode="classic",
+    **kwargs,
+):
     C, N = viewmats.shape[0], means.shape[0]
     assert quats.shape == (N, 4) and scales.shape == (N, 3) and opacities.shape == (N,)
-    assert torch.allclose(quats.norm(dim=-1), torch.ones(N, dtype=quats.dtype), atol=1e-4), "quats not normalized"
+    assert torch.allclose(
+        quats.norm(dim=-1), torch.ones(N, dtype=quats.dtype), atol=1e-4
+    ), "quats not normalized"
     assert (scales > 0).all(), "scales must be exp()-activated"
-    assert ((opacities >= 0) & (opacities <= 1)).all(), "opacities must be sigmoid()-activated"
+    assert (
+        (opacities >= 0) & (opacities <= 1)
+    ).all(), "opacities must be sigmoid()-activated"
     if sh_degree is not None:
-        assert colors.shape == (N, (sh_degree + 1) ** 2, 3), f"bad SH shape {tuple(colors.shape)}"
+        assert colors.shape == (
+            N,
+            (sh_degree + 1) ** 2,
+            3,
+        ), f"bad SH shape {tuple(colors.shape)}"
         col = 0.5 + 0.28209479177387814 * colors[:, 0, :]
     else:
         col = colors
     D = col.shape[-1]
 
-    pts = torch.einsum("cij,nj->cni", viewmats[:, :3, :3], means) + viewmats[:, None, :3, 3]
+    pts = (
+        torch.einsum("cij,nj->cni", viewmats[:, :3, :3], means)
+        + viewmats[:, None, :3, 3]
+    )
     z = pts[..., 2]
     uv = torch.einsum("cij,cnj->cni", Ks, pts)
     u = torch.floor(uv[..., 0] / z.clamp(min=1e-8)).long()
     v = torch.floor(uv[..., 1] / z.clamp(min=1e-8)).long()
-    vis = (z > near_plane) & (z < far_plane) & (u >= 0) & (u < width) & (v >= 0) & (v < height)
+    vis = (
+        (z > near_plane)
+        & (z < far_plane)
+        & (u >= 0)
+        & (u < width)
+        & (v >= 0)
+        & (v < height)
+    )
 
     img = torch.zeros(C, height * width, D, dtype=col.dtype)
     alpha = torch.zeros(C, height * width, 1)

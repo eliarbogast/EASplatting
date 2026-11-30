@@ -63,7 +63,11 @@ def test_load_photos_resizes_to_the_view_resolution(tmp_path):
     paths = []
     for i in range(2):
         paths.append(str(tmp_path / f"{i}.png"))
-        Image.fromarray(np.full((H * 2, W * 2, 3), 100 + i, dtype=np.uint8)).save(paths[-1])
+        Image.fromarray(np.full((H * 2, W * 2, 3), 100 + i, dtype=np.uint8)).save(
+            paths[-1]
+        )
     cams.image_paths = paths
     photos = load_photos(cams, "cpu")
-    assert photos.shape == (2, H, W, 3) and abs(photos[1].mean().item() - 101 / 255) < 1e-2
+    assert (
+        photos.shape == (2, H, W, 3) and abs(photos[1].mean().item() - 101 / 255) < 1e-2
+    )

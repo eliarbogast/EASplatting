@@ -63,7 +63,9 @@ def test_map_elites_fills_the_grid():
     assert np.all(np.diff(coverage) >= 0) and coverage[-1] > 0.9
     assert np.all(np.diff(qd_score) >= -1e-9)  # elites only ever get better
     assert fitness.shape == (5, 5) and genomes.shape == (5, 5, 3)
-    assert fitness[3, 2] > 0.99  # the cell around genome[0] = 0.7 holds a near perfect elite
+    assert (
+        fitness[3, 2] > 0.99
+    )  # the cell around genome[0] = 0.7 holds a near perfect elite
 
 
 def test_cma_es_finds_the_target():
@@ -80,7 +82,7 @@ def test_cma_es_finds_the_target():
     assert np.allclose(solutions[-1], target, atol=0.05)
 
 
-# ---- importance modes, coverage views, objective function, sweeps, tau, front summary
+# importance modes, coverage views, objective function, sweeps, tau, front summary
 
 import json
 
@@ -164,11 +166,15 @@ def test_objective_function_reports_size_quality_and_share(raw_scene):
     b = slider_bounds(stats)
     bounds = [b["min_opacity"], b["max_scale"], b["max_anisotropy"]]
     cams = toy_cameras(2)
-    objective = make_objective_function(scene, stats, bounds, cams, render_views(scene, cams))
+    objective = make_objective_function(
+        scene, stats, bounds, cams, render_views(scene, cams)
+    )
     kept, mean, worst, share = objective(np.array([0.0, 1.0, 1.0, 0.0]))
     assert (kept, mean, worst, share) == (1.0, 60.0, 60.0, 0.0)  # nothing removed
     kept, mean, worst, share = objective(np.array([0.0, 1.0, 1.0, 0.2]))
-    assert 0.7 < kept < 0.85 and share == 1.0 and worst <= mean <= 60.0  # importance only
+    assert (
+        0.7 < kept < 0.85 and share == 1.0 and worst <= mean <= 60.0
+    )  # importance only
 
 
 def test_sweep_refinement_finds_the_feasible_edge():
@@ -183,7 +189,10 @@ def test_sweep_refinement_finds_the_feasible_edge():
     run_sweep(fine, 4, 3, points=11, refine=12)
     best = lambda log: max(r["fitness"] for r in log.rows)
     assert np.isclose(best(coarse), 0.3) and abs(best(fine) - edge) < 1e-3
-    assert len(fine.rows) == len(coarse.rows) + 12 and fine.rows[0]["genome"][:3] == OFF[:3]
+    assert (
+        len(fine.rows) == len(coarse.rows) + 12
+        and fine.rows[0]["genome"][:3] == OFF[:3]
+    )
 
 
 def test_tau_from_allowed_loss(tmp_path):
@@ -193,33 +202,58 @@ def test_tau_from_allowed_loss(tmp_path):
         paths.append(tmp_path / f"{i}.png")
         Image.fromarray((photo * 255).round().astype(np.uint8)).save(paths[-1])
     cams = toy_cameras(2)
-    cams.widths, cams.heights, cams.image_paths = [8, 8], [8, 8], [str(p) for p in paths]
+    cams.widths, cams.heights, cams.image_paths = (
+        [8, 8],
+        [8, 8],
+        [str(p) for p in paths],
+    )
     saved = torch.from_numpy(np.asarray(Image.open(paths[0])) / 255.0).float()
     baselines = (saved + 0.01).expand(2, 8, 8, 3).clone()  # model error of 1% = 40 dB
     tau = tau_from_loss(cams, baselines, allowed_loss=0.5)
-    assert np.isclose(tau, 40 + 9.136 + 2, atol=0.05)  # G0 - 10 log10(10^(L/10) - 1) + 2
+    assert np.isclose(
+        tau, 40 + 9.136 + 2, atol=0.05
+    )  # G0 - 10 log10(10^(L/10) - 1) + 2
 
 
 def test_front_summary_and_figure(tmp_path):
     rows, runs = [], []
     for method in ["nsga2", "map_elites", "random", "sweep"]:
         toy = lambda g: (g[0], 20 + 40 * g[0] - 5 * g[1], 20 + 40 * g[0], g[1])
-        log = ObjectiveLog(toy, method, 0)  # bigger scenes look better: a real trade-off
+        log = ObjectiveLog(
+            toy, method, 0
+        )  # bigger scenes look better: a real trade-off
         for g in np.random.RandomState(1).rand(40, 4):
             log(g)
         result = summarize_run(log.rows, "worst")
         result.update(method=method, seed=0, seconds=1.0)
         if method == "map_elites":
-            result.update(archive=np.where(np.random.rand(10, 5) > 0.5, 40.0, np.nan).tolist())
+            result.update(
+                archive=np.where(np.random.rand(10, 5) > 0.5, 40.0, np.nan).tolist()
+            )
         runs.append(result)
         rows += log.rows
     assert 0 < runs[0]["hypervolume"] < 1 and len(runs[0]["front"]) >= 2
     assert runs[0]["hypervolume_curve"][-1] == runs[0]["hypervolume"]
-    held = {r["method"]: [dict(kept=p["kept"], fit_mean=p["mean"], fit_worst=p["worst"], test_mean=p["mean"] - 1, test_worst=p["worst"] - 2, genome=p["genome"]) for p in r["front"]] for r in runs}
+    held = {
+        r["method"]: [
+            dict(
+                kept=p["kept"],
+                fit_mean=p["mean"],
+                fit_worst=p["worst"],
+                test_mean=p["mean"] - 1,
+                test_worst=p["worst"] - 2,
+                genome=p["genome"],
+            )
+            for p in r["front"]
+        ]
+        for r in runs
+    }
     run = tmp_path / "results" / "toy_front_v32"
     run.mkdir(parents=True)
     args = dict(scene="toy", views=32, quality="worst", importance="sum")
-    (run / "summary.json").write_text(json.dumps(dict(args=args, runs=runs, held_out=held)))
+    (run / "summary.json").write_text(
+        json.dumps(dict(args=args, runs=runs, held_out=held))
+    )
     png = publish_front(run, tmp_path / "figures")
     assert png == tmp_path / "figures" / "runs" / "toy_front_v32" / "front.png"
     assert png.stat().st_size > 10_000

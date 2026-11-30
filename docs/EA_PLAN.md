@@ -34,6 +34,11 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
   - FPS: 1.3-1.6x at ~40 % kept; Gaussian count is a poor speed proxy (opacity pruning is faster at equal count).
 - The `learned` and `fisher` scores failed in this simple form (worse than opacity alone), so there is no honest comparison with published scores yet.
 
+**2026-11-29 (code ready, runs pending):** the weighted-feature genome was rewritten for the full-res protocol (`weighted.py`), with `learned` replaced by the
+repaired gate score `learned2`; leave-one-scene-out transfer (`loso.py`) is staged; `ea.py` has optional crossover and self-adaptive or decaying step size
+(off by default, old results unchanged). GA variants are compared on bonsai only, so the other three scenes are the test of the chosen one. Next steps 1
+and 5 below are these runs.
+
 ## Decisions already made
 - **Renderer: gsplat 1.5.3** (latest release; 1.6.0 on main is unreleased with a different trainer API). Batched
   multi-camera forward renders from Python; a mask is just tensor indexing.

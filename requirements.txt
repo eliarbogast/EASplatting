@@ -3,6 +3,9 @@
 plyfile
 pillow
 matplotlib
+imageio
+imageio-ffmpeg
+scipy
 numpy<2
 torchmetrics[image]
 pytest
