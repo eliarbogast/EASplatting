@@ -42,6 +42,19 @@ two genomes (4 genes; weights over 10 per-Gaussian feature ranks), feasibility-f
 - **Baselines reported:** random search at equal budget, 1-D sweeps per gene (refined), CMA-ES, percentile pruning by the `lg` score.
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
+## Analysis plan: GA vs CMA-ES (written 2026-11-30, before the overnight runs)
+Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`scripts/runs/run_overnight.sh`).
+- **Primary comparisons, per scene:** GA vs the best single-score sweep, CMA-ES vs that sweep, GA vs CMA-ES (10 seeds each, 1,312 evaluations).
+  "Best single score" = fewest kept on the fitness views over all 10 features, keeping high or low values, at the same floors; test views play no part in picking it.
+- **Outcome:** % kept, plus how many seeds hold 40 / 35 dB on test views. A matched-quality claim only where the test floors hold, for both sides.
+- **Tests:** two-sided; Mann-Whitney U for GA vs CMA-ES, one-sample Wilcoxon signed-rank against the (deterministic) sweep; Holm correction over the four scenes
+  for each comparison. Report the difference of means beside each p value.
+- **Budget (descriptive):** 5,216 evaluations, 5 seeds indoors, 3 outdoors. The GA-CMA gap counts as closed if the mean difference is under 1 point. Also report
+  progress curves (median and spread), evaluations needed to beat the best sweep, and each seed's worst test view at 1,312 vs 5,216.
+- **Controls (descriptive, 3 seeds):** `ga_c32` (32 children: 40 generations, but also weaker selection, 32 of 64 survive instead of 32 of 96) and `cmaes_rs`
+  (CMA-ES from a random start: the default middle start keeps ~50%, close to good answers).
+- **Limit:** the margin was chosen after seeing test views. Confirmation needs new scenes (kitchen, room, stump) with these settings frozen.
+
 ## Next steps (in order)
 1. **Decide the floors (user decision, not adopted yet):** keep 40 / 35 or make 41 / 36 the main protocol. Adopting it needs about 4 GPU hours (GA 10 seeds, random 5, CMA-ES 7 more; the GA is untested at matched quality);
    leave-one-scene-out stays at 40 / 35 unless rerun. A fixed 40 dB also means a different real loss per scene (`--allowed-loss` derives tau instead).

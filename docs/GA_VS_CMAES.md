@@ -64,4 +64,5 @@ The main differences: CMA-ES adapts its step size and direction, while the GA's 
 ## What we can claim now
 
 **This CMA-ES beats this GA configuration at this budget**, not that GAs are worse. We never varied the GA's population size, number of children or selection,
-and tried variants on bonsai only. CMA-ES runs on standard, untuned settings.
+and tried variants on bonsai only. CMA-ES runs on standard, untuned settings, but with a head start: it begins at a cutoff of 0.5 (about half kept), close to good answers,
+while the GA starts at random.

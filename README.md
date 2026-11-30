@@ -60,7 +60,7 @@ easplatting/
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_loso.sh, summarize_weighted.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_loso.sh, summarize_weighted.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)

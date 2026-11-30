@@ -7,6 +7,7 @@ def cma_es(
     population_size=32,
     genome_length=4,
     step_size=0.3,
+    start_mean=None,
 ):
     # fitness_function(genome) -> (fitness, kept, psnr), maximized
     # genomes are clipped to [0, 1]
@@ -26,6 +27,8 @@ def cma_es(
 
     # the initialization procedure
     mean = np.full(n, 0.5)
+    if start_mean is not None:
+        mean = np.array(start_mean, dtype=float)
     sigma = step_size
     covariance = np.eye(n)
     path_c = np.zeros(n)

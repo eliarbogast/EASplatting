@@ -50,6 +50,7 @@ GA_VARIANTS = {
     "ga_cx003": dict(crossover_rate=0.5, mutation_size=0.03),
     "ga_cx02": dict(crossover_rate=0.5, mutation_size=0.2),
     "ga_cxdecay": dict(crossover_rate=0.5, mutation_size=0.3, final_mutation_size=0.01),
+    "ga_c32": dict(num_children=32),  # twice the generations at the same budget
 }
 
 
@@ -133,15 +134,25 @@ def make_weighted_mask(ranks):
     return mask_function
 
 
-def make_sweep_mask(ranks):
-    # the 1-D baseline: a cutoff on the "max" importance alone
+def make_sweep_mask(ranks, feature="max", keep_low=False):
+    # the 1-D baseline: a cutoff on one feature alone, "max" by default
+    values = ranks[:, FEATURES.index(feature)]
+    if keep_low:
+        values = 1 - values
+
     def mask_function(genome):
         cutoff = float(genome[0])
         if cutoff <= DEAD_ZONE:
             cutoff = 0.0
-        return ranks[:, FEATURES.index("max")] >= cutoff
+        return values >= cutoff
 
     return mask_function
+
+
+def sweep_settings(method):
+    # "sweep", "sweep_<feature>" or "sweep_<feature>_low" -> (feature, keep_low)
+    parts = method.split("_")
+    return (parts[1] if len(parts) > 1 else "max"), parts[-1] == "low"
 
 
 def scene_fitness(ctx, mask_function):
@@ -159,25 +170,29 @@ def search(method, fit, genome_length, evals, seed):
     # every searcher gets the same number of evaluations
     np.random.seed(seed)
     if method in GA_VARIANTS:
+        settings = dict(num_parents=32, num_children=64)
+        settings.update(GA_VARIANTS[method])
+        spare = evals - settings["num_parents"]
         evolutionary_algorithm(
             fitness_function=fit,
-            total_generations=(evals - 32) // 64,
-            num_parents=32,
-            num_children=64,
+            total_generations=spare // settings["num_children"],
             genome_length=genome_length,
-            **GA_VARIANTS[method],
+            **settings,
         )
-    elif method == "cmaes":
+    elif method in ("cmaes", "cmaes_rs"):
+        # cmaes_rs starts at a random point instead of the middle
+        start = np.random.rand(genome_length) if method == "cmaes_rs" else None
         cma_es(
             fitness_function=fit,
             total_generations=evals // 32,
             population_size=32,
             genome_length=genome_length,
+            start_mean=start,
         )
     elif method == "random":
         for _ in range(evals):
             fit(np.random.rand(genome_length))
-    elif method == "sweep":
+    elif method.startswith("sweep"):
         run_sweep(fit, 1, 0, points=64, refine=12)
     else:
         raise ValueError(method)
@@ -223,7 +238,7 @@ def save_run(out, args, runs, rows):
 def run_list(methods, seeds):
     runs = []
     for method in methods.split(","):
-        if method == "sweep":
+        if method.startswith("sweep"):
             runs.append((method, 0))
         else:
             runs += [(method, seed) for seed in range(seeds)]
@@ -279,8 +294,9 @@ def main():
     for method, seed in run_list(args.methods, args.seeds):
         if (method, seed) in done:
             continue
-        if method == "sweep":
-            mask_function, genome_length = make_sweep_mask(ctx["ranks"]), 1
+        if method.startswith("sweep"):
+            mask_function = make_sweep_mask(ctx["ranks"], *sweep_settings(method))
+            genome_length = 1
         else:
             mask_function = make_weighted_mask(ctx["ranks"])
             genome_length = len(FEATURES) + 1

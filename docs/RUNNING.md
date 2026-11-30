@@ -182,11 +182,13 @@ bash scripts/runs/run_loso.sh                                           # leave-
 python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag _v64
 bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
+bash scripts/runs/run_overnight.sh                                      # GA vs CMA-ES study at 41 / 36 (~10 h; plan in EA_PLAN.md)
 python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
 ```
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
-`ga_cx02` (crossover, step 0.03 / 0.2) and `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01). 1,312 evaluations per run.
+`ga_cx02` (crossover, step 0.03 / 0.2), `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01) and `ga_c32` (32 children). Controls: `cmaes_rs` (random start),
+`sweep_<feature>[_low]` (a sweep on one feature, keeping high or low values). 1,312 evaluations per run.
 Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default `--tau/--worst-tau`, `--views` or `--evals` add a suffix (`_t41_w36`, `_v64`, `_e672`). Finished runs are skipped on restart. From Claude Code, set
 `PY=/home/eli/miniforge3/envs/gsprune/bin/python` for the scripts and wrap them in `gpu-run`.
 

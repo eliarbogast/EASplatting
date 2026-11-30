@@ -10,6 +10,8 @@ from easplatting.runs.weighted import (
     make_weighted_mask,
     percentile_rank,
     run_list,
+    search,
+    sweep_settings,
 )
 from easplatting.runs.worst_views import nearest_camera
 from easplatting.scene.cameras import Cameras
@@ -62,3 +64,42 @@ def test_nearest_camera_is_the_closest_fitness_view():
     fit = cameras([[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]])
     distance, angle = nearest_camera(cameras([[9.0, 0.0, 0.0]]), fit)
     assert distance.item() == 1.0 and angle.item() == 0.0
+
+
+def count_evaluations(method, evals=1312):
+    seen = []
+
+    def fit(genome):
+        seen.append(np.array(genome))
+        return 1.0 - genome[-1], 1.0 - genome[-1], 40.0
+
+    search(method, fit, len(FEATURES) + 1, evals, seed=0)
+    return seen
+
+
+def test_every_searcher_spends_the_same_budget():
+    for method in ("ga", "ga_c32", "cmaes", "cmaes_rs"):
+        assert len(count_evaluations(method)) == 1312
+    assert len(count_evaluations("ga", 5216)) == len(count_evaluations("cmaes", 5216))
+
+
+def test_longer_searches_repeat_the_shorter_one():
+    for method in ("ga", "cmaes"):
+        short, long = count_evaluations(method), count_evaluations(method, 5216)
+        assert np.array_equal(short, long[: len(short)])
+
+
+def test_cmaes_starts_in_the_middle_unless_told():
+    middle = np.mean(count_evaluations("cmaes", 32), axis=0)
+    random = np.mean(count_evaluations("cmaes_rs", 32), axis=0)
+    assert np.abs(middle - 0.5).max() < 0.25 < np.abs(random - 0.5).max()
+
+
+def test_single_score_sweeps_can_keep_high_or_low():
+    assert sweep_settings("sweep") == ("max", False)
+    assert sweep_settings("sweep_learned2_low") == ("learned2", True)
+    ranks = random_ranks()
+    high = make_sweep_mask(ranks, "opacity")([0.5])
+    low = make_sweep_mask(ranks, "opacity", keep_low=True)([0.5])
+    opacity = ranks[:, FEATURES.index("opacity")]
+    assert opacity[high].min() >= 0.5 and opacity[low].max() <= 0.5
