@@ -21,11 +21,11 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
 **Now (2026-11-29): weighted genome on the full-res protocol.**
 - Protocol: full-res fitness and scores, 32 views, mean >= 40 dB and worst view >= 35 dB, no extra margin; 1,312 evaluations per run.
 - `learned` is replaced by the repaired gate score `learned2` in the 10-feature set.
-- GA variants (crossover, self-adaptive / fixed / decaying step size) are compared on **bonsai only**, 3 seeds; the chosen one is then frozen,
-  so counter, garden and bicycle are its fair test.
-- Run plan (about 8 h): single-scene sweep, CMA-ES and chosen GA at 10 seeds, current GA and random at 5; leave-one-scene-out sweep,
-  CMA-ES and chosen GA at 3 seeds (random and current GA left out for now). More seeds can be added later; finished runs are skipped.
-- Watch: in the bonsai comparison the worst TEST view is often 31-34 dB although the floor holds on the fitness views (held-out poses).
+- GA variants (crossover, self-adaptive / fixed / decaying step size) were compared on bonsai, 3 seeds: none beat the original `ga`
+  (42.1 % kept; CMA-ES 39.7, sweep 52.0), so `ga` stays. Table in `figures/README.md`.
+- Running (`scripts/runs/run_main_plan.sh`, about 7 h): single-scene sweep, CMA-ES and `ga` at 10 seeds, random at 5; then leave-one-scene-out
+  sweep, CMA-ES and `ga` at 3 seeds (random left out for now). More seeds can be added later; finished runs are skipped.
+- Watch: on bonsai the evolved genomes' worst TEST view is 31-34 dB although the 35 dB floor holds on the fitness views (held-out poses); the sweep's is 38.
 
 **Results so far** (details and caveats in `figures/README.md`):
 - The importance gene is the big win: 43-51% kept (mean PSNR >= 40 dB) vs 65-74% for the best opacity threshold; once the worst view is

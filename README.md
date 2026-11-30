@@ -16,7 +16,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
   bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7, against 64-73% for the best opacity-only threshold (10 seeds, all floors hold). The importance gene is the big win.
 - **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
 - **Weighted features:** earlier half-res exploration (two scenes, 2 seeds) went well past the sweep (bonsai 51 -> ~40 % kept). The full-res re-run is in progress;
-  no final results yet.
+  first bonsai numbers (3 seeds): CMA-ES 39.7, GA 42.1, sweep 52.0 % kept, but the evolved genomes miss the worst-view floor on test views. No GA variant beat the original.
 - **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
 - **Next:** finish the full-res weighted and leave-one-scene-out runs, then an FPS-aware objective, fine-tuned finals and talk visuals.
 

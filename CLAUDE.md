@@ -56,7 +56,7 @@ Elsewhere
 - `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
-- `scripts/runs/` `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
+- `scripts/runs/` `run_main_plan.sh` (the current study), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
 - `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
   in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
   ~17 MB/run). Commit it with every run.

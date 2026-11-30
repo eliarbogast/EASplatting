@@ -175,7 +175,8 @@ Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. 
 python -m easplatting.runs.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
 python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
-bash scripts/runs/run_weighted.sh                                            # all scenes; METHODS=... overrides the method list
+bash scripts/runs/run_main_plan.sh                                      # the current study: single scenes, then leave-one-scene-out (~7 h)
+bash scripts/runs/run_weighted.sh                                       # all scenes, 10 seeds; METHODS=... overrides the method list
 bash scripts/runs/run_loso.sh
 python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
 python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough

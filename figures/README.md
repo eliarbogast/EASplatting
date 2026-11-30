@@ -10,6 +10,26 @@ Regenerate everything from `results/`: `python -m easplatting.viz.plot_run --all
 
 > **Read the "Full-resolution fitness" section first:** everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
 
+## Weighted-feature genome: GA variants on bonsai (2026-11-29; full-res protocol; `weighted_tune/bonsai/summary.json`)
+Genome: weights over 10 per-Gaussian feature ranks (with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB,
+worst >= 35 dB, 1,312 evaluations per run. **Bonsai only, 3 seeds, no significance tests**; this was to pick the GA, not a result about the scene.
+
+| Method | % kept, mean (std) | Test mean dB | Test worst dB, mean (min) |
+|---|---|---|---|
+| 1-D sweep on `max` (deterministic) | 52.0 | 39.9 | 38.1 (38.1) |
+| CMA-ES | **39.7** (0.8) | 40.0 | 31.8 (31.6) |
+| `ga`: mutation only, step 0.1 | 42.1 (1.8) | 40.0 | 32.4 (31.9) |
+| `ga_cxdecay`: crossover, step 0.3 -> 0.01 | 42.3 (1.8) | 40.2 | 32.2 (31.2) |
+| `ga_cx02`: crossover, step 0.2 | 42.4 (1.0) | 41.0 | 32.1 (31.4) |
+| `ga_cx`: crossover, step 0.1 | 43.3 (1.6) | 41.2 | 33.2 (32.1) |
+| `ga_sa`: self-adaptive step | 43.5 (0.7) | 40.8 | 32.8 (31.6) |
+| `ga_sacx`: self-adaptive + crossover | 43.9 (2.0) | 40.4 | 32.4 (31.8) |
+| `ga_cx003`: crossover, step 0.03 | 47.3 (1.8) | 40.7 | 33.5 (33.3) |
+
+- **No variant beat the original GA**, so `ga` stays. Crossover and step-size changes move the mean by 0-2 points (within noise), except the small step 0.03, which is clearly worse.
+- CMA-ES keeps ~2.4 points fewer than the best GA.
+- Every evolved genome is about 10-12 points under the 1-D sweep, **but misses the 35 dB worst-view floor on the test views** (31-34 dB), while the sweep holds it (38.1). Part of the size gain is bought with held-out quality.
+
 ## Headline (2026-11-18; 4 genes, 3 seeds, 672 evals per GA/random run, sweeps 64 evals per gene)
 % of Gaussians kept (lower is better); quality is always measured against the unpruned render.
 
