@@ -41,6 +41,7 @@ are local and git-ignored; `figures/` is tracked.
 |---|---|
 | Run, check or measure anything; use the viewer; run GPU jobs from Claude Code | [`docs/RUNNING.md`](docs/RUNNING.md) |
 | Plan, decisions, open questions, compute budget, how fitness is measured | [`docs/EA_PLAN.md`](docs/EA_PLAN.md) |
+| How the GA and CMA-ES work, and how they compare so far | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
 | Results, figures, presentation ideas | [`figures/README.md`](figures/README.md) |
 | Background (metrics, fitness options, baselines, pitfalls) | [`docs/BACKGROUND.md`](docs/BACKGROUND.md) (long) |
 | History (first GPU results, VACC notes, early plans) | [`docs/archive/`](docs/archive/README.md) |
@@ -61,7 +62,7 @@ scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
   runs/       run_main_plan.sh, run_view_checks.sh, run_loso.sh, summarize_weighted.py
 tests/        CPU tests with a fake gsplat
-docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
+docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)
 ```
 
