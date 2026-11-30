@@ -89,7 +89,9 @@ Follow-up to tables A and B: why do evolved genomes miss floors on test views, a
 | bicycle | CMA-ES | 51.3; 39.0 / 37.3; 0/10 | 51.5; 39.2 / 37.5; 0/3 | 52.3; 40.7 / 38.9; 3/3 |
 | bicycle | sweep | 55.6; 39.4 / 36.7; 0/1 | 55.5; 39.3 / 36.6; 0/1 | 56.9; 40.4 / 37.6; 1/1 |
 
-- **The margin works on three scenes** at a cost of about 1-2 points. CMA-ES still keeps 4.6-12.7 points fewer than the sweep, at an equal or higher test mean.
+- **Matched on held-out quality** (margin runs; counter, garden 2 of 3 seeds, bicycle): CMA-ES and the sweep both hold 40 / 35 dB on test views, and CMA-ES keeps 4.6-6.8 points
+  fewer at an equal or higher test mean. Under the main 40 / 35 protocol the sweep's test mean was slightly under 40 dB on every scene, so that comparison was not matched.
+- **What the margin changed** (it costs 1-2 points): bicycle's test mean and most garden seeds now pass; counter already passed. Bonsai still fails (below).
 - **64 views is not worth it:** twice the time, and no scene goes from failing to passing.
 - **Bonsai is not fixed by either:** the same view, `DSCF5661`, is the worst in every seed under both.
 - Caveats: 3 seeds for the new settings. The margin was tried because of test-view misses, so it is a setting informed by the test views; say so when reporting it.

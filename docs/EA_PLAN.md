@@ -25,7 +25,7 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
   This is the setting where evolutionary search earns its place over the sweep, with CMA-ES ahead of the GA.
 - Held out: bonsai and garden evolved genomes miss the 35 dB worst floor on test views; counter and bicycle hold it.
 - Leave-one-scene-out (3 seeds): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
-- Worst-view checks (3 seeds): a 41 / 36 dB margin makes CMA-ES hold 40 / 35 dB on test views on counter, bicycle and (2 of 3) garden; 64 fitness views do not help;
+- Worst-view checks (3 seeds): under a 41 / 36 dB margin CMA-ES holds 40 / 35 dB on test views on counter (already held), bicycle and (2 of 3) garden; 64 fitness views do not help;
   bonsai fails either way on one view (`DSCF5661`, visible damage that the sweep does not cause).
 
 **Results so far** (details and caveats in `figures/README.md`):

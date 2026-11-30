@@ -17,7 +17,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
 - **Weighted features (full res, 2026-11-30):** beats the 1-D sweep on all four scenes. % kept by CMA-ES / GA vs the sweep: bonsai 39.6 / 43.1 vs 52.0,
   counter 37.1 / 40.6 vs 44.0, garden 50.9 / 52.9 vs 57.1, bicycle 51.3 / 53.2 vs 55.6 (10 seeds). CMA-ES < GA < random everywhere.
-  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views. A 41 / 36 dB margin fixes counter, bicycle and mostly garden, not bonsai.
+  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views. With a 41 / 36 dB margin CMA-ES holds both on test views on counter, bicycle and 2 of 3 garden seeds, keeping 4.6-6.8 points fewer than the sweep (3 seeds); bonsai still fails on one view.
 - **Transfer:** weights evolved on three scenes, with only the cutoff re-fit on the fourth, beat that scene's own sweep in 6 of 8 cases (3 seeds).
 - **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
 - **Next:** close the held-out worst-view gap, then an FPS-aware objective, fine-tuned finals and talk visuals.
