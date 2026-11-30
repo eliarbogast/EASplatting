@@ -62,7 +62,7 @@ scripts/
   runs/       run_main_plan.sh, run_view_checks.sh, run_loso.sh, summarize_weighted.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
-figures/      TRACKED results: README.md (all tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)
+figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)
 ```
 
 The original half-res exploration (first weighted genome, FPS) stays on the unmerged branch `explore/harder-search-2026-11-19`.

@@ -58,7 +58,7 @@ Elsewhere
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
 - `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
-- `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
+- `figures/` TRACKED: `README.md` holds the current results (history in `runs_halfres/README.md`; tables, findings, presentation notes; update it after each new run, plans stay
   in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
   ~17 MB/run), `weighted*/` and `loso/` (summary.json, copied from `results/`), `runs_halfres/` (history, own README). Commit it with every run.
 - `tests/` CPU tests with a fake gsplat (`tests/fake_gsplat`)

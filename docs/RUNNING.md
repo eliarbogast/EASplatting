@@ -165,7 +165,8 @@ loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget:
 `images/`. The run name is `<scene>_<genes>g[_v<views>][_w<floor>][_i<mode>][_cov|_L<loss>]` (fronts: `<scene>_front_v<views>[_i<mode>]`). Each run also publishes
 `plots.png` (or `front.png`), `renders.jpg` and `summary.json` into the tracked `figures/runs/<run>/` and refreshes `figures/compare.png`: **commit `figures/` with every run**.
 
-Redo figures without rerunning a search: `python -m easplatting.viz.plot_run --all` (plots + `compare.png`), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU),
+Redo a run's figures without rerunning the search: `python -m easplatting.viz.plot_run results/<run>` (plots + `compare.png`; `--all` also copies
+the half-res runs into `figures/runs/`), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU),
 `python -m easplatting.viz.plot_run results/<run> --images` (publish a run's full-resolution images, ~17 MB). After a run, update the tables in `figures/README.md`.
 
 ### Weighted-feature genome, leave-one-scene-out and video

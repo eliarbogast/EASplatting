@@ -43,7 +43,7 @@ two genomes (4 genes; weights over 10 per-Gaussian feature ranks), feasibility-f
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Next steps (in order)
-1. **Decide the floors (user decision, not adopted yet):** keep 40 / 35 or make 41 / 36 the main protocol. Adopting it needs about 4 GPU hours (GA 10 seeds, random 5, CMA-ES 7 more);
+1. **Decide the floors (user decision, not adopted yet):** keep 40 / 35 or make 41 / 36 the main protocol. Adopting it needs about 4 GPU hours (GA 10 seeds, random 5, CMA-ES 7 more; the GA is untested at matched quality);
    leave-one-scene-out stays at 40 / 35 unless rerun. A fixed 40 dB also means a different real loss per scene (`--allowed-loss` derives tau instead).
 2. **Bonsai's failing view:** first diagnose (Gaussians CMA-ES removes but the sweep keeps, among those visible in `DSCF5661`: their feature ranks). If the weighted mix drops
    Gaussians that matter in few views, add one gene that always keeps a high `max` rank.
