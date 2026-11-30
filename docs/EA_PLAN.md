@@ -5,18 +5,28 @@ Eli + Areeb. How to run things: [`RUNNING.md`](RUNNING.md). Results: [`figures/R
 Background and fitness-design options: [`BACKGROUND.md`](BACKGROUND.md) sections 5-8. The early open questions, the
 parked decisions and the first prototype are in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 
-## Status (2026-11-20)
+## Status (2026-11-29)
 
 **Built and verified.** On a real GPU (RTX 5070 Ti): scene loading, cameras, rendering, metrics (match NerfBaselines and gsplat's own
-eval), the evaluation report, the interactive viewer, the threshold -> mask logic (`thresholds.py`), data/setup/measurement scripts.
-**EA pipeline on `main`:**
+eval), the evaluation report, the interactive viewer, the threshold -> mask logic, data/setup/measurement scripts.
+**EA pipeline** (code in `easplatting/`, grouped into `scene/`, `pruning/`, `search/`, `runs/`, `viz/`):
 - genome decoding (3 thresholds + an importance-percentile gene, each with an explicit "off" zone) and feasibility-first fitness (mean-PSNR
-  floor, optional worst-view floor, `--views K`): `genome.py`, `fitness.py`;
-- searchers in one style and interface: mutation + tournament GA (`ea.py`), CMA-ES, NSGA-II, MAP-Elites, random search, 1-D sweeps with bisection
-  refinement; importance scores `sum`, `max`, `density`, `lg` (`experiment.importance_scores`, from `render.py`'s per-Gaussian contributions) and `learned`, `fisher` (`scores.py`);
-- tools: `experiment.py` (constrained % kept, one JSONL row per evaluation, held-out PSNRs per best genome), `front.py` (size-quality fronts,
-  hypervolume), `plot_run.py` / `plot_front.py` (figures), `strip.py` (renders), all published into `figures/`.
+  floor, optional worst-view floor): `pruning/genome.py`, `pruning/fitness.py`;
+- searchers in one style: mutation + tournament GA with optional crossover / step-size adaptation (`search/ea.py`), CMA-ES, NSGA-II, MAP-Elites,
+  random search, 1-D sweeps with bisection refinement;
+- weighted-feature genome (`runs/weighted.py`) and leave-one-scene-out transfer (`runs/loso.py`);
+- tools: `runs/experiment.py`, `runs/front.py`, `runs/rescore.py`; figures, render strips, video and viewer in `viz/`.
 CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `requirements.txt` must list every third-party import).
+
+**Now (2026-11-29): weighted genome on the full-res protocol.**
+- Protocol: full-res fitness and scores, 32 views, mean >= 40 dB and worst view >= 35 dB, no extra margin; 1,312 evaluations per run.
+- `learned` is replaced by the repaired gate score `learned2` in the 10-feature set.
+- GA variants (crossover, self-adaptive / fixed / decaying step size) are compared on **bonsai only**, 3 seeds; the chosen one is then frozen,
+  so counter, garden and bicycle are its fair test.
+- Run plan (about 8 h): single-scene sweep, CMA-ES and chosen GA at 10 seeds, current GA and random at 5; leave-one-scene-out sweep,
+  CMA-ES and chosen GA at 3 seeds (random and current GA left out for now). More seeds can be added later; finished runs are skipped.
+- Watch: in the bonsai comparison the worst TEST view is often 31-34 dB although the floor holds on the fitness views (held-out poses).
+
 **Results so far** (details and caveats in `figures/README.md`):
 - The importance gene is the big win: 43-51% kept (mean PSNR >= 40 dB) vs 65-74% for the best opacity threshold; once the worst view is
   constrained (>= 35 dB) the honest number is 51-66%.
@@ -61,15 +71,14 @@ and 5 below are these runs.
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Next steps (in order)
-0. **Done 2026-11-20: importance scores at full res** (`--score-scale 1`) recover garden 63.1 -> 57.8 and bicycle 65.0 -> 55.7 % kept (CMA-ES) and restore the importance-over-opacity gap (-7 / -16). Indoors it makes no difference (counter 44.0 -> 44.1, bonsai 49.9 -> 52.1), so `--score-scale 1` is the main protocol on all four scenes (CMA-ES 52.1 / 44.1 / 57.8 / 55.7). Open: mixed fitness (full-res worst-view check only), 0.75 resolution for cost.
-1. **Re-run the harder search on the main protocol, then merge the branch.** The weighted-feature genome is the real EA result (see the branch bullet above) but was found at half-res fitness on two scenes with 2 seeds. Redo it with
-   full-res fitness and scores (`--fit-scale 1 --score-scale 1`), a margin on the floors (or full-res worst-view check), all four scenes and 10 seeds with Mann-Whitney vs CMA-ES on 4 genes and the refined sweep. Drop depth shells and the
-   extra features (no gain), keep the 10-feature set, then merge `explore/harder-search-2026-11-19` into `main`.
-2. **`learned` / `fisher` scores:** still weak after the loss-rescale fix. Low priority; they stay in the feature set only because the genome can down-weight them. LightGaussian-style `lg` is our comparison baseline (no fine-tune).
-3. **FPS-aware objective.** Measured on the branch: 1.3-1.6x at ~40 % kept, and count is a poor proxy (opacity pruning is faster at equal count). Add FPS or a render-cost term to the size objective and report it in the main tables.
-4. **Fine-tune finals only** and a byte-size objective (SH-degree gene) for comparison with LightGaussian-style numbers.
-5. **Generalization claim:** the 10-feature genome transfers across scenes (branch, bonsai <-> counter); test leave-one-scene-out on all four, with an oracle-per-scene gap.
-6. **Final study design:** 20-30 seeds on the winning comparison (3 now), with the Mann-Whitney / Wilcoxon tests from `BACKGROUND.md` section 8.
+0. **Done 2026-11-20: importance scores at full res** (`--score-scale 1`) recover garden 63.1 -> 57.8 and bicycle 65.0 -> 55.7 % kept (CMA-ES) and restore the importance-over-opacity gap (-7 / -16). Indoors it makes no difference (counter 44.0 -> 44.1, bonsai 49.9 -> 52.1), so full-res scores are the main protocol on all four scenes (CMA-ES 52.1 / 44.1 / 57.8 / 55.7). Open: mixed fitness (full-res worst-view check only), 0.75 resolution for cost.
+1. **Weighted-feature genome on the main protocol** (running, see above): all four scenes, Mann-Whitney against CMA-ES and random, compared with CMA-ES on 4 genes and the refined sweep. Depth shells and the extra features are dropped.
+   The code was rewritten on `main`, so the exploration branch is not merged; it stays as the record of the half-res study.
+2. **Leave-one-scene-out** (`runs/loso.py`, after step 1): evolve on three scenes, apply to the fourth, as is and with only the cutoff re-fit, against a transferred `max` cutoff and the per-scene result. The held-out scene still needs its features from its own train views (`fisher` uses photos).
+3. **Held-out worst view:** floors hold on the fitness views but not on new poses; try a margin (`--tau 41 --worst-tau 36`) or more fitness views.
+4. **FPS-aware objective.** Measured on the branch: 1.3-1.6x at ~40 % kept, and count is a poor proxy (opacity pruning is faster at equal count). Add FPS or a render-cost term to the size objective and report it in the main tables.
+5. **Fine-tune finals only** and a byte-size objective (SH-degree gene) for comparison with LightGaussian-style numbers (`lg` is our baseline, no fine-tune).
+6. **Final study design:** 20-30 seeds on the winning comparison, with the Mann-Whitney / Wilcoxon tests from `BACKGROUND.md` section 8.
 
 **More ideas (not started)**
 - *Per-view-aware importance:* score each Gaussian by its worst-view contribution (max over views, not the sum), which targets the tail damage the mean hides.
@@ -87,7 +96,7 @@ and 5 below are these runs.
 LightGaussian). Optional secondary table: the 8 NeRF-Synthetic scenes (cheap, but no unbounded
 background, which is where scene-specific thresholds should matter most).
 
-**Measured** (RTX 5070 Ti, `cost` rows re-run 2026-11-13, within ~3% of the 2026-11-06 run; reproduce with `python scripts/measure.py cost`, and re-run it on any new GPU type). One evaluation = mask -> prune -> render 8 train views at half res -> PSNR vs cached baselines.
+**Measured** (RTX 5070 Ti, `cost` rows re-run 2026-11-13, within ~3% of the 2026-11-06 run; reproduce with `python scripts/setup/measure.py cost`, and re-run it on any new GPU type). One evaluation = mask -> prune -> render 8 train views at half res -> PSNR vs cached baselines.
 
 | | Result |
 |---|---|
@@ -124,7 +133,7 @@ evaluation is ~4x the 8-view numbers above.
 
 ## How to measure fitness (assessment, 2026-11-11)
 
-Evidence: `python scripts/measure.py metrics` (bonsai, 8 train views, full res; writes pictures to
+Evidence: `python scripts/setup/measure.py metrics` (bonsai, 8 train views, full res; writes pictures to
 `results/metrics_intuition/`: `levels.png` = what each quality level looks like, `frontier.png` = the curves).
 
 **What the metrics mean here** (all compare a pruned render with the unpruned one, which is the reference):

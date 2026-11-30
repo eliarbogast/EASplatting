@@ -1,4 +1,4 @@
-"""scripts/check_env.py: parsers, the kernel-compatibility rule, and the script end to end (stubbed nvidia-smi)."""
+"""scripts/setup/check_env.py: parsers, the kernel-compatibility rule, and the script end to end (stubbed nvidia-smi)."""
 
 import os
 import subprocess
@@ -7,7 +7,7 @@ import sys
 
 from conftest import ROOT
 
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "setup"))
 from check_env import (
     kernel_status,
     parse_driver_cuda,
@@ -88,7 +88,7 @@ def _run(tmp_path, *stub_args, **kw):
         PATH=_stub(tmp_path, *stub_args, **kw) + os.pathsep + os.environ["PATH"],
     )
     return subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "check_env.py")],
+        [sys.executable, str(ROOT / "scripts" / "setup" / "check_env.py")],
         capture_output=True,
         text=True,
         env=env,
@@ -125,7 +125,11 @@ def test_smoke_only_fails_cleanly_or_passes(tmp_path):
         PATH=_stub(tmp_path, "9.0", "12.8") + os.pathsep + os.environ["PATH"],
     )
     r = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "check_env.py"), "--smoke-only"],
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "setup" / "check_env.py"),
+            "--smoke-only",
+        ],
         capture_output=True,
         text=True,
         env=env,

@@ -9,11 +9,11 @@ import sys
 import pytest
 import torch
 
-from easplatting.cameras import load_colmap
+from easplatting.scene.cameras import load_colmap
 from conftest import FAKE, H, ROOT, W
-from easplatting.gs_loader import activate, load_scene, prune, save_ply
-from easplatting.metrics import psnr_fast
-from easplatting.render import (
+from easplatting.scene.gs_loader import activate, load_scene, prune, save_ply
+from easplatting.scene.metrics import psnr_fast
+from easplatting.scene.render import (
     cache_baselines,
     gaussian_contributions,
     load_baselines,
@@ -78,7 +78,7 @@ def test_contributions_match_fake_rasterizer(scene_and_cams):
 
 def test_metrics_basic():
     pytest.importorskip("torchmetrics")
-    from easplatting.metrics import ImageMetrics, psnr_fast, summarize
+    from easplatting.scene.metrics import ImageMetrics, psnr_fast, summarize
 
     torch.manual_seed(0)
     x = torch.rand(3, 48, 48, 3)
@@ -111,7 +111,7 @@ def test_evaluate_end_to_end(tmp_path, scene_and_cams):
     cmd = [
         sys.executable,
         "-m",
-        "easplatting.evaluate",
+        "easplatting.scene.evaluate",
         "--device",
         "cpu",
         "--scene",
@@ -158,7 +158,7 @@ def test_evaluate_refuses_misaligned_cameras(tmp_path, scene_and_cams):
         [
             sys.executable,
             "-m",
-            "easplatting.evaluate",
+            "easplatting.scene.evaluate",
             "--device",
             "cpu",
             "--scene",
@@ -195,7 +195,7 @@ def test_evaluate_refuses_misaligned_cameras(tmp_path, scene_and_cams):
     ],
 )
 def test_crosscheck_enforces_lpips(tmp_path, lpips_ref, lpips_net, ok):
-    from easplatting.evaluate import crosscheck
+    from easplatting.scene.evaluate import crosscheck
 
     ref = tmp_path / "nb.json"
     ref.write_text(

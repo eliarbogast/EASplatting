@@ -1,12 +1,12 @@
 # Results and figures
 
 The single place for results (plans, decisions and open questions live in [`docs/EA_PLAN.md`](../docs/EA_PLAN.md)).
-Every `python -m easplatting.experiment` run publishes its figure here automatically (`easplatting/plot_run.py`):
+Every `python -m easplatting.runs.experiment` run publishes its figure here automatically (`easplatting/viz/plot_run.py`):
 `runs/<run>/` (one folder per run: `plots.png` the standard 4-panel plot, `renders.jpg` the render overview, `summary.json`) and refreshes `compare.png`.
 **Layout:** `runs/` holds the main results, the full-resolution runs (`*_res1_sres1` = main, `*_res1` = ablation; per-view JPEGs in `images/`).
 `runs_halfres/` holds the earlier half-resolution runs (`*_4g`, `*_4g_v32_w35*`, the importance-score variants and the `*_front_*` runs); they are kept for the history of the search, not as headline numbers.
 **Commit this folder with each run** (`results/` is git-ignored; the per-evaluation `log.jsonl` stays there).
-Regenerate everything from `results/`: `python -m easplatting.plot_run --all`.
+Regenerate everything from `results/`: `python -m easplatting.viz.plot_run --all`.
 
 > **Read the "Full-resolution fitness" section first:** everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
 
@@ -75,7 +75,7 @@ Regenerate everything from `results/`: `python -m easplatting.plot_run --all`.
   90-96% of cells, so the descriptor space is easy to cover but the extra diversity does not buy quality.
 
 ## Full-resolution fitness (2026-11-20; `max` importance, 32 views, mean >= 40 dB, worst >= 35 dB; `runs/<scene>_4g_v32_w35_imax_res1/`)
-**Why:** every table above evolves on HALF-resolution fitness views. Re-scoring the half-res runs' best genomes at full resolution (`python -m easplatting.rescore`, no new search) shows the floors
+**Why:** every table above evolves on HALF-resolution fitness views. Re-scoring the half-res runs' best genomes at full resolution (`python -m easplatting.runs.rescore`, no new search) shows the floors
 do not hold there: bonsai holds, counter misses (CMA-ES / importance sweep mean 39.3 dB, worst 35.2; 0/3 CMA-ES seeds hold both floors), garden misses by a lot (mean 36.7, worst 28.9; 0/3 GA, 0/3 CMA-ES),
 bicycle likewise (34.8 / 26.9). The opacity sweep holds on every scene. **Fix:** evolve on full-res fitness views (`experiment.py --fit-scale 1`), 10 seeds per searcher, refined sweeps (12 bisection steps),
 importance scores first unchanged (computed once at half res, cached), then also at full res (`--score-scale 1`, last section below). The half-res runs above stay as the ablation.
@@ -130,7 +130,7 @@ The importance scores were still computed from half-res renders. Computing them 
   (decided 2026-11-18) so those three changes cannot be separated.
 - **Variant runs** (`_cov` = fitness views chosen by camera coverage, `_L0.5` = tau derived from an allowed real loss of 0.5 dB vs the photos) change one
   fitness setting each, with the main runs' searchers.
-- **Fronts** (`*_front_*`) are a different experiment: no constraint, quality = worst fitness-view PSNR, judged by hypervolume (`python -m easplatting.front`; figure `runs_halfres/<scene>_front_*/front.png`), so
+- **Fronts** (`*_front_*`) are a different experiment: no constraint, quality = worst fitness-view PSNR, judged by hypervolume (`python -m easplatting.runs.front`; figure `runs_halfres/<scene>_front_*/front.png`), so
   their numbers cannot be compared with the constrained % kept tables except by reading a front at a given quality.
 
 ## Earlier result: 3 genes, 8 views (2026-11-13; scratch scripts, not reproducible from the repo)
@@ -139,7 +139,7 @@ garden 66.4 / 72.6 / 75.0-69.9 / **65.6**; bicycle 74.2 / 77.7 / 83.1-77.4 / **7
 matches the GA (the best solutions switch scale and anisotropy off); the best opacity threshold varies ~4x across scenes (0.019-0.074).
 
 ## What the pruned scenes look like: `runs/<run>/renders.jpg` and `runs/<run>/images/`
-`python -m easplatting.strip` (written automatically after each run; GPU). **`renders.jpg`** is the overview: columns unpruned | best GA genome |
+`python -m easplatting.viz.strip` (written automatically after each run; GPU). **`renders.jpg`** is the overview: columns unpruned | best GA genome |
 best importance-sweep genome | best opacity-sweep genome; two held-out test views (the GA genome's **worst** view and the **median** one), each with
 three rows: the renders, an error map (black = identical), and a zoom (shown 4x larger) of the window where the GA genome's error is highest (yellow box, same
 window in every column). The overview is a downscaled JPEG.
@@ -147,8 +147,8 @@ window in every column). The overview is a downscaled JPEG.
 **`images/`** holds every picture of that overview on its own, lossless and at full resolution (8-bit PNG, not resized), with a descriptive name
 `<worst|median>_view_<test image>__<method>__<kept>pct_kept__<psnr>dB[__error|__zoom4x].png` (`zoom4x` = the yellow-box window at native pixels, i.e. 1/4 of the image's width and height), and an `images/README.md` index (captions + thumbnails,
 renders on GitHub) with `index.json` (the same, machine readable, incl. the zoom box). Full-resolution images are ~17 MB per run, so they always
-exist in `results/<run>/images/` but are committed only when asked for (`--publish-images`, or `python -m easplatting.plot_run results/<run> --images`).
-**Committed now:** the four robust-setting runs (`*_4g_v32_w35`). Regenerate any run's images without rerunning the search: `python -m easplatting.strip results/<run>`.
+exist in `results/<run>/images/` but are committed only when asked for (`--publish-images`, or `python -m easplatting.viz.plot_run results/<run> --images`).
+**Committed now:** the four robust-setting runs (`*_4g_v32_w35`). Regenerate any run's images without rerunning the search: `python -m easplatting.viz.strip results/<run>`.
 
 Example (`runs_halfres/garden_4g_v32_w35/`): see the strip. Earlier mean-only example (`garden_4g`): at 20.7 dB the importance/GA renders look the same as the
 reference at full size, but the zoom shows broken, dithered detail along the roof edge and foliage where the opacity render (40.4 dB, 65.6% kept)
@@ -173,6 +173,7 @@ Colors: NSGA-II blue, MAP-Elites aqua, random orange, sweeps gray.
 - **Slide-ready now:** `compare.png` (one-slide summary), any `runs/*/plots.png` (method detail), `runs/*/renders.jpg` and `images/` (what it looks like; the robust-setting
   strip per scene is the natural hero image), the tables above (note the comparability caveats).
 - **Worth making (not done), best first:**
+  (Items 1 and 2: `python -m easplatting.viz.orbit` now makes the video with a removed-only panel; not rendered yet, waiting for the full-res runs.)
   1. Side-by-side orbit video, unpruned vs best genome on the same camera path, with a "kept 48%, 40.0 dB" overlay (needs GPU; build on bonsai / counter first, add garden / bicycle once settled).
   2. "What got removed": removed-only render and error x5 next to the final render, plus a top-down kept/removed plot (the `viewer.py` modes already render these).
   3. Wipe slider or steps 100 -> 70 -> 50 -> 40 % kept; threshold-sweep GIF (opacity 0 -> 0.2).

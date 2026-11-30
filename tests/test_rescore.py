@@ -1,4 +1,4 @@
-from easplatting.rescore import print_table
+from easplatting.runs.rescore import print_table
 
 
 def test_print_table_groups_by_method(capsys):

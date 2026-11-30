@@ -7,30 +7,31 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 [NerfBaselines](https://nerfbaselines.github.io/mipnerf360) Mip-NeRF 360 protocol.
 (EA class project: Eli + Areeb.)
 
-## Status (2026-11-20)
+## Status (2026-11-29)
 
-- **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat's own eval), an interactive viewer, and the EA: a 4-gene genome
-  (opacity, max scale, max anisotropy, importance percentile) with feasibility-first fitness, searched by GA, random, CMA-ES, NSGA-II, MAP-Elites and 1-D sweeps on
-  bonsai, counter, garden and bicycle.
-- **Main result** (full-res fitness and scores, mean PSNR >= 40 dB and worst view >= 35 dB vs the unpruned render, % of Gaussians kept by CMA-ES):
+- **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat's own eval), an interactive viewer, and the EA with two genomes:
+  - **4 genes** (opacity, max scale, max anisotropy, importance percentile), searched by GA, random, CMA-ES, NSGA-II, MAP-Elites and 1-D sweeps on bonsai, counter, garden and bicycle.
+  - **Weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), with leave-one-scene-out transfer.
+- **Main result so far (4 genes)** (full-res fitness and scores, mean PSNR >= 40 dB and worst view >= 35 dB vs the unpruned render, % of Gaussians kept by CMA-ES):
   bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7, against 64-73% for the best opacity-only threshold (10 seeds, all floors hold). The importance gene is the big win.
-- **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin). On the exploration branch, a genome of weights over 10 per-Gaussian features goes past the sweep
-  (bonsai 51 -> ~40 % kept, counter 43 -> ~37; random search fails, GA / CMA-ES succeed, and it transfers across scenes) but was run at half-res fitness on two scenes with 2 seeds.
-- **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res (`--fit-scale 1 --score-scale 1`).
-- **Next (2026-11-29):** the weighted-feature genome now runs on the full-res protocol (`weighted.py`), with leave-one-scene-out transfer (`loso.py`), GA variants in
-  `ea.py` and a presentation video tool (`orbit.py`). Full-res runs are pending, so there are no results for them yet. After that: FPS-aware objective, fine-tuned finals, talk visuals.
-  Details: [`docs/EA_PLAN.md`](docs/EA_PLAN.md); how to run: [`docs/RUNNING.md`](docs/RUNNING.md) section 9; all tables: [`figures/README.md`](figures/README.md).
+- **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
+- **Weighted features:** earlier half-res exploration (two scenes, 2 seeds) went well past the sweep (bonsai 51 -> ~40 % kept). The full-res re-run is in progress;
+  no final results yet.
+- **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
+- **Next:** finish the full-res weighted and leave-one-scene-out runs, then an FPS-aware objective, fine-tuned finals and talk visuals.
+
+Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
 
 ## Quickstart (Linux + NVIDIA GPU)
 
 ```bash
-bash scripts/setup_local.sh && conda activate gsprune    # also handles RTX 50xx (Blackwell)
-bash scripts/get_data.sh                                 # bonsai + checkpoint + Tanks&Temples (~4 GB)
-python scripts/check_env.py --smoke                      # does this machine work? (paste the output if not)
+bash scripts/setup/setup_local.sh && conda activate gsprune  # also handles RTX 50xx (Blackwell)
+bash scripts/setup/get_data.sh                           # bonsai + checkpoint + Tanks&Temples (~4 GB)
+python scripts/setup/check_env.py --smoke                # does this machine work? (paste the output if not)
 python -m pytest -q tests                                # CPU tests with a fake renderer
-python -m easplatting.viewer --scene pretrained/nb/gaussian-splatting/mipnerf360/bonsai/point_cloud.ply \
+python -m easplatting.viz.viewer --scene pretrained/nb/gaussian-splatting/mipnerf360/bonsai/point_cloud.ply \
     --cameras data/360_v2/bonsai --images images_2       # then open http://localhost:8080
-python -m easplatting.experiment --scene bonsai --genes 4 --seeds 3   # GA vs random vs sweeps, a minute or two; publishes into figures/
+python -m easplatting.runs.experiment --scene bonsai --genes 4 --seeds 3   # GA vs random vs sweeps, a minute or two; publishes into figures/
 ```
 
 Tests also run in GitHub Actions on every push. Every EA tool and its options: [`docs/RUNNING.md`](docs/RUNNING.md). Datasets, checkpoints and `results/`
@@ -49,18 +50,22 @@ are local and git-ignored; `figures/` is tracked.
 
 ## Layout
 
+Run a tool from the repo root with `python -m easplatting.<folder>.<name>`.
+
 ```
-easplatting/   the code; run a tool with  python -m easplatting.<name>
-               loading and rendering: gs_loader, cameras, render, metrics, thresholds
-               the EA: genome, fitness, ea, cmaes, nsga2, map_elites, scores, experiment (one scene, all searchers), front, rescore (full-res re-score)
-               weighted features: weighted (one scene), loso (leave-one-scene-out)
-               outputs: plot_run, plot_front, strip (render strips), orbit (video), evaluate (end-to-end check), viewer (viser)
-scripts/       setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-               run_weighted.sh, run_loso.sh, summarize_weighted.py
-tests/         CPU tests with a fake gsplat
-docs/          RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
-figures/       TRACKED results: README.md, compare.png, runs/<run>/ (full-res main results: plots.png, renders.jpg, summary.json, images/),
-               runs_halfres/<run>/ (earlier half-res runs)
+easplatting/
+  scene/      loading, rendering and measuring splats: gs_loader, cameras, render, metrics, evaluate, export_gsplat_cameras
+  pruning/    what a genome removes and how it is scored: thresholds, genome, fitness, scores
+  search/     searchers, no scene or GPU knowledge: ea, cmaes, nsga2, map_elites
+  runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore
+  viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
+scripts/
+  setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
+  runs/       run_weighted.sh, run_loso.sh, summarize_weighted.py
+tests/        CPU tests with a fake gsplat
+docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
+figures/      TRACKED results: README.md, compare.png, runs/<run>/ (full-res main results: plots.png, renders.jpg, summary.json, images/),
+              runs_halfres/<run>/ (earlier half-res runs)
 ```
 
 The original half-res exploration (first weighted genome, FPS) stays on the unmerged branch `explore/harder-search-2026-11-19`.

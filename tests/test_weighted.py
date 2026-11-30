@@ -3,8 +3,8 @@
 import numpy as np
 import torch
 
-from easplatting.loso import calibrate_cutoff, make_joint_fitness
-from easplatting.weighted import (
+from easplatting.runs.loso import calibrate_cutoff, make_joint_fitness
+from easplatting.runs.weighted import (
     FEATURES,
     make_sweep_mask,
     make_weighted_mask,

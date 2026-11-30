@@ -5,13 +5,13 @@ import pytest
 import torch
 
 from conftest import H, W
-from easplatting.cameras import Cameras
-from easplatting.ea import evolutionary_algorithm
-from easplatting.fitness import Individual, make_fitness_function
-from easplatting.genome import decode
-from easplatting.gs_loader import activate
-from easplatting.render import render_views
-from easplatting.thresholds import gene_stats, keep_mask, slider_bounds
+from easplatting.scene.cameras import Cameras
+from easplatting.search.ea import evolutionary_algorithm
+from easplatting.pruning.fitness import Individual, make_fitness_function
+from easplatting.pruning.genome import decode
+from easplatting.scene.gs_loader import activate
+from easplatting.scene.render import render_views
+from easplatting.pruning.thresholds import gene_stats, keep_mask, slider_bounds
 
 BOUNDS = [(-3.0, -0.3), (-1.5, 0.5), (0.0, 4.0)]
 
@@ -96,7 +96,7 @@ def test_individual_stores_fitness_function_outputs():
 
 
 def test_cameras_scaled(colmap_scene):
-    from easplatting.cameras import load_colmap
+    from easplatting.scene.cameras import load_colmap
 
     cams = load_colmap(colmap_scene[0], images="images_2")
     half = cams.scaled(0.5)
@@ -129,7 +129,7 @@ def test_importance_gene(raw_scene):
 
 
 def test_experiment_sweep_and_log():
-    from easplatting.experiment import Log, OFF, best_row, run_sweep
+    from easplatting.runs.experiment import Log, OFF, best_row, run_sweep
 
     fit = Log(lambda g: (-abs(g[3] - 0.4), 1 - g[3], 45.0), "sweep_importance", 0)
     run_sweep(fit, 4, 3, points=11)
@@ -172,7 +172,7 @@ def test_fitness_worst_view_floor(raw_scene):
 
 def test_plot_run_publish(tmp_path):
     import json
-    from easplatting.plot_run import publish
+    from easplatting.viz.plot_run import publish
 
     run = tmp_path / "results" / "toy_4g"
     run.mkdir(parents=True)
@@ -233,7 +233,7 @@ def test_plot_run_publish(tmp_path):
 
 
 def test_strip_worst_window_and_picks():
-    from easplatting.strip import pick_genomes, worst_window
+    from easplatting.viz.strip import pick_genomes, worst_window
 
     err = torch.zeros(80, 120)
     err[50:60, 90:100] = 1.0  # the damaged spot

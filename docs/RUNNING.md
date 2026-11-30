@@ -1,14 +1,15 @@
 # Running it
 
 How to set up, run, check and measure everything, on this machine. Commands run from the
-repo root with the env active (`conda activate gsprune`). For the plan and design questions see
+repo root with the env active (`conda activate gsprune`); tools are `python -m easplatting.<folder>.<name>`
+(folders: `scene`, `pruning`, `search`, `runs`, `viz`; see the README layout). For the plan and design questions see
 [`EA_PLAN.md`](EA_PLAN.md).
 
 ## 0. Check the machine first
 
 ```bash
-python scripts/check_env.py            # safe anywhere, even before installing; paste the output when asking for help
-python scripts/check_env.py --smoke    # after setup: also compile gsplat and render one Gaussian
+python scripts/setup/check_env.py            # safe anywhere, even before installing; paste the output when asking for help
+python scripts/setup/check_env.py --smoke    # after setup: also compile gsplat and render one Gaussian
 ```
 
 | | Status |
@@ -19,13 +20,13 @@ python scripts/check_env.py --smoke    # after setup: also compile gsplat and re
 | **Not supported** | Windows, macOS, aarch64 (untested), drivers older than CUDA 12.4 (override `CU`/`TORCH`/`TORCHVISION` at your own risk) |
 
 Tools the scripts need: `git`, `sed`, `sort`, conda (or `python3 >= 3.9` with `venv`). Downloads and unzipping
-use `scripts/download.py`, so `wget`, `curl` and `unzip` are not required. GPU memory: bonsai peaks at ~4.7 GB;
+use `scripts/setup/download.py`, so `wget`, `curl` and `unzip` are not required. GPU memory: bonsai peaks at ~4.7 GB;
 cards under 8 GB and outdoor scenes are untested (lower `batch_size` in `render_views` if you run out).
 
 ## 1. Environment (once)
 
 ```bash
-bash scripts/setup_local.sh            # conda env "gsprune": torch + gsplat 1.5.3 + trainer deps, then a GPU smoke render
+bash scripts/setup/setup_local.sh            # conda env "gsprune": torch + gsplat 1.5.3 + trainer deps, then a GPU smoke render
 conda activate gsprune
 export TORCH_EXTENSIONS_DIR=$PWD/.torch_extensions
 python -m pytest -q tests              # CPU tests with a fake renderer: all should pass
@@ -45,7 +46,7 @@ Knobs (env vars): `CU`, `TORCH`, `TORCHVISION`, `GSPLAT`, `WITH_TRAINER=0` (skip
 ## 2. Data
 
 ```bash
-bash scripts/get_data.sh               # default set below (~3-4 GB)
+bash scripts/setup/get_data.sh               # default set below (~3-4 GB)
 ```
 
 | What | Where | Why |
@@ -55,8 +56,8 @@ bash scripts/get_data.sh               # default set below (~3-4 GB)
 | Inria Tanks&Temples + Deep Blending inputs | `data/tandt`, `data/db` | small COLMAP scenes for training tests |
 | Inria pretrained **truck** | `pretrained/inria/truck/point_cloud.ply` | quick render test (may have seen test views) |
 
-More scenes: `bash scripts/get_data.sh mipnerf360 garden counter` and
-`bash scripts/get_data.sh nb-checkpoints garden counter`. Mip-NeRF 360 scenes are range-extracted from the 12 GB
+More scenes: `bash scripts/setup/get_data.sh mipnerf360 garden counter` and
+`bash scripts/setup/get_data.sh nb-checkpoints garden counter`. Mip-NeRF 360 scenes are range-extracted from the 12 GB
 zip (flowers/treehill from the separate extra-scenes zip), so you only download what you ask for. Add
 `FULLRES=1` if you'll train on Mip-NeRF 360 with gsplat (its parser re-downscales from full-res).
 
@@ -64,8 +65,8 @@ zip (flowers/treehill from the separate extra-scenes zip), so you only download 
 
 ```bash
 NB=pretrained/nb/gaussian-splatting/mipnerf360/bonsai
-python -m easplatting.cameras data/360_v2/bonsai --images images_2 --scene $NB/point_cloud.ply   # frustum check
-python -m easplatting.evaluate --scene $NB/point_cloud.ply --cameras data/360_v2/bonsai --images images_2 \
+python -m easplatting.scene.cameras data/360_v2/bonsai --images images_2 --scene $NB/point_cloud.ply   # frustum check
+python -m easplatting.scene.evaluate --scene $NB/point_cloud.ply --cameras data/360_v2/bonsai --images images_2 \
     --split test --nb-metrics $NB/bonsai.json --prune-opacity 0.005 --fps --cache-baselines \
     --out results/eval_bonsai_nb3dgs
 ```
@@ -79,9 +80,9 @@ Pass criteria (all in `results/eval_bonsai_nb3dgs/report.json`):
 ## 4. Train a splat yourself (data to splat)
 
 ```bash
-bash scripts/train_gsplat.sh                       # truck, 7k steps: smoke test (~2 min on the 5070 Ti)
+bash scripts/setup/train_gsplat.sh                       # truck, 7k steps: smoke test (~2 min on the 5070 Ti)
 OUT=results/truck_gsplat_7k
-python -m easplatting.evaluate --scene $OUT/ckpts/ckpt_6999_rank0.pt --cameras $OUT/cameras.json \
+python -m easplatting.scene.evaluate --scene $OUT/ckpts/ckpt_6999_rank0.pt --cameras $OUT/cameras.json \
     --split test --lpips-net alex --gsplat-stats $OUT/stats/val_step6999.json --out results/eval_truck_gsplat_7k
 ```
 
@@ -92,7 +93,7 @@ never raw COLMAP.
 ## 5. Look at it: interactive viewer
 
 ```bash
-python -m easplatting.viewer --scene $NB/point_cloud.ply --cameras data/360_v2/bonsai --images images_2
+python -m easplatting.viz.viewer --scene $NB/point_cloud.ply --cameras data/360_v2/bonsai --images images_2
 # open http://localhost:8080   (over SSH: ssh -L 8080:localhost:8080 <host>)
 ```
 
@@ -105,8 +106,8 @@ modes: pruned, unpruned, removed only (what the thresholds delete), error x5. Bu
 ## 6. Measure this machine
 
 ```bash
-python scripts/measure.py cost       # what does one EA fitness evaluation cost? scene size, GPU sharing, metrics (~2 min)
-python scripts/measure.py metrics    # what do PSNR / SSIM / LPIPS mean for pruning? writes results/metrics_intuition/ (~3 min)
+python scripts/setup/measure.py cost       # what does one EA fitness evaluation cost? scene size, GPU sharing, metrics (~2 min)
+python scripts/setup/measure.py metrics    # what do PSNR / SSIM / LPIPS mean for pruning? writes results/metrics_intuition/ (~3 min)
 ```
 
 Re-run `cost` on every new GPU type and update the budget in [`EA_PLAN.md`](EA_PLAN.md). Keep each machine's
@@ -126,7 +127,7 @@ Run it from the repo root as ONE plain command: a leading `cd ... &&`, a `source
 compound, it then runs inside the sandbox, and fails with "bwrap: No permissions to create new namespace".
 
 ```bash
-/usr/local/bin/gpu-run -- /usr/bin/env CUDA_HOME=/home/eli/miniforge3/envs/gsprune PATH=/home/eli/miniforge3/envs/gsprune/bin:/usr/bin:/bin CPATH=/home/eli/miniforge3/envs/gsprune/targets/x86_64-linux/include LIBRARY_PATH=/home/eli/miniforge3/envs/gsprune/targets/x86_64-linux/lib TORCH_CUDA_ARCH_LIST=12.0 /home/eli/miniforge3/envs/gsprune/bin/python -m easplatting.experiment --scene bonsai
+/usr/local/bin/gpu-run -- /usr/bin/env CUDA_HOME=/home/eli/miniforge3/envs/gsprune PATH=/home/eli/miniforge3/envs/gsprune/bin:/usr/bin:/bin CPATH=/home/eli/miniforge3/envs/gsprune/targets/x86_64-linux/include LIBRARY_PATH=/home/eli/miniforge3/envs/gsprune/targets/x86_64-linux/lib TORCH_CUDA_ARCH_LIST=12.0 /home/eli/miniforge3/envs/gsprune/bin/python -m easplatting.runs.experiment --scene bonsai
 ```
 
 The `env` variables replace `conda activate` (they are what `~/miniforge3/envs/gsprune/conda-meta/state` persists).
@@ -137,46 +138,47 @@ Cluster (VACC) notes are archived in [`archive/vacc.md`](archive/vacc.md).
 
 ## 9. Run the EA experiments (GPU; from Claude Code wrap each in `gpu-run`, section 8)
 
-Needs the scene data and NerfBaselines checkpoints (`bash scripts/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2). `--scene` is
+Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2). `--scene` is
 a Mip-NeRF 360 scene name (bonsai and counter are indoor, `images_2`; the rest `images_4`). Importance scores are computed once per scene and mode and cached in
 `results/cache/`. Defaults are in each tool's `--help`; these are the settings behind the tables in [`figures/README.md`](../figures/README.md):
 
 ```bash
-python -m easplatting.experiment --scene bonsai                       # 4 genes, ga,random,sweep, 3 seeds, 8 views, mean PSNR >= 40 dB
-python -m easplatting.experiment --scene bonsai --views 32 --worst-tau 35        # robust: 32 views, worst view >= 35 dB too
-python -m easplatting.experiment --scene bonsai --views 32 --worst-tau 35 --importance max \
+python -m easplatting.runs.experiment --scene bonsai                       # 4 genes, ga,random,sweep, 3 seeds, 8 views, mean PSNR >= 40 dB
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35        # robust: 32 views, worst view >= 35 dB too
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max \
     --methods ga,random,cmaes,sweep --sweep-refine 12                 # main run (chosen score, CMA-ES, refined sweeps)
-python -m easplatting.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
-python -m easplatting.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 \
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 \
     --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # full-resolution fitness views (output folder gets _res1)
 #   add --score-scale 1 to compute the importance scores at full res too (folder gets _sres1; matters on garden / bicycle)
-python -m easplatting.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
-python -m easplatting.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
+python -m easplatting.runs.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
+python -m easplatting.runs.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
 ```
 
 Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
 loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
-`density`, `lg`, `learned`, `fisher` (the last two did not work well, see `figures/README.md`).
+`density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
+`fisher` did not work well alone, see `figures/README.md`).
 
 **Outputs.** `results/<run>/` holds `log.jsonl` (one row per evaluation) and `summary.json` (best genome per run, held-out PSNRs) plus `renders.jpg` and the full-resolution
 `images/`. The run name is `<scene>_<genes>g[_v<views>][_w<floor>][_i<mode>][_cov|_L<loss>]` (fronts: `<scene>_front_v<views>[_i<mode>]`). Each run also publishes
 `plots.png` (or `front.png`), `renders.jpg` and `summary.json` into the tracked `figures/runs/<run>/` and refreshes `figures/compare.png`: **commit `figures/` with every run**.
 
-Redo figures without rerunning a search: `python -m easplatting.plot_run --all` (plots + `compare.png`), `python -m easplatting.strip results/<run>` (renders; needs the GPU),
-`python -m easplatting.plot_run results/<run> --images` (publish a run's full-resolution images, ~17 MB). After a run, update the tables in `figures/README.md`.
+Redo figures without rerunning a search: `python -m easplatting.viz.plot_run --all` (plots + `compare.png`), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU),
+`python -m easplatting.viz.plot_run results/<run> --images` (publish a run's full-resolution images, ~17 MB). After a run, update the tables in `figures/README.md`.
 
 ### Weighted-feature genome, leave-one-scene-out and video
 
 Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB, worst >= 35 dB.
 
 ```bash
-python -m easplatting.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
-python -m easplatting.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
-python -m easplatting.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
-bash scripts/run_weighted.sh                                            # all scenes; METHODS=... overrides the method list
-bash scripts/run_loso.sh
-python scripts/summarize_weighted.py                                    # tables and Mann-Whitney p values
-python -m easplatting.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
+python -m easplatting.runs.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
+python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
+python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
+bash scripts/runs/run_weighted.sh                                            # all scenes; METHODS=... overrides the method list
+bash scripts/runs/run_loso.sh
+python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
+python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
 ```
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,

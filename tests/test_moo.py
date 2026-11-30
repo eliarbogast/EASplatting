@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from easplatting.cmaes import cma_es
-from easplatting.map_elites import map_elites
-from easplatting.nsga2 import (
+from easplatting.search.cmaes import cma_es
+from easplatting.search.map_elites import map_elites
+from easplatting.search.nsga2 import (
     crowding_distance,
     front_2d,
     hypervolume,
@@ -90,25 +90,25 @@ import torch
 from PIL import Image
 
 from conftest import H, W
-from easplatting.cameras import Cameras
-from easplatting.experiment import (
+from easplatting.scene.cameras import Cameras
+from easplatting.runs.experiment import (
     Log,
     OFF,
     importance_scores,
     run_sweep,
     tau_from_loss,
 )
-from easplatting.fitness import make_objective_function
-from easplatting.front import ObjectiveLog, summarize_run
-from easplatting.gs_loader import activate
-from easplatting.plot_front import publish_front
-from easplatting.render import (
+from easplatting.pruning.fitness import make_objective_function
+from easplatting.runs.front import ObjectiveLog, summarize_run
+from easplatting.scene.gs_loader import activate
+from easplatting.viz.plot_front import publish_front
+from easplatting.scene.render import (
     coverage_indices,
     gaussian_contributions,
     per_view_contributions,
     render_views,
 )
-from easplatting.thresholds import gene_stats, slider_bounds
+from easplatting.pruning.thresholds import gene_stats, slider_bounds
 
 
 def toy_cameras(count=2):

@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from easplatting.cameras import (
+from easplatting.scene.cameras import (
     Cameras,
     evenly_spaced,
     frustum_check,
@@ -18,7 +18,7 @@ from easplatting.cameras import (
     split_indices,
 )
 from conftest import F, H, N_CAMS, W, write_colmap
-from easplatting.gs_loader import (
+from easplatting.scene.gs_loader import (
     activate,
     bytes_per_gaussian,
     load_ply,

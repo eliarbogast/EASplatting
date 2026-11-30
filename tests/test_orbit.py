@@ -5,9 +5,9 @@ import pytest
 import torch
 
 from conftest import H, W
-from easplatting.cameras import Cameras
-from easplatting.gs_loader import activate
-from easplatting.orbit import (
+from easplatting.scene.cameras import Cameras
+from easplatting.scene.gs_loader import activate
+from easplatting.viz.orbit import (
     best_run,
     flythrough_path,
     look_at,

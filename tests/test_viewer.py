@@ -6,9 +6,9 @@ import pytest
 import torch
 
 from conftest import H, W
-from easplatting.gs_loader import activate
-from easplatting.thresholds import gene_stats, keep_mask, slider_bounds
-from easplatting.viewer import ViewerState, render_view
+from easplatting.scene.gs_loader import activate
+from easplatting.pruning.thresholds import gene_stats, keep_mask, slider_bounds
+from easplatting.viz.viewer import ViewerState, render_view
 
 
 @pytest.fixture()

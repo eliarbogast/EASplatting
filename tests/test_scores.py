@@ -5,10 +5,10 @@ import torch
 from PIL import Image
 
 from conftest import H, W
-from easplatting.cameras import Cameras
-from easplatting.gs_loader import activate
-from easplatting.render import render_views
-from easplatting.scores import fisher_scores, learned_gates, load_photos
+from easplatting.scene.cameras import Cameras
+from easplatting.scene.gs_loader import activate
+from easplatting.scene.render import render_views
+from easplatting.pruning.scores import fisher_scores, learned_gates, load_photos
 
 
 def toy_cameras(count=4):

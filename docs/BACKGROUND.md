@@ -88,7 +88,7 @@ bugs come from a missed activation or SH reshape.
   Unpruned baselines = NerfBaselines `gaussian-splatting` checkpoints (trained on the
   train split only, with published per-scene metrics to cross-check against;
   reproduced 3DGS average 27.43 / 0.814 / 0.257 vs. paper 27.20 / – / 0.214).
-  Get them with `scripts/get_data.sh` — see `docs/RUNNING.md`.
+  Get them with `scripts/setup/get_data.sh` — see `docs/RUNNING.md`.
 - The Inria authors also released **pretrained models** for Mip-NeRF 360, T&T, and
   Deep Blending; these may have been trained on all images (including test views),
   so use them only for quick render tests.
@@ -233,7 +233,7 @@ Most interpretable claim: "X% fewer Gaussians at < 0.5 dB loss."
 
 - **Encode in transformed space** (log / logit): thresholds span orders of
   magnitude; linear encoding wastes most of the search range.
-- Use `python -m easplatting.gs_loader scene.ply` to read the percentile distributions and
+- Use `python -m easplatting.scene.gs_loader scene.ply` to read the percentile distributions and
   set gene bounds from them (e.g. min-opacity range ≈ [1e-4, 0.2]).
 - **Max-scale pruning is dangerous** in unbounded scenes: sky/background are
   represented by huge Gaussians — removing them punches holes. This is actually
@@ -246,7 +246,7 @@ Most interpretable claim: "X% fewer Gaussians at < 0.5 dB loss."
 ### 6.2 Operators (real-valued genome)
 - Selection: tournament (k = 2–4) as planned, plus **elitism** (keep top 1–2).
 - Crossover: BLX-α or SBX (simulated binary crossover); uniform crossover is
-  weak for few real genes. *(Not used: `ea.py` is mutation + tournament + elitism only.)*
+  weak for few real genes. *(`search/ea.py` has uniform crossover as an option, off by default.)*
 - Mutation: Gaussian, σ ≈ 5–10% of gene range, clip to bounds.
 - Population/generations: with 3–6 genes, ~20–40 individuals × 30–100
   generations is plenty. Budget = pop × gens evaluations — log it.
@@ -393,4 +393,4 @@ scene once, cache baselines); write each run's results to its own file. Cluster/
 The current layout is in `README.md`. Build order that worked: `gs_loader` → `cameras` + `render` (verify unpruned vs. GT) →
 `metrics` (verify against a known value, e.g. NerfBaselines' published numbers) → `thresholds` + `genome` + `fitness` → random search (simplest
 optimizer, validates the loop) → GA → the other searchers → multi-scene runs. The planned `search.py`, `run.py` and `configs/` were never built:
-the searchers live in `ea.py`, `cmaes.py`, `nsga2.py`, `map_elites.py`, and `experiment.py` / `front.py` are the run scripts.
+the searchers live in `easplatting/search/`, and `easplatting/runs/` holds the run tools.

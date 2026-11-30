@@ -4,50 +4,65 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 (EA class project, Eli Arbogast + Areeb). A genome of thresholds → keep-mask over
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
-**Current phase: the EA is built and being evaluated** (genome -> fitness -> GA / random / CMA-ES / NSGA-II / MAP-Elites / sweeps, four
-Mip-NeRF 360 scenes; results in `figures/README.md`). Next: a search space a 1-D sweep cannot cover (see `docs/EA_PLAN.md`). The local gsplat
-bring-up is done and verified on Eli's machine (record: `docs/archive/bring_up/README.md`).
+**Current phase: the EA is built and being evaluated** (4-gene results on four Mip-NeRF 360 scenes in `figures/README.md`). Now: the weighted-feature
+genome on the full-res protocol and leave-one-scene-out transfer (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
 questions, compute budget, how to measure fitness. `docs/RUNNING.md`: how to run, check and measure things, and
 the `gpu-run` recipe for GPU jobs from Claude Code (section 8) and every EA tool with its options (section 9). `docs/BACKGROUND.md`: long reference (metrics, fitness options, baselines, pitfalls).
 
 ## Layout
-Code lives in the `easplatting/` package; run tools as `python -m easplatting.<name>` from the repo root.
-- `easplatting/gs_loader.py` load/activate/prune/save scenes (Inria PLY, gsplat `.pt`)
-- `easplatting/cameras.py` COLMAP / Inria `cameras.json` / Blender -> `Cameras` (world->camera, OpenCV)
-- `easplatting/render.py` gsplat wrapper, baseline caching, per-Gaussian contributions, FPS
-- `easplatting/metrics.py` the ONLY PSNR/SSIM/LPIPS implementation
-- `easplatting/thresholds.py` the genes as threshold -> keep-mask logic (`gene_stats`, `slider_bounds`,
-  `keep_mask`); the genome decoder reuses it
-- `easplatting/genome.py` (genome in [0,1]^3 or ^4 -> thresholds, with "off" zones; 4th gene = importance percentile),
-  `fitness.py` (`Individual`, feasibility-first `make_fitness_function`), `ea.py` (`evolutionary_algorithm`: mutation +
-  tournament selection, elitism; optional crossover and self-adaptive or decaying step size, off by default; keep its comments short), `experiment.py` (`python -m easplatting.experiment`:
-  GA / random / CMA-ES / 1-D sweeps on one scene, JSONL log per evaluation, summary with held-out test PSNR)
-- `easplatting/scores.py` the gradient-based importance scores (`learned` gates, `fisher`; both currently weak; `learned2` is the gate learner with the gradient-scale fix). The 4th gene's other scores (`sum`/`max`/
-  `density`/`lg`) come from `experiment.importance_scores` via `render.gaussian_contributions` / `per_view_contributions`, cached in `results/cache/`
-- `easplatting/weighted.py` (`python -m easplatting.weighted`: genome = weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants
-  by name), `loso.py` (`python -m easplatting.loso`: leave-one-scene-out transfer); `scripts/run_weighted.sh`, `run_loso.sh`, `summarize_weighted.py`
-- `easplatting/nsga2.py` (NSGA-II + hypervolume helpers), `map_elites.py`, `cmaes.py`: the other searchers, same style and interface
-  idea as `ea.py` (plain functions returning arrays over time). `front.py` (`python -m easplatting.front`) runs NSGA-II / MAP-Elites /
-  random / sweeps on the size-quality plane and `plot_front.py` draws `front.png`
-- `easplatting/plot_run.py` standard PNG per run + `compare.png`; `experiment.py` calls `publish()` so every run lands in `figures/`
-- `easplatting/strip.py` render strip per run (unpruned vs best genomes, error maps, 4x zoom of the worst spot; GPU), `renders.jpg` + lossless full-res `images/` (always in `results/<run>/`), published to `figures/`
-- `easplatting/evaluate.py` end-to-end check: scene + cameras -> renders -> metrics -> `report.json`
-- `easplatting/rescore.py` re-scores finished runs' best genomes at full resolution (`python -m easplatting.rescore --runs <run> ...`), no new search; `experiment.py --fit-scale 1` evolves on full-res fitness views (`--score-scale 1` also computes importance scores at full res)
-- `easplatting/orbit.py` presentation video (orbit or flythrough): unpruned | best genome | removed only, with an info overlay
-- `easplatting/viewer.py` interactive viser viewer for threshold pruning
-- `easplatting/export_gsplat_cameras.py` cameras in gsplat-trainer's normalized frame
-- `scripts/` `setup_local.sh`, `get_data.sh`,
-  `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when debugging someone's setup;
-  `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
-  wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget,
-  `metrics` feeds its fitness assessment)
+Code lives in the `easplatting/` package; run tools as `python -m easplatting.<folder>.<name>` from the repo root.
+Put a new module in the folder that matches its job, and keep the README layout in step.
+
+`easplatting/scene/` loading, rendering, measuring
+- `gs_loader.py` load/activate/prune/save scenes (Inria PLY, gsplat `.pt`)
+- `cameras.py` COLMAP / Inria `cameras.json` / Blender -> `Cameras` (world->camera, OpenCV)
+- `render.py` gsplat wrapper, baseline caching, per-Gaussian contributions, FPS
+- `metrics.py` the ONLY PSNR/SSIM/LPIPS implementation
+- `evaluate.py` end-to-end check: scene + cameras -> renders -> metrics -> `report.json`
+- `export_gsplat_cameras.py` cameras in gsplat-trainer's normalized frame
+
+`easplatting/pruning/` genome -> mask -> fitness
+- `thresholds.py` the genes as threshold -> keep-mask logic (`gene_stats`, `slider_bounds`, `keep_mask`)
+- `genome.py` genome in [0,1]^3 or ^4 -> thresholds, with "off" zones; 4th gene = importance percentile
+- `fitness.py` `Individual`, feasibility-first `make_fitness_function` (thresholds) and `make_mask_fitness` (any mask)
+- `scores.py` gradient-based importance scores: `learned` gates (broken: gradients below Adam's eps, kept to reproduce old runs),
+  `learned2` (the same with the loss rescaled), `fisher` (weak). The other scores (`sum`/`max`/`density`/`lg`) come from
+  `experiment.importance_scores`, cached in `results/cache/`
+
+`easplatting/search/` plain functions returning arrays over time; no scene or GPU code
+- `ea.py` `evolutionary_algorithm`: mutation + tournament selection, elitism; optional crossover and self-adaptive or decaying step
+  size, off by default; keep its comments short
+- `cmaes.py`, `nsga2.py` (+ hypervolume helpers), `map_elites.py`
+
+`easplatting/runs/` command line tools
+- `experiment.py` 4-gene genome: GA / random / CMA-ES / 1-D sweeps on one scene, JSONL per evaluation, summary with held-out test PSNR;
+  `--fit-scale 1 --score-scale 1` is the full-res protocol
+- `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`)
+- `loso.py` leave-one-scene-out transfer of the weighted genome
+- `front.py` NSGA-II / MAP-Elites / random / sweeps on the size-quality plane
+- `rescore.py` re-scores finished runs' best genomes at full resolution, no new search
+
+`easplatting/viz/` outputs
+- `plot_run.py` standard PNG per run + `compare.png`; `experiment.py` calls `publish()` so its runs land in `figures/`
+- `plot_front.py` draws `front.png`
+- `strip.py` render strip per run (GPU): `renders.jpg` + lossless full-res `images/`, published to `figures/`
+- `orbit.py` presentation video (orbit or flythrough): unpruned | best genome | removed only, with an info overlay
+- `viewer.py` interactive viser viewer for threshold pruning
+
+Elsewhere
+- `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
+  debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
+  wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
+- `scripts/runs/` `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
 - `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
-  in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`, ~17 MB/run). Commit it with every run.
+  in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
+  ~17 MB/run). Commit it with every run.
 - `tests/` CPU tests with a fake gsplat (`tests/fake_gsplat`)
 - `docs/archive/` history only (bring-up results, VACC notes, first EA test, early plan questions; index in its README); don't update it, but
-  move retired material there (with a line in its README) instead of deleting it
+  move retired material there (with a line in its README) instead of deleting it. Paths and commands in it are as they were then.
 
 ## Conventions that must not drift
 - All Python is `black` formatted (run `black easplatting scripts tests` after edits).

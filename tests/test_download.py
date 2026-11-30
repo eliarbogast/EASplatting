@@ -1,4 +1,4 @@
-"""scripts/download.py: resumable download against a local Range-capable server, local unzip, and
+"""scripts/setup/download.py: resumable download against a local Range-capable server, local unzip, and
 range-extraction of parts of a zip (stored + deflated, zip64, resume, CRC)."""
 
 import os
@@ -12,7 +12,7 @@ import pytest
 
 from conftest import ROOT
 
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "setup"))
 from download import Source, central_directory, download, extract, unzip  # noqa: E402
 
 PAYLOAD = os.urandom(300_000)
@@ -77,7 +77,7 @@ def test_server_without_range_restarts(server, tmp_path):
 
 
 def test_cli_exit_codes(server, tmp_path):
-    cmd = [sys.executable, str(ROOT / "scripts" / "download.py"), "get", "-q"]
+    cmd = [sys.executable, str(ROOT / "scripts" / "setup" / "download.py"), "get", "-q"]
     ok = subprocess.run(cmd + [f"{server}/f", str(tmp_path / "a.bin")])
     bad = subprocess.run(
         cmd + [f"{server}/missing", str(tmp_path / "b.bin")],
@@ -163,7 +163,7 @@ def test_cli_list(tmp_path):
     r = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts" / "download.py"),
+            str(ROOT / "scripts" / "setup" / "download.py"),
             "zip-members",
             str(zp),
             "--list",

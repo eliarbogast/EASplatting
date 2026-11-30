@@ -1,4 +1,4 @@
-# Install torch/torchvision first with the right CUDA build (scripts/setup_local.sh does this),
+# Install torch/torchvision first with the right CUDA build (scripts/setup/setup_local.sh does this),
 # then gsplat==1.5.3. These are the project's own Python deps:
 plyfile
 pillow
