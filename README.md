@@ -17,7 +17,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
 - **Weighted features (full res, 2026-11-30):** beats the 1-D sweep on all four scenes. % kept by CMA-ES / GA vs the sweep: bonsai 39.6 / 43.1 vs 52.0,
   counter 37.1 / 40.6 vs 44.0, garden 50.9 / 52.9 vs 57.1, bicycle 51.3 / 53.2 vs 55.6 (10 seeds). CMA-ES < GA < random everywhere.
-  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views.
+  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views. A 41 / 36 dB margin fixes counter, bicycle and mostly garden, not bonsai.
 - **Transfer:** weights evolved on three scenes, with only the cutoff re-fit on the fourth, beat that scene's own sweep in 6 of 8 cases (3 seeds).
 - **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
 - **Next:** close the held-out worst-view gap, then an FPS-aware objective, fine-tuned finals and talk visuals.
@@ -59,11 +59,11 @@ easplatting/
   scene/      loading, rendering and measuring splats: gs_loader, cameras, render, metrics, evaluate, export_gsplat_cameras
   pruning/    what a genome removes and how it is scored: thresholds, genome, fitness, scores
   search/     searchers, no scene or GPU knowledge: ea, cmaes, nsga2, map_elites
-  runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore
+  runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore, worst_views
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_weighted.sh, run_loso.sh, summarize_weighted.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_weighted.sh, run_loso.sh, summarize_weighted.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
 figures/      TRACKED results: README.md, compare.png, runs/<run>/ (full-res main results: plots.png, renders.jpg, summary.json, images/),

@@ -42,6 +42,7 @@ Put a new module in the folder that matches its job, and keep the README layout 
   `--fit-scale 1 --score-scale 1` is the full-res protocol
 - `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`)
 - `loso.py` leave-one-scene-out transfer of the weighted genome
+- `worst_views.py` per-test-view PSNR of finished weighted genomes, against the unpruned render and the photo, with image strips
 - `front.py` NSGA-II / MAP-Elites / random / sweeps on the size-quality plane
 - `rescore.py` re-scores finished runs' best genomes at full resolution, no new search
 
@@ -56,7 +57,7 @@ Elsewhere
 - `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
-- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
+- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
 - `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
   in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
   ~17 MB/run). Commit it with every run.

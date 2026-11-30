@@ -25,6 +25,8 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
   This is the setting where evolutionary search earns its place over the sweep, with CMA-ES ahead of the GA.
 - Held out: bonsai and garden evolved genomes miss the 35 dB worst floor on test views; counter and bicycle hold it.
 - Leave-one-scene-out (3 seeds): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
+- Worst-view checks (3 seeds): a 41 / 36 dB margin makes CMA-ES hold 40 / 35 dB on test views on counter, bicycle and (2 of 3) garden; 64 fitness views do not help;
+  bonsai fails either way on one view (`DSCF5661`, visible damage that the sweep does not cause).
 
 **Results so far** (details and caveats in `figures/README.md`):
 - The importance gene is the big win: 43-51% kept (mean PSNR >= 40 dB) vs 65-74% for the best opacity threshold; once the worst view is
@@ -68,7 +70,8 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
 0. **Done 2026-11-20: importance scores at full res** (`--score-scale 1`) recover garden 63.1 -> 57.8 and bicycle 65.0 -> 55.7 % kept (CMA-ES) and restore the importance-over-opacity gap (-7 / -16). Indoors it makes no difference (counter 44.0 -> 44.1, bonsai 49.9 -> 52.1), so full-res scores are the main protocol on all four scenes (CMA-ES 52.1 / 44.1 / 57.8 / 55.7). Open: mixed fitness (full-res worst-view check only), 0.75 resolution for cost.
 1. **Done 2026-11-30: weighted-feature genome on the main protocol** and **leave-one-scene-out** (see Status). The code was rewritten on `main`, so the
    exploration branch is not merged; it stays as the record of the half-res study.
-2. **Held-out worst view** (the main open weakness): try a margin (`--tau 41 --worst-tau 36`, saved to separate folders) or more fitness views, bonsai and garden first.
+2. **Held-out worst view:** margin and 64 views tried 2026-11-30 (`figures/README.md`, table E). Open: decide whether 41 / 36 becomes the main protocol (then 10 seeds with GA and random),
+   and fix bonsai. Idea to test (hypothesis: the weighted mix drops Gaussians that matter in few views): one extra gene that always keeps Gaussians with a high `max` rank.
 3. **Firm up transfer:** 10 seeds for leave-one-scene-out, add random search there, and test the "6 of 8" result.
 4. **FPS-aware objective.** Measured on the branch: 1.3-1.6x at ~40 % kept, and count is a poor proxy (opacity pruning is faster at equal count). Add FPS or a render-cost term to the size objective and report it in the main tables.
 5. **Fine-tune finals only** and a byte-size objective (SH-degree gene) for comparison with LightGaussian-style numbers (`lg` is our baseline, no fine-tune).

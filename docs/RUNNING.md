@@ -179,6 +179,8 @@ bash scripts/runs/run_main_plan.sh                                      # the 20
 bash scripts/runs/run_weighted.sh                                       # all scenes, 10 seeds; METHODS=... overrides the method list
 bash scripts/runs/run_loso.sh
 python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
+python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag _v64
+bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
 python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
 ```
 

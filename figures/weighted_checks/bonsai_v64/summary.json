@@ -1,0 +1,125 @@
+{
+ "args": {
+  "scene": "bonsai",
+  "methods": "sweep,cmaes",
+  "seeds": 3,
+  "evals": 1312,
+  "views": 64,
+  "tau": 40.0,
+  "worst_tau": 35.0,
+  "out": null,
+  "features_only": false
+ },
+ "features": [
+  "max",
+  "opacity",
+  "volume",
+  "views",
+  "camdist",
+  "sum",
+  "density",
+  "lg",
+  "fisher",
+  "learned2"
+ ],
+ "runs": [
+  {
+   "method": "sweep",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.5,
+   "feasible": true,
+   "genome": [
+    0.47887
+   ],
+   "kept": 0.521129310131073,
+   "fit_psnr": 40.00040817260742,
+   "fit_worst": 37.927452087402344,
+   "train_psnr": 39.99922180175781,
+   "train_worst": 37.927452087402344,
+   "test_psnr": 39.91872024536133,
+   "test_worst": 38.10696029663086
+  },
+  {
+   "method": "cmaes",
+   "seed": 0,
+   "evals": 1312,
+   "seconds": 176.1,
+   "feasible": true,
+   "genome": [
+    0.78534,
+    1.0,
+    0.63597,
+    0.6555,
+    0.52304,
+    0.97365,
+    1.0,
+    0.10529,
+    0.58864,
+    0.6813,
+    0.59846
+   ],
+   "kept": 0.40153968334198,
+   "fit_psnr": 40.370018005371094,
+   "fit_worst": 36.14494705200195,
+   "train_psnr": 40.52766036987305,
+   "train_worst": 38.2839241027832,
+   "test_psnr": 40.104061126708984,
+   "test_worst": 32.83027267456055
+  },
+  {
+   "method": "cmaes",
+   "seed": 1,
+   "evals": 1312,
+   "seconds": 172.4,
+   "feasible": true,
+   "genome": [
+    1.0,
+    0.98206,
+    0.39652,
+    0.39262,
+    0.27337,
+    0.925,
+    0.70353,
+    0.29069,
+    0.2729,
+    0.93707,
+    0.59065
+   ],
+   "kept": 0.40934956073760986,
+   "fit_psnr": 40.82121276855469,
+   "fit_worst": 35.408817291259766,
+   "train_psnr": 40.95619201660156,
+   "train_worst": 37.34759521484375,
+   "test_psnr": 40.61161422729492,
+   "test_worst": 32.28296661376953
+  },
+  {
+   "method": "cmaes",
+   "seed": 2,
+   "evals": 1312,
+   "seconds": 175.4,
+   "feasible": true,
+   "genome": [
+    0.99859,
+    0.49345,
+    0.65625,
+    0.43282,
+    0.46674,
+    0.69082,
+    0.98691,
+    0.55775,
+    0.42465,
+    0.93665,
+    0.58468
+   ],
+   "kept": 0.41531920433044434,
+   "fit_psnr": 40.39959716796875,
+   "fit_worst": 35.44658279418945,
+   "train_psnr": 40.58088684082031,
+   "train_worst": 38.02679443359375,
+   "test_psnr": 40.182247161865234,
+   "test_worst": 32.22090148925781
+  }
+ ]
+}

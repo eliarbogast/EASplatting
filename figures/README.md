@@ -9,7 +9,7 @@ Every `python -m easplatting.runs.experiment` run publishes its figure here auto
 **Commit this folder with each run** (`results/` is git-ignored; the per-evaluation `log.jsonl` stays there).
 Regenerate everything from `results/`: `python -m easplatting.viz.plot_run --all`.
 
-> **Latest: the weighted-feature genome (first section below).** For the 4-gene results read "Full-resolution fitness" before the older tables: everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
+> **Latest: the weighted-feature genome and its worst-view checks (first two sections below).** For the 4-gene results read "Full-resolution fitness" before the older tables: everything from the headline to the fronts evolves on half-res fitness views, which over-reports quality on the outdoor scenes (garden, bicycle).
 
 ## Weighted-feature genome, full-res protocol (2026-11-30; `weighted/<scene>/`, `loso/<scene>/`)
 Genome: one weight per per-Gaussian feature rank (10 features, with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views,
@@ -58,6 +58,42 @@ mean >= 40 dB and worst view >= 35 dB, no margin. 1,312 evaluations per run. `sc
 - **As is,** evolved genomes keep fewer Gaussians than one transferred cutoff in every case, but miss the floors on bicycle. The shared cutoff is set by the hardest training scene, so it is often far from the unseen scene's best (counter: 52-57 % vs its own 44).
 - "Unseen" means no search on it: its features still come from its own train views (`fisher` also uses its photos).
 - Held-out test floors after the re-fit (CMA-ES / GA, of 3): bonsai 0 / 1, counter 3 / 1, garden 0 / 0, bicycle 3 / 2.
+
+## Worst-view checks on the weighted genome (2026-11-30; `weighted_checks/<scene>_v64/`, `_t41_w36/`)
+Follow-up to tables A and B: why do evolved genomes miss floors on test views, and what fixes it?
+
+**D. The failing views** (`python -m easplatting.runs.worst_views --scene bonsai`; 10 CMA-ES genomes and the sweep, every test view).
+
+| | bonsai | garden |
+|---|---|---|
+| Test view below 35 dB vs unpruned in most seeds | `DSCF5661` (10/10, mean 31.4) | `DSC07988` (8/10, mean 34.1) |
+| Sweep on that view, dB vs unpruned | 39.5 | 35.9 |
+| PSNR lost against the photo there, CMA-ES / sweep (dB) | 1.39 / 0.21 | 0.26 / 0.15 |
+| Mean PSNR lost against the photos, all test views, CMA-ES / sweep | 0.75 / 0.78 | 0.20 / 0.20 |
+| Distance to the nearest fitness camera (median test view) | 0.61 (0.60) | 1.08 (0.69) |
+
+- **On bonsai the damage is real and visible:** dark blotches in the window and smearing around the laptop, absent from the unpruned render.
+- **Garden's loss is small**, on a view the unpruned model already renders poorly (19.8 dB vs the photo, dark floater).
+- **Averaged over test views, CMA-ES and the sweep lose the same PSNR against the photos**, with CMA-ES keeping fewer Gaussians (PSNR only; counter and bicycle not checked).
+
+**E. Two fixes, CMA-ES and the sweep** (`scripts/runs/run_view_checks.sh`). Each cell: % kept; test mean / worst dB vs unpruned; runs holding 40 / 35 dB on test views.
+
+| Scene | Method | Main (32 views, 40 / 35) | 64 fitness views | Margin 41 / 36 |
+|---|---|---|---|---|
+| bonsai | CMA-ES | 39.6; 40.0 / 31.4; 0/10 | 40.9; 40.3 / 32.4; 0/3 | 40.8; 41.0 / 32.4; 0/3 |
+| bonsai | sweep | 52.0; 39.9 / 38.1; 0/1 | 52.1; 39.9 / 38.1; 0/1 | 53.5; 40.9 / 39.1; 1/1 |
+| counter | CMA-ES | 37.1; 40.3 / 36.8; 10/10 | 37.0; 40.1 / 37.0; 3/3 | 39.0; 41.4 / 38.0; 3/3 |
+| counter | sweep | 44.0; 40.0 / 36.9; 0/1 | 44.1; 40.0 / 36.9; 0/1 | 45.7; 40.9 / 38.0; 1/1 |
+| garden | CMA-ES | 50.9; 40.0 / 34.1; 1/10 | 50.9; 39.9 / 35.0; 0/3 | 52.1; 40.9 / 35.4; 2/3 |
+| garden | sweep | 57.1; 39.8 / 35.9; 0/1 | 57.0; 39.8 / 35.9; 0/1 | 58.9; 40.8 / 36.7; 1/1 |
+| bicycle | CMA-ES | 51.3; 39.0 / 37.3; 0/10 | 51.5; 39.2 / 37.5; 0/3 | 52.3; 40.7 / 38.9; 3/3 |
+| bicycle | sweep | 55.6; 39.4 / 36.7; 0/1 | 55.5; 39.3 / 36.6; 0/1 | 56.9; 40.4 / 37.6; 1/1 |
+
+- **The margin works on three scenes** at a cost of about 1-2 points. CMA-ES still keeps 4.6-12.7 points fewer than the sweep, at an equal or higher test mean.
+- **64 views is not worth it:** twice the time, and no scene goes from failing to passing.
+- **Bonsai is not fixed by either:** the same view, `DSCF5661`, is the worst in every seed under both.
+- Caveats: 3 seeds for the new settings. The margin was tried because of test-view misses, so it is a setting informed by the test views; say so when reporting it.
+- Compare the 64-view runs on test views only: their fitness views overlap the other held-out train views.
 
 ## Weighted-feature genome: GA variants on bonsai (2026-11-29; full-res protocol; `weighted_tune/bonsai/summary.json`)
 Genome: weights over 10 per-Gaussian feature ranks (with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB,
@@ -245,7 +281,7 @@ Colors: NSGA-II blue, MAP-Elites aqua, random orange, sweeps gray.
   strip per scene is the natural hero image), the tables above (note the comparability caveats).
 - **Worth making (not done), best first:**
   (Items 1 and 2: done for bonsai on 2026-11-30, `python -m easplatting.viz.orbit --run results/weighted/bonsai [--path flythrough]` writes
-  `orbit.mp4` / `flythrough.mp4` into the run folder; videos are not committed. The video shows the single smallest genome (38.2 % kept), not the seed mean.)
+  `orbit.mp4` / `flythrough.mp4` into the run folder; videos are not committed. The video shows the single smallest genome (38.2 % kept), not the seed mean; this genome visibly damages bonsai test view `DSCF5661`, see table D.)
   1. Side-by-side orbit video, unpruned vs best genome on the same camera path, with a "kept 48%, 40.0 dB" overlay (needs GPU; build on bonsai / counter first, add garden / bicycle once settled).
   2. "What got removed": removed-only render and error x5 next to the final render, plus a top-down kept/removed plot (the `viewer.py` modes already render these).
   3. Wipe slider or steps 100 -> 70 -> 50 -> 40 % kept; threshold-sweep GIF (opacity 0 -> 0.2).

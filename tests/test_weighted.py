@@ -11,6 +11,8 @@ from easplatting.runs.weighted import (
     percentile_rank,
     run_list,
 )
+from easplatting.runs.worst_views import nearest_camera
+from easplatting.scene.cameras import Cameras
 
 
 def random_ranks(count=1000):
@@ -48,3 +50,15 @@ def test_calibration_finds_the_largest_feasible_cutoff():
 
 def test_run_list_runs_the_sweep_once():
     assert run_list("sweep,ga", 2) == [("sweep", 0), ("ga", 0), ("ga", 1)]
+
+
+def test_nearest_camera_is_the_closest_fitness_view():
+    def cameras(positions):
+        viewmats = torch.eye(4).repeat(len(positions), 1, 1)
+        viewmats[:, :3, 3] = -torch.tensor(positions)
+        count = len(positions)
+        return Cameras(["view"] * count, viewmats, None, [4] * count, [4] * count)
+
+    fit = cameras([[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]])
+    distance, angle = nearest_camera(cameras([[9.0, 0.0, 0.0]]), fit)
+    assert distance.item() == 1.0 and angle.item() == 0.0
