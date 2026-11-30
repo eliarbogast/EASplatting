@@ -14,7 +14,7 @@
 #
 # On a cluster login node (no GPU): NO_GPU_OK=1 TORCH_CUDA_ARCH_LIST="8.0;9.0;12.0" bash scripts/setup/setup_local.sh
 # builds the env without a GPU; then run scripts/setup/check_env.py --smoke-only once on a GPU node to compile
-# gsplat's kernels into the shared cache. See docs/RUNNING.md, section 8.
+# gsplat's kernels into the shared cache. See docs/archive/vacc.md.
 #
 # What it installs
 #   torch + torchvision (CUDA build)      -> download.pytorch.org

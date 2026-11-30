@@ -9,18 +9,14 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 
 ## Status (2026-11-30)
 
-- **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat's own eval), an interactive viewer, and the EA with two genomes:
-  - **4 genes** (opacity, max scale, max anisotropy, importance percentile), searched by GA, random, CMA-ES, NSGA-II, MAP-Elites and 1-D sweeps on bonsai, counter, garden and bicycle.
-  - **Weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), with leave-one-scene-out transfer.
-- **Main result so far (4 genes)** (full-res fitness and scores, mean PSNR >= 40 dB and worst view >= 35 dB vs the unpruned render, % of Gaussians kept by CMA-ES):
-  bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7, against 64-73% for the best opacity-only threshold (10 seeds, all floors hold). The importance gene is the big win.
-- **Search:** on the 4-gene space GA beats random search, but CMA-ES and a refined 1-D importance sweep match or beat it (one basin).
-- **Weighted features (full res, 2026-11-30):** beats the 1-D sweep on all four scenes. % kept by CMA-ES / GA vs the sweep: bonsai 39.6 / 43.1 vs 52.0,
-  counter 37.1 / 40.6 vs 44.0, garden 50.9 / 52.9 vs 57.1, bicycle 51.3 / 53.2 vs 55.6 (10 seeds). CMA-ES < GA < random everywhere.
-  Caveat: on bonsai and garden the evolved genomes miss the worst-view floor on test views. With a 41 / 36 dB margin CMA-ES holds both on test views on counter, bicycle and 2 of 3 garden seeds, keeping 4.6-6.8 points fewer than the sweep (3 seeds); bonsai still fails on one view.
-- **Transfer:** weights evolved on three scenes, with only the cutoff re-fit on the fourth, beat that scene's own sweep in 6 of 8 cases (3 seeds).
-- **Lesson:** half-resolution fitness views and importance scores over-report quality on the outdoor scenes; use full res.
-- **Next:** close the held-out worst-view gap, then an FPS-aware objective, fine-tuned finals and talk visuals.
+- **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
+  importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle.
+- **Weighted features beat the 1-D importance sweep.** At 40 dB mean / 35 dB worst on fitness views (10 seeds) CMA-ES keeps 37-51 % of Gaussians vs 44-57 %, and the GA
+  sits between. With both methods held to those floors on test views (41 / 36 margin, 3 seeds), CMA-ES keeps 4.6-6.8 points fewer on counter, garden (2 of 3 seeds) and bicycle.
+- **4 genes:** the importance gene is the big win, but CMA-ES only ties the sweep and the GA loses to both.
+- **Transfer:** weights evolved on three scenes, cutoff re-fit on the fourth, beat its own sweep in 6 of 8 cases (3 seeds).
+- **Limit:** one bonsai test view is visibly damaged by the evolved genomes, with or without the margin.
+- **Next:** decide whether 41 / 36 becomes the main setting (not adopted yet), fix the bonsai view, firm up transfer.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
 
@@ -63,11 +59,10 @@ easplatting/
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_weighted.sh, run_loso.sh, summarize_weighted.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_loso.sh, summarize_weighted.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, archive/ (history only)
-figures/      TRACKED results: README.md, compare.png, runs/<run>/ (full-res main results: plots.png, renders.jpg, summary.json, images/),
-              runs_halfres/<run>/ (earlier half-res runs)
+figures/      TRACKED results: README.md (all tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)
 ```
 
 The original half-res exploration (first weighted genome, FPS) stays on the unmerged branch `explore/harder-search-2026-11-19`.

@@ -7,8 +7,8 @@ experiment protocol, and known pitfalls. Pairs with `gs_loader.py`.
 
 **Written before the EA existed (2026-11-02), so sections 5-8 and 10 are options and advice, not a record of what was built.** What we chose and
 why is in `EA_PLAN.md` ("Decisions already made"); what happened is in `figures/README.md`. Where this doc and those disagree, they win. Main differences:
-feasibility-first constraint (5.2 B) instead of a weighted sum; mutation + tournament selection with elitism and **no crossover** (6.2); no YAML configs
-(8: every run is a CLI call and writes its arguments into `summary.json`); an importance-percentile gene works far better than the three plain thresholds.
+feasibility-first constraint (5.2 B) instead of a weighted sum; mutation + tournament selection with elitism, **crossover optional and off by default** (it gave no gain; 6.2); no YAML configs
+(8: every run is a CLI call and writes its arguments into `summary.json`); an importance-percentile gene works far better than the three plain thresholds, and weights over many per-Gaussian features better still.
 
 ---
 
@@ -16,7 +16,7 @@ feasibility-first constraint (5.2 B) instead of a weighted sum; mutation + tourn
 
 Take a **pretrained** 3DGS scene, define a small vector of pruning thresholds
 (min opacity, max scale, …), and evolve that vector with a GA (tournament
-selection + mutation; crossover was left out, see section 6.2). Each candidate produces a keep-mask over the
+selection + mutation; crossover is optional, section 6.2). Each candidate produces a keep-mask over the
 Gaussians; the pruned scene is rendered from a set of cameras and compared to the
 unpruned renders. Fitness rewards high quality and few Gaussians. Stretch goal:
 evolve separate thresholds per spatial chunk of the scene.
@@ -268,7 +268,7 @@ version but is intractable for a GA; the threshold vector is a compact
 5. (Optional) **CMA-ES** with the same budget — a strong continuous optimizer;
    good to show whether the GA's operators actually matter.
 
-*(All five are implemented in `experiment.py`; 1-D sweeps are a sixth. Result: CMA-ES and a refined sweep matched or beat the GA, see `figures/README.md`.)*
+*(All five are implemented in `experiment.py`; 1-D sweeps are a sixth. Result: on 4 genes CMA-ES and a refined sweep matched or beat the GA; on weighted features CMA-ES < GA < sweep in kept %. See `figures/README.md`.)*
 
 The search space is low-dimensional and fairly monotone (lower thresholds keep
 more), so random search / CMA-ES may match the GA. That's a legitimate finding —

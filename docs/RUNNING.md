@@ -140,7 +140,8 @@ Cluster (VACC) notes are archived in [`archive/vacc.md`](archive/vacc.md).
 
 Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2). `--scene` is
 a Mip-NeRF 360 scene name (bonsai and counter are indoor, `images_2`; the rest `images_4`). Importance scores are computed once per scene and mode and cached in
-`results/cache/`. Defaults are in each tool's `--help`; these are the settings behind the tables in [`figures/README.md`](../figures/README.md):
+`results/cache/`. Defaults are in each tool's `--help`. The main 4-gene protocol is the full-res command below plus `--score-scale 1`; the others reproduce the history in
+[`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md):
 
 ```bash
 python -m easplatting.runs.experiment --scene bonsai                       # 4 genes, ga,random,sweep, 3 seeds, 8 views, mean PSNR >= 40 dB
@@ -150,7 +151,7 @@ python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 -
 python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
 python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 \
     --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # full-resolution fitness views (output folder gets _res1)
-#   add --score-scale 1 to compute the importance scores at full res too (folder gets _sres1; matters on garden / bicycle)
+#   main protocol: add --score-scale 1 (importance scores at full res; folder gets _res1_sres1)
 python -m easplatting.runs.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
 python -m easplatting.runs.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
 ```
@@ -158,7 +159,7 @@ python -m easplatting.runs.front --scene bonsai --views 32 --importance max     
 Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
 loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
 `density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
-`fisher` did not work well alone, see `figures/README.md`).
+`fisher` did not work well alone).
 
 **Outputs.** `results/<run>/` holds `log.jsonl` (one row per evaluation) and `summary.json` (best genome per run, held-out PSNRs) plus `renders.jpg` and the full-resolution
 `images/`. The run name is `<scene>_<genes>g[_v<views>][_w<floor>][_i<mode>][_cov|_L<loss>]` (fronts: `<scene>_front_v<views>[_i<mode>]`). Each run also publishes
@@ -176,8 +177,7 @@ python -m easplatting.runs.weighted --scene bonsai --features-only          # ca
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
 python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
 bash scripts/runs/run_main_plan.sh                                      # the 2026-11-30 study: single scenes, then leave-one-scene-out (~7 h)
-bash scripts/runs/run_weighted.sh                                       # all scenes, 10 seeds; METHODS=... overrides the method list
-bash scripts/runs/run_loso.sh
+bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
 python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag _v64
 bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
@@ -186,7 +186,7 @@ python -m easplatting.viz.orbit --run results/weighted/bonsai               # vi
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
 `ga_cx02` (crossover, step 0.03 / 0.2) and `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01). 1,312 evaluations per run.
-Output: `results/weighted/<scene>/` and `results/loso/<held out>/`. Finished runs are skipped on restart. From Claude Code, set
+Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default `--tau/--worst-tau`, `--views` or `--evals` add a suffix (`_t41_w36`, `_v64`, `_e672`). Finished runs are skipped on restart. From Claude Code, set
 `PY=/home/eli/miniforge3/envs/gsprune/bin/python` for the scripts and wrap them in `gpu-run`.
 
 ## Troubleshooting

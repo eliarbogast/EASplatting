@@ -8,3 +8,6 @@ History only; nothing here is kept up to date. The working docs are one level up
 | [`vacc.md`](vacc.md) | UVM VACC cluster notes (SLURM, partitions); written from public docs, never verified on the cluster | 2026-11-17 |
 | [`ea_test.md`](ea_test.md) | The first end-to-end EA run on bonsai (Areeb's draft, `run_ea`), superseded by `python -m easplatting.experiment` | 2026-11-18 |
 | [`ea_plan_2026-11.md`](ea_plan_2026-11.md) | Early EA-plan material: the 17 open questions with today's answers, the parked decisions, the first prototype's findings | 2026-11-19 |
+| [`ea_plan_2026-11-30.md`](ea_plan_2026-11-30.md) | The EA plan before the 2026-11-30 cleanup (longer status, finished next steps, old ideas list) | 2026-11-30 |
+| [`figures_notes_2026-11-30.md`](figures_notes_2026-11-30.md) | Longer notes on the run figures and the fuller presentation kit | 2026-11-30 |
+| [`run_weighted.sh`](run_weighted.sh) | All scenes, all methods, 10 seeds; superseded by `scripts/runs/run_main_plan.sh` | 2026-11-30 |

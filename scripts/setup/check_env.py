@@ -215,7 +215,7 @@ def check_gpu(rep):
         rep.add(
             "FAIL",
             "nvidia-smi is present but reports no GPU (driver not loaded? no GPU allocated?)",
-            "on SLURM request one: --gres=gpu:1 or --constraint (see docs/RUNNING.md, section 8)",
+            "on SLURM request one: --gres=gpu:1 or --constraint (see docs/archive/vacc.md)",
         )
         return []
     for i, g in enumerate(gpus):

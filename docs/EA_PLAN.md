@@ -1,49 +1,24 @@
 # EA plan
 
-Status, decisions, next steps, the compute budget, how to measure fitness, and the questions still open, for
-Eli + Areeb. How to run things: [`RUNNING.md`](RUNNING.md). Results: [`figures/README.md`](../figures/README.md).
-Background and fitness-design options: [`BACKGROUND.md`](BACKGROUND.md) sections 5-8. The early open questions, the
-parked decisions and the first prototype are in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
+Status, decisions, next steps, compute budget, how fitness is measured and open questions (Eli + Areeb).
+How to run things: [`RUNNING.md`](RUNNING.md). Result tables: [`figures/README.md`](../figures/README.md).
+Background: [`BACKGROUND.md`](BACKGROUND.md). Early questions and the first prototype: [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 
 ## Status (2026-11-30)
 
-**Built and verified.** On a real GPU (RTX 5070 Ti): scene loading, cameras, rendering, metrics (match NerfBaselines and gsplat's own
-eval), the evaluation report, the interactive viewer, the threshold -> mask logic, data/setup/measurement scripts.
-**EA pipeline** (code in `easplatting/`, grouped into `scene/`, `pruning/`, `search/`, `runs/`, `viz/`):
-- genome decoding (3 thresholds + an importance-percentile gene, each with an explicit "off" zone) and feasibility-first fitness (mean-PSNR
-  floor, optional worst-view floor): `pruning/genome.py`, `pruning/fitness.py`;
-- searchers in one style: mutation + tournament GA with optional crossover / step-size adaptation (`search/ea.py`), CMA-ES, NSGA-II, MAP-Elites,
-  random search, 1-D sweeps with bisection refinement;
-- weighted-feature genome (`runs/weighted.py`) and leave-one-scene-out transfer (`runs/loso.py`);
-- tools: `runs/experiment.py`, `runs/front.py`, `runs/rescore.py`; figures, render strips, video and viewer in `viz/`.
-CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `requirements.txt` must list every third-party import).
+**Built and verified** on a real GPU (RTX 5070 Ti): loading, cameras, rendering and metrics (match NerfBaselines and gsplat's own eval), the viewer, and the EA pipeline:
+two genomes (4 genes; weights over 10 per-Gaussian feature ranks), feasibility-first fitness, GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites, leave-one-scene-out
+(module map: [`CLAUDE.md`](../CLAUDE.md)). CPU tests run in GitHub Actions.
 
-**Done 2026-11-30: weighted genome on the full-res protocol** (tables in `figures/README.md`, first section; `scripts/runs/run_main_plan.sh`).
-- Protocol: full-res fitness and scores, 32 views, mean >= 40 dB and worst view >= 35 dB, no margin; 1,312 evaluations per run; `learned2` replaces `learned`.
-- GA variants (crossover, self-adaptive / fixed / decaying step size), bonsai, 3 seeds: none beat the original `ga`, so `ga` stayed.
-- CMA-ES / GA keep 4-12 / 2-9 points fewer Gaussians than the 1-D sweep on all four scenes (10 seeds); CMA-ES < GA < random (p <= 0.0007).
-  This is the setting where evolutionary search earns its place over the sweep, with CMA-ES ahead of the GA.
-- Held out: bonsai and garden evolved genomes miss the 35 dB worst floor on test views; counter and bicycle hold it.
-- Leave-one-scene-out (3 seeds): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
-- Worst-view checks (3 seeds): under a 41 / 36 dB margin CMA-ES holds 40 / 35 dB on test views on counter (already held), bicycle and (2 of 3) garden; 64 fitness views do not help;
-  bonsai fails either way on one view (`DSCF5661`, visible damage that the sweep does not cause).
-
-**Results so far** (details and caveats in `figures/README.md`):
-- The importance gene is the big win: 43-51% kept (mean PSNR >= 40 dB) vs 65-74% for the best opacity threshold; once the worst view is
-  constrained (>= 35 dB) the honest number is 51-66%.
-- (4 genes) The EA does not earn its place here: the GA beats random search by 9-21 points but loses to CMA-ES and the refined 1-D importance sweep on every
-  scene (one basin, reached by a single importance cutoff). NSGA-II and MAP-Elites lose to the importance sweep's own front.
-- **Half-res fitness over-reports quality (2026-11-20).** Re-scoring the main runs' genomes at full res shows the 40 / 35 dB floors fail on counter, garden and bicycle
-  (garden worst view 29 dB, bicycle 27 dB). Evolving on full-res fitness views (10 seeds) costs +1 point kept indoors and +11 to +13 outdoors; importance beats opacity by 20-23 points on bonsai and
-  counter but only 6 on bicycle and ~2 (a tie) on garden. GA < random everywhere and CMA-ES < GA, CMA-ES ties the refined sweep. **Full-res fitness is now the main setting** (`experiment.py --fit-scale 1`); on garden / bicycle full-res importance scores (`--score-scale 1`) are needed too (CMA-ES: bonsai 52.1, counter 44.1, garden 57.8, bicycle 55.7 % kept; all runs hold both floors at full res).
-- **Harder-search branch** (superseded by the full-res runs above; `explore/harder-search-2026-11-19`, not merged; bonsai + counter only, half-res fitness, 2 seeds, no significance tests; write-up in that branch's `figures/README.md`):
-  - A genome of weights over 10 per-Gaussian feature ranks (max, opacity, volume, views, camdist, sum, density, lg, fisher, learned) plus per-region cutoffs contains the 1-D sweep and goes past it:
-    bonsai 51.0 -> ~40 % kept, counter 42.7 -> ~37. Random search does not find it, GA and CMA-ES do (CMA-ES better by 1-3 points, no warm start needed). This is the first setting where the EA earns its place.
-  - Evolved genomes miss the floors on held-out views (bonsai: new poses; counter: half-res fitness vs full-res test, fixed by a +1 dB margin).
-  - Only the 10-feature genome transfers across scenes; depth-shell genomes do not (shells only help bonsai). At matched size on test views it beats max / sum / lg on mean PSNR but only ties max on the worst view.
-  - Features added later (tail, edge, footprint, depth, knn, scale / anisotropy, leave-out) were within noise: the set is saturated. Fixing the gate learner (loss rescale) and a Jacobian Fisher score still left them weak (good mean, bad worst view).
-  - FPS: 1.3-1.6x at ~40 % kept; Gaussian count is a poor speed proxy (opacity pruning is faster at equal count).
-- The `learned` and `fisher` scores failed in this simple form (worse than opacity alone), so there is no honest comparison with published scores yet.
+**Findings** (details and caveats in `figures/README.md`):
+- **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
+- **Weighted features:** here evolution earns its place. CMA-ES / GA keep 4-12 / 2-9 points fewer than the sweep (10 seeds), CMA-ES < GA < random. No GA variant beat the original `ga`.
+- **At matched test-view quality** (41 / 36 dB margin, 3 seeds): CMA-ES keeps 4.6-6.8 points fewer than the sweep on counter, bicycle and garden (2 of 3 seeds). 64 fitness views did not help.
+- **Limit:** bonsai test view `DSCF5661` fails with or without the margin: visible damage the sweep does not cause. It is the only view still failing under the margin.
+- **Transfer** (3 seeds, 40 / 35): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
+- **Lesson:** half-res fitness views and importance scores over-report quality outdoors; reported results use full res.
+- Older half-res exploration (first weighted genome, transfer, regions; unmerged branch `explore/harder-search-2026-11-19`): superseded, except FPS: 1.3-1.6x at ~40 % kept,
+  and Gaussian count is a poor speed proxy (opacity pruning is faster at equal count).
 
 ## Decisions already made
 - **Renderer: gsplat 1.5.3** (latest release; 1.6.0 on main is unreleased with a different trainer API). Batched
@@ -55,11 +30,12 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
 - **Scenes:** bonsai and counter (indoor, ~1.2 M Gaussians), garden and bicycle (outdoor, several million). bonsai is the dev scene.
   Tanks & Temples comes from Inria's `tandt_db` (not NerfBaselines' T&T, which is preprocessed differently).
 - **Fitness:** feasibility-first. Minimize the kept fraction subject to mean PSNR >= tau (default 40 dB) vs the unpruned renders on K fixed
-  train views (8, or 32 for the robust setting) at FULL resolution for reported results (`--fit-scale 1`; half-res fitness, the earlier default `--fit-scale 0.5`, misses the floors at full res), optionally also worst-view PSNR >= `--worst-tau`. Reference = the unpruned renders
+  train views at FULL resolution (main protocol: 32 views, plus worst-view PSNR >= 35 dB; `experiment.py` still defaults to 8 half-res views, so pass `--fit-scale 1 --score-scale 1`). Reference = the unpruned renders
   (cached), not the photos; final numbers report both. Evolve on train views, report on test views.
-- **Genes:** opacity, max scale, max anisotropy, importance percentile; a gene is "off" in an explicit zone of its range, and a Gaussian is kept only
+- **Genomes:** 4 genes (opacity, max scale, max anisotropy, importance percentile), or 10 feature weights + one cutoff (`weighted.py`). A threshold gene is "off" in an explicit zone of its range, and a Gaussian is kept only
   if every active gene passes. A gene's "off" must be exactly reachable (an earlier prototype that treated the top of the anisotropy range as "off"
   silently removed 0.1% of Gaussians and capped quality at ~40 dB; see the archive).
+- **Searchers:** the GA stays mutation + tournament + elitism; crossover and step-size adaptation exist, off by default (no gain on bonsai, 3 seeds).
 - **Size = Gaussian count** (bytes only matter once an SH-degree gene exists). **Budget = number of evaluations**; wall time is logged too.
 - **Importance:** per-Gaussian blend weight over the train views (`render.gaussian_contributions`), cached in `results/cache/`; `max` over views is
   the default for the main runs.
@@ -67,23 +43,22 @@ CPU tests run in GitHub Actions on every push (`.github/workflows/tests.yml`; `r
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Next steps (in order)
-0. **Done 2026-11-20: importance scores at full res** (`--score-scale 1`) recover garden 63.1 -> 57.8 and bicycle 65.0 -> 55.7 % kept (CMA-ES) and restore the importance-over-opacity gap (-7 / -16). Indoors it makes no difference (counter 44.0 -> 44.1, bonsai 49.9 -> 52.1), so full-res scores are the main protocol on all four scenes (CMA-ES 52.1 / 44.1 / 57.8 / 55.7). Open: mixed fitness (full-res worst-view check only), 0.75 resolution for cost.
-1. **Done 2026-11-30: weighted-feature genome on the main protocol** and **leave-one-scene-out** (see Status). The code was rewritten on `main`, so the
-   exploration branch is not merged; it stays as the record of the half-res study.
-2. **Held-out worst view:** margin and 64 views tried 2026-11-30 (`figures/README.md`, table E). Open: decide whether 41 / 36 becomes the main protocol (then 10 seeds with GA and random),
-   and fix bonsai. Idea to test (hypothesis: the weighted mix drops Gaussians that matter in few views): one extra gene that always keeps Gaussians with a high `max` rank.
-3. **Firm up transfer:** 10 seeds for leave-one-scene-out, add random search there, and test the "6 of 8" result.
-4. **FPS-aware objective.** Measured on the branch: 1.3-1.6x at ~40 % kept, and count is a poor proxy (opacity pruning is faster at equal count). Add FPS or a render-cost term to the size objective and report it in the main tables.
-5. **Fine-tune finals only** and a byte-size objective (SH-degree gene) for comparison with LightGaussian-style numbers (`lg` is our baseline, no fine-tune).
-6. **Final study design:** 20-30 seeds on the winning comparison, with the Mann-Whitney / Wilcoxon tests from `BACKGROUND.md` section 8.
+1. **Decide the floors (user decision, not adopted yet):** keep 40 / 35 or make 41 / 36 the main protocol. Adopting it needs about 4 GPU hours (GA 10 seeds, random 5, CMA-ES 7 more);
+   leave-one-scene-out stays at 40 / 35 unless rerun. A fixed 40 dB also means a different real loss per scene (`--allowed-loss` derives tau instead).
+2. **Bonsai's failing view:** first diagnose (Gaussians CMA-ES removes but the sweep keeps, among those visible in `DSCF5661`: their feature ranks). If the weighted mix drops
+   Gaussians that matter in few views, add one gene that always keeps a high `max` rank.
+3. **Firm up transfer:** 10 seeds and random search for leave-one-scene-out (`scripts/runs/run_loso.sh`), then test the "6 of 8" result.
+4. **Report against the photos:** PSNR / SSIM / LPIPS and FPS on test views for unpruned, sweep and best genomes.
+5. **FPS-aware objective** (count is a poor speed proxy).
+6. **Fine-tune finals only** and a byte-size objective (SH-degree gene) to compare with LightGaussian-style numbers (`lg` is our baseline, no fine-tune).
+7. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
 **More ideas (not started)**
-- *Per-view-aware importance:* score each Gaussian by its worst-view contribution (max over views, not the sum), which targets the tail damage the mean hides.
-- *Importance on fitness views only*, or leave-views-out importance, to cut the train/test gap at its source.
-- *Multi-fidelity:* score all genomes on 4 views, re-score the top quarter on 32; keeps the robust fitness cheap.
-- *Fitness cache* keyed on the (rounded) genome, so elites and duplicates are not re-rendered (not implemented).
-- *Transfer:* does a genome evolved on one scene work on another (the ~0.5 importance percentile is nearly the same everywhere).
-- *More scenes* for a paired EA-vs-baseline test: kitchen, stump, or our own T&T / Deep Blending splats trained on the train split.
+- Smaller genome: the six features with consistently positive weight (`max`, `opacity`, `sum`, `density`, `fisher`, `learned2`).
+- Transfer without search (average weights of three scenes, fit the cutoff) and warm-starting the GA from them.
+- Per-view-aware or leave-views-out importance, to cut the train / test gap at its source.
+- Multi-fidelity (score all on few views, re-score the top quarter) and a fitness cache, to make evaluations cheaper.
+- More scenes for a paired test: kitchen, stump, or our own Tanks & Temples / Deep Blending splats.
 
 ## Compute budget
 
@@ -105,30 +80,22 @@ background, which is where scene-specific thresholds should matter most).
 | Cheap vs full fitness | 4-16 views at 0.25-0.5 scale rank 40 random genomes with Spearman 0.995-0.998 vs 64 views at full res |
 | Outdoor scenes | measured in the experiment runs (`seconds` in `summary.json`; a 672-eval GA run, 8 views): bonsai 5.9 s, bicycle 18.8 s, garden 28.2 s (~42 ms/eval); garden at 32 views 89 s (~130 ms/eval). Consistent with the linear scaling above |
 
-**What the first prototype showed** (bonsai, 3 genes; details in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md)): GA 70.5% kept at 40 dB,
-random search 73-75% at the same ~4,000 evaluations, ~12 ms per evaluation. The experiments since (`figures/README.md`) replace these numbers.
+**Weighted-genome runs** (1,312 evaluations, full res, 32 views): CMA-ES bonsai 85 s, counter 105 s, garden 225 s, bicycle 175 s per run (rendering is ~90% of an
+evaluation). The whole 2026-11-30 study took ~7 h; 64 views doubles the time. The table above and the estimate below are for the cheaper half-res setting.
 
-**Budget** (from the above; evals/s ~ 1000 / (10 ms per M Gaussians x N + ~2 ms)): an indoor-scene run of 10,000 evals is ~2 min, an outdoor-scene
-run ~8-10 min. Our runs use 672 evals each (pop 32 + 64 children x 10 generations); the GA converges in ~1,000-3,000 evals. A study of 2 indoor + 2 outdoor
-scenes x 3 stochastic methods (GA, random, CMA-ES) x 30 seeds = 360 runs is ~10 GPU-hours at 3,000 evals, ~35 at 10,000. With 32 views the cost per
-evaluation is ~4x the 8-view numbers above.
+**Budget** (4 genes, half res; evals/s ~ 1000 / (10 ms per M Gaussians x N + ~2 ms)): 10,000 evals are ~2 min indoors, ~8-10 min outdoors; 2 + 2 scenes x 3 methods x
+30 seeds is ~10 GPU hours at 3,000 evals.
 
-**Making evaluations cheap (by expected impact)**
-1. Cheap fitness, full final eval: fixed 8-16 TRAIN views at reduced resolution while evolving;
-   only final/best genomes at protocol resolution on TEST views.
-2. Validate the shortcut: ~50 random genomes, cheap vs full fitness; require Spearman rho >= 0.95.
-3. PSNR/MSE only in the loop (`metrics.psnr_fast` vs cached baselines); SSIM/LPIPS at final eval.
-4. Load + activate the scene once per process, cache baselines, run several seeds per process.
-5. All fitness views of an individual in one `render_views` call; tune `batch_size`.
-6. Fitness cache keyed on the (rounded) genome so elites/duplicates aren't re-rendered (not implemented).
-7. Later: render several individuals per call by zeroing opacities (gsplat 1.5.3 culls opacity
-   < 1/255 and accepts `opacities` of shape `[B, N]`). Memory-hungry, and since one process already
-   saturates the GPU it only saves launch overhead; FPS must still be measured on an actually pruned scene.
-   The prune copy (~1.4 ms per M Gaussians, ~13% of an eval) can be skipped by zeroing opacities instead.
-8. Optional multi-fidelity: score all on 4 views, re-score the top quarter on the full set.
-9. Don't rotate fitness views per generation (noisy, elites not comparable).
+**Making evaluations cheap (options)**
+- PSNR only in the loop (`metrics.psnr_fast` vs cached baselines); SSIM / LPIPS at the final evaluation.
+- Load and activate the scene once, cache baselines, run several seeds per process; fixed fitness views (rotating them makes elites incomparable).
+- Fewer or smaller views save time but cost honesty (half res over-reports quality); multi-fidelity is the safer route.
+- Not built: fitness cache; several individuals per render call by zeroing opacities (gsplat accepts `[B, N]`).
 
 ## How to measure fitness (assessment, 2026-11-11)
+
+**Superseded in one point:** the recommendation to evolve on half-res views was wrong for the outdoor scenes (half res ranks genomes alike but shifts the feasible edge).
+The protocol is full res (see Decisions). The metric comparison below still holds.
 
 Evidence: `python scripts/setup/measure.py metrics` (bonsai, 8 train views, full res; writes pictures to
 `results/metrics_intuition/`: `levels.png` = what each quality level looks like, `frontier.png` = the curves).
@@ -171,58 +138,22 @@ LPIPS-alex 0.993, vs SSIM 0.975), and PSNR vs unpruned predicts the real loss be
 LPIPS-vgg 0.991, LPIPS-alex 0.987, SSIM 0.978). The cheap loop fitness (8 views, half res) ranks like the
 full-resolution one at 0.998. Pruning damage is one kind (missing Gaussians), so extra metrics add cost, not signal.
 
-**Recommendation**
-1. **In the loop:** PSNR vs the cached unpruned renders (cap 60 dB) on 8 fixed train views at half res, plus Gaussian
-   count. 12 ms per evaluation; nothing else in the loop.
-2. **Objective:** feasibility-first: minimize kept fraction subject to U >= U_min, where U_min comes from an allowed
-   real loss (e.g. 0.5 dB, `U_min = G0 - 10 log10(10^(L/10) - 1)` plus ~2 dB of margin). Sweep L for a quality-size
-   curve (`--allowed-loss` derives tau this way); `front.py` (NSGA-II / MAP-Elites) gives the curve in one run.
-3. **Final report per solution** on the held-out test views at full res: PSNR/SSIM/LPIPS-vgg vs the photos *and*
-   vs unpruned, kept %, bytes, FPS. The photos column is what papers report.
-4. **Guards:** floor the free region (the baseline "opacity 0.005 cull" already keeps 88% at ~92 dB); log the
-   incumbent's test-view PSNR every ~10 generations (never used for selection); the mean over views can hide one
-   badly damaged view, so also constrain the worst view (`--worst-tau`; measured, see `figures/README.md`).
-5. **Caveat:** this assessment is bonsai only (one 8-view set, one gene family); re-run the script per scene before trusting the
-   rule-of-thumb numbers elsewhere.
-
-**Fitness views in code** (`experiment.py`; `--views K` sets K, default 8, 32 for the robust setting):
-```python
-views = cams.subset(select_indices(len(cams), "train", k=K)).scaled(0.5)   # K evenly spaced train views, half resolution
-baselines = render_views(scene, views)                                    # unpruned render of the same views, once
-psnr = psnr_fast(render_views(prune(scene, mask), views), baselines, max_db=60)   # per view; mean (and min) feed the constraint
-```
-`Cameras.scaled(s)` scales focal lengths, principal point and image size, so gsplat renders natively at the smaller size. Both sides use
-the same resolution, so resolution effects cancel. Validated on bonsai (80 genomes, half-res vs full-res): Spearman 0.997, same 40 dB
-feasible/infeasible call for 98%, ~12 ms per evaluation. Guard rails: check the ranking on each new scene (Spearman >= 0.95 over ~50
-random genomes); report final numbers on held-out test views at full resolution (the experiment tool does); a mean over views hides one
-badly damaged view (see `figures/README.md`), so also constrain the worst; a min-scale gene would need a higher resolution.
+**Recommendation (as used)**
+1. **In the loop:** PSNR vs the cached unpruned renders (cap 60 dB) on fixed train views, plus Gaussian count; nothing else.
+2. **Objective:** feasibility-first, minimize the kept fraction subject to the floors. A mean over views hides one badly damaged view, so also constrain the worst
+   (`--worst-tau`). `--allowed-loss` derives tau from a real loss vs the photos.
+3. **Final report** on held-out test views at full res: vs unpruned and vs the photos, kept %, bytes, FPS.
+4. **Caveat:** this assessment is bonsai only; re-run `measure.py metrics` per scene before reusing the rule-of-thumb numbers.
 
 ## Open questions
-Most early questions were answered by the experiments; the list and answers are in [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
-Still open:
-1. **Size in bytes?** Needs an SH-degree-cap gene and the byte-size objective (next step 5).
-2. **Fine-tune after pruning?** Strictly training-free is cheaper and cleaner; fine-tuning matches LP-3DGS / Speedy-Splat. *Lean:* prune-only in the loop,
-   optional fine-tune of the final solution, reported separately (~1-1.5 min per solution).
-3. **Transfer:** tested 2026-11-30 with 3 seeds (`figures/README.md`, table C); is it strong enough to claim, and with how many seeds (next step 3)?
-4. **Which comparison gets the 20-30 seeds** (next step 6), and is it fine to report that CMA-ES / a refined sweep match the GA on the current 4-gene space?
-5. **Fitness-floor values:** is 40 dB mean / 35 dB worst the right pair, or should every scene use `--allowed-loss`? (A fixed 40 dB means different real
-   losses per scene, so kept % is not comparable across scenes or with papers.)
-6. **Who owns what** (genome/fitness vs logging/plots vs run scripts).
+1. **Floors:** see next step 1.
+2. **Size in bytes?** Needs an SH-degree gene (next step 6).
+3. **Fine-tune after pruning?** Lean: prune-only in the loop, optional fine-tune of final solutions, reported separately.
+4. **Transfer:** is 6 of 8 strong enough to claim, and with how many seeds (next step 3)?
+5. **Which comparison gets the 20-30 seeds** (next step 7)?
+6. **Who owns what** (genome / fitness vs logging / plots vs run scripts).
 
-## Feedback and visualization
-Everything hangs off one rule: **one JSONL row per evaluation** (`results/<run>/log.jsonl`); plots are post-processing.
-
-**Done**
-- JSONL per evaluation, `summary.json` per run (best genome per run, held-out PSNRs), a terminal line per run and a mean-kept summary per method.
-- `plots.png` per run: convergence (A), the (% kept, PSNR) plane (B), best genomes (C), the same genomes re-measured on train / test / worst views (D);
-  `compare.png` across runs; `front.png` for the size-quality fronts.
-- `renders.jpg` + lossless `images/` per run: unpruned vs best genomes, error maps, zoom of the worst spot.
-- `viewer.py`: threshold sliders, kept count / size / FPS / view PSNR, pruned / unpruned / removed-only / error views. Next: load an evolved genome JSON into it.
-
-**Not done (ideas)**
-- TensorBoard scalars and `progress.png` rewritten every N generations; per-gene population histograms over generations; health warnings (empty-mask rate,
-  train-vs-test gap of the incumbent).
-- Fitness-landscape slice (grid over two genes); opacity / importance histograms with the evolved cutoffs overlaid.
-- Talk visuals (side-by-side video, what-got-removed, evolution animation, ...): the ranked list is in `figures/README.md` "Presentation kit".
-- Per-test-view PSNR bars and camera poses coloured by PSNR (the tail damage); a threshold-sweep GIF (opacity 0 -> 0.2).
-- A single-page `summary.html` per run or study.
+## Logging and visualization
+One rule: **one JSONL row per evaluation** (`results/<run>/log.jsonl`), plots are post-processing. Built: `summary.json` per run, run plots, render strips, viewer, video
+(see `RUNNING.md`). Ideas: load an evolved genome into the viewer; progress plots and health warnings during a run; per-gene histograms over generations; camera poses
+coloured by PSNR. Talk visuals: `figures/README.md`, "Presentation kit".

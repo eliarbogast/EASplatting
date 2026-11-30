@@ -5,7 +5,7 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
 **Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
-`figures/README.md`). Next: the held-out worst-view gap (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+`figures/README.md`). Next: the floor decision (41 / 36 margin, not adopted yet) and bonsai's failing test view (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
@@ -57,10 +57,10 @@ Elsewhere
 - `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
-- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_weighted.sh`, `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
+- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values)
 - `figures/` TRACKED: `README.md` is the ONE results summary (tables, findings, presentation notes; update it after each new run, plans stay
   in `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`,
-  ~17 MB/run). Commit it with every run.
+  ~17 MB/run), `weighted*/` and `loso/` (summary.json, copied from `results/`), `runs_halfres/` (history, own README). Commit it with every run.
 - `tests/` CPU tests with a fake gsplat (`tests/fake_gsplat`)
 - `docs/archive/` history only (bring-up results, VACC notes, first EA test, early plan questions; index in its README); don't update it, but
   move retired material there (with a line in its README) instead of deleting it. Paths and commands in it are as they were then.
@@ -95,7 +95,7 @@ Elsewhere
   with the fake rasterizer for new plumbing. GitHub Actions runs them on every push (`.github/workflows/tests.yml`, installs only
   `requirements.txt` + CPU torch): any new third-party import must be added to `requirements.txt`, or CI fails with `ModuleNotFoundError`.
 - Docs: after a new run update `figures/README.md`; after a decision or a finished step update `docs/EA_PLAN.md` (status, next steps); keep the
-  README layout and this file's layout in sync with new modules.
+  README layout and this file's layout in sync with new modules. Keep docs brief: state each result once (tables in `figures/README.md`), point to it elsewhere.
 - GPU runs from Claude Code: plain sandboxed commands cannot see the GPU; use `/usr/local/bin/gpu-run` exactly as in
   `docs/RUNNING.md` section 8 (one plain command: no `cd &&`, no pipe).
 - Real rendering needs Linux + NVIDIA. Cloud sessions can't run gsplat: say so rather than
