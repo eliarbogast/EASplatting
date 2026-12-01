@@ -16,7 +16,7 @@ import numpy as np
 import torch
 
 from easplatting.runs.unseen_views import MAIN, baseline_genomes, finished_genomes
-from easplatting.runs.weighted import SCENES, prepare_scene, run_mask
+from easplatting.runs.weighted import SCENES, NEW_SCENES, prepare_scene, run_mask
 from easplatting.scene.cameras import load_image
 from easplatting.scene.gs_loader import prune
 from easplatting.scene.metrics import ImageMetrics
@@ -36,7 +36,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--scene", default="bonsai", choices=SCENES)
+    parser.add_argument("--scene", default="bonsai", choices=SCENES + NEW_SCENES)
     parser.add_argument("--extra", nargs="*", default=[], help="more folder suffixes")
     parser.add_argument("--rounds", type=int, default=3, help="timing rounds")
     args = parser.parse_args()

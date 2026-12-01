@@ -15,7 +15,13 @@ from pathlib import Path
 
 import torch
 
-from easplatting.runs.weighted import SCENES, fitness_indices, prepare_scene, run_mask
+from easplatting.runs.weighted import (
+    SCENES,
+    NEW_SCENES,
+    fitness_indices,
+    prepare_scene,
+    run_mask,
+)
 from easplatting.scene.gs_loader import prune
 from easplatting.scene.metrics import psnr_fast
 from easplatting.scene.render import render_views
@@ -58,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--scene", default="bonsai", choices=SCENES)
+    parser.add_argument("--scene", default="bonsai", choices=SCENES + NEW_SCENES)
     parser.add_argument("--tags", nargs="+", default=[MAIN], help="folder suffixes")
     args = parser.parse_args()
     out = Path("figures/unseen_views")

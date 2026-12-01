@@ -33,6 +33,7 @@ from easplatting.scene.render import (
 )
 
 SCENES = ["bonsai", "counter", "garden", "bicycle"]
+NEW_SCENES = ["kitchen", "room", "stump"]  # confirmation scenes, not in loso
 FEATURES = [
     "max",
     "opacity",
@@ -298,7 +299,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--scene", default="bonsai", choices=SCENES)
+    parser.add_argument("--scene", default="bonsai", choices=SCENES + NEW_SCENES)
     add_search_arguments(parser)
     parser.add_argument(
         "--features-only",
