@@ -36,7 +36,7 @@ mean >= 40 dB and worst view >= 35 dB, no margin. 1,312 evaluations per run. `sc
 
 **B. Held-out test views: mean / worst PSNR vs unpruned (dB, averaged over seeds), and runs holding both floors there.**
 
-| Scene | CMA-ES | GA | Random | 1-D sweep |
+| Scene | CMA-ES | GA | Random | `max` sweep |
 |---|---|---|---|---|
 | bonsai | 40.0 / **31.4** (0/10) | 40.4 / **32.3** (0/10) | 43.7 / 34.5 (1/5) | 39.9 / 38.1 |
 | counter | 40.3 / 36.8 (10/10) | 40.4 / 36.3 (8/10) | 43.6 / 39.0 (5/5) | 40.0 / 36.9 |
@@ -96,7 +96,7 @@ Follow-up to tables A and B: why do evolved genomes miss floors on test views, a
 - The other fix tried, a 41 / 36 dB margin, works better: next section.
 
 ## GA vs CMA-ES at the 41 / 36 floors (2026-12-01; analysis planned in `docs/EA_PLAN.md` before the runs)
-Weighted genome, full res, 32 fitness views. `scripts/runs/run_overnight.sh` runs it; `scripts/runs/analyze_overnight.py` prints every number here.
+Weighted genome, full res, 32 fitness views. `scripts/runs/run_overnight.sh` runs it; `scripts/runs/analyze_overnight.py` computes the numbers from the local `results/` logs.
 
 **F. % kept, mean ± std (runs holding 40 / 35 dB on test views).** 1,312 evaluations; GA and CMA-ES 10 seeds, random 5.
 "Best single score" = the 1-D sweep keeping fewest on fitness views among all 10 features, high or low.
@@ -124,8 +124,8 @@ Weighted genome, full res, 32 fitness views. `scripts/runs/run_overnight.sh` run
 | garden | 52.1 -> 50.2 | 56.4 -> 52.6 | 4.3 -> 2.4 | 35.4 -> 36.9 | 32.3 -> 35.2 | 2 -> 3 of 3 | 0 -> 2 |
 | bicycle | 52.3 -> 50.5 | 56.7 -> 52.8 | 4.4 -> 2.3 | 38.9 -> 39.3 | 39.5 -> 38.5 | 3 -> 3 of 3 | 3 -> 2 |
 
-- **The gap did not close** (planned rule: under 1 point). It narrowed on the same seeds, but those were weak GA seeds: the 10-seed gaps at 1,312 (table F: 2.9, 3.2,
-  2.5, 2.7) are already close to the 2.3-2.4 left at 5,216. The GA at 5,216 is within 0.5 point of CMA-ES at 1,312.
+- **The gap did not close** (planned rule: under 1 point). It narrowed on the same seeds, but those were weak GA seeds: the 10-seed gaps at 1,312 (table F: 3.0, 3.3,
+  2.4, 2.7) are already close to the 2.3-2.4 left at 5,216. The GA at 5,216 is within 0.5 point of CMA-ES at 1,312.
 - CMA-ES has nearly converged (all seeds within 0.1 point on garden and bicycle); the GA is still creeping down.
 - **A longer search does not reliably help test views:** it hurt CMA-ES on counter and bonsai in every seed, and helped on garden.
 - Evaluations to beat the best single sweep (median, 10 seeds): CMA-ES 181-387, GA 571-630 (9 of 10 seeds got there on bicycle).
@@ -140,7 +140,7 @@ Weighted genome, full res, 32 fitness views. `scripts/runs/run_overnight.sh` run
 | garden | 56.4 | 54.6 | 52.1 | 52.0 |
 | bicycle | 56.7 | 55.3 | 52.3 | 53.3 |
 
-- **CMA-ES's middle start does not explain its result:** from a random start it ends within 1 point. It does explain much of the early lead
+- **CMA-ES's middle start does not explain its result:** from a random start it ends within 1 point. It does explain much of the early lead on bonsai and counter, not on garden or bicycle
   (after 96 evaluations: 58 / 55 / 69 / 76 % from the middle, 69 / 63 / 80 / 71 % from random, GA 71 / 74 / 78 / 79 %).
 - **32 children: inconclusive.** Better than the GA on the same seeds, but those were weak GA seeds: against the 10-seed GA means (table F) it differs by 1.6 points on counter
   and under 0.5 elsewhere.
@@ -192,8 +192,8 @@ GA / random / CMA-ES 10 seeds x 672 evaluations; 1-D sweeps with 12 bisection st
 ## Presentation kit
 **Story:** (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
 (3) an importance gene is the big gain; (4) a mean-PSNR floor and half-res evaluation both hide damage, so full res and a worst-view floor;
-(5) on 4 genes CMA-ES only ties a 1-D sweep; (6) over 10 per-Gaussian features evolution beats the best single score: at 41 / 36, CMA-ES by 4.3-6.8 points and the GA
-by 1.6-4.3 on the three scenes where test floors can be held (table F);
+(5) on 4 genes CMA-ES only ties a 1-D sweep; (6) over 10 per-Gaussian features evolution beats the best single score: at 41 / 36 on counter and bicycle, where test floors
+hold, CMA-ES by 4.3-6.6 points and the GA by 1.6-3.3; in passing garden seeds by 6.7 and 5.3 (table F);
 (7) the weights transfer once the cutoff is re-fit (6 of 8, 3 seeds); (8) CMA-ES vs GA: 2.4-3.3 points, still ~2.4 at 4x budget;
 (9) limit: one bonsai test view stays damaged, also by `sum` alone.
 

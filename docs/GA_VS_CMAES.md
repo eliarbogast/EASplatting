@@ -50,7 +50,8 @@ On bonsai the best single score is `sum` (48.6), not `max`.
 | CMA-ES | 61.3 | 49.6 | 46.6 | 45.4 | 44.7 |
 | GA | 72.2 | 59.2 | 51.2 | 49.0 | 47.5 |
 
-- **Speed:** CMA-ES passes the GA's final result with about half the evaluations or less. Much of its early lead comes from where it starts (see below).
+- **Speed:** CMA-ES passes the GA's final result with about half the evaluations or less. On bonsai and counter much of its early lead comes from where it starts (from a random start, after
+  96 evaluations it keeps 69 / 63 % instead of 58 / 55 %).
 - **Not converged at 1,312:** both are still improving, the GA faster.
 - **Late search:** in the last 64 evaluations the GA's cutoffs still vary about four times as much as CMA-ES's (standard deviation 0.075 vs 0.02).
   Most of its children land far from the best-known edge.
@@ -62,9 +63,9 @@ On bonsai the best single score is `sum` (48.6), not `max`.
 - **Test views:** both miss the worst-view floor on bonsai and garden. The GA passes more often overall, partly because it keeps more.
 - **Matched test quality** (41 / 36 margin, 10 seeds): both beat the best single score on counter and bicycle, and in about half the garden seeds.
   CMA-ES keeps 2.4-3.3 points fewer than the GA.
-- **Four times the budget:** 2.3-2.4 points remain, little less than the 10-seed gap at the normal budget (2.5-3.2). The GA then matches what CMA-ES had at the
+- **Four times the budget:** 2.3-2.4 points remain, little less than the 10-seed gap at the normal budget (2.4-3.3). The GA then matches what CMA-ES had at the
   normal budget. The extra search does not reliably help test views (CMA-ES got worse on counter and bonsai).
-- **Starting point:** CMA-ES from a random start ends within 1 point of its usual middle start, so the head start is not why it wins.
+- **Starting point:** CMA-ES from a random start ends within 1 point of its usual middle start, so its middle start is not why it wins.
 - **GA with 32 children** (twice the generations): inconclusive at 3 seeds.
 - **Transfer to an unseen scene** (cutoff re-fit, 3 seeds): CMA-ES did better on three scenes, the GA on counter.
 

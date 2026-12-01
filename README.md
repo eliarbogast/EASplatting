@@ -12,8 +12,8 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
   importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle.
 - **Weighted features beat every single-score sweep.** At 40 dB mean / 35 dB worst on fitness views (10 seeds) CMA-ES keeps 37-51 % of Gaussians vs 44-57 % for the
-  best single score, and the GA sits between. With a 41 / 36 margin both also beat it while holding 40 / 35 on test views on counter and bicycle (and about half of
-  garden seeds): CMA-ES by 4.3-6.8 points, the GA by 1.6-4.3.
+  best single score, and the GA sits between. With a 41 / 36 margin both also beat it while holding 40 / 35 on test views on counter and bicycle (CMA-ES by 4.3-6.6
+  points, the GA by 1.6-3.3) and in about half of garden seeds.
 - **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, and still about 2.4 with four times the budget ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
 - **4 genes:** the importance gene is the big win, but CMA-ES only ties the sweep and the GA loses to both.
 - **Transfer:** weights evolved on three scenes, cutoff re-fit on the fourth, beat its own sweep in 6 of 8 cases (3 seeds).
