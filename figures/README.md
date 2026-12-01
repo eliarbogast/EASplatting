@@ -6,7 +6,8 @@ Quality is PSNR vs the unpruned render; "% kept" is Gaussians kept (lower is bet
 | Folder | Holds |
 |---|---|
 | `weighted/<scene>/`, `loso/<scene>/` | weighted genome and leave-one-scene-out (tables A-C): `summary.json` |
-| `weighted_checks/<scene>_{v64,t41_w36}/` | worst-view checks (table E): `summary.json` |
+| `weighted_checks/<scene>_{v64,t41_w36,t41_w36_e5216}/` | 64 views (E); the 41 / 36 study (F) and its long runs (G): `summary.json` |
+| `single_sweeps/<scene>[_t41_w36]/` | a 1-D sweep of every feature, both floor settings: `summary.json` |
 | `weighted_tune/bonsai/` | GA variants: `summary.json` |
 | `runs/<run>/` | 4-gene full-res runs: `plots.png`, `renders.jpg`, `summary.json`, `images/`; `compare.png` summarizes the 4-gene runs |
 | `runs_halfres/` | earlier half-res runs, with their own [`README.md`](runs_halfres/README.md) |
@@ -27,7 +28,8 @@ mean >= 40 dB and worst view >= 35 dB, no margin. 1,312 evaluations per run. `sc
 | garden | **50.9 ± 0.7** (52.9) | 52.9 ± 1.0 (56.9) | 56.3 ± 0.7 (61.4) | 57.8 | 57.1 |
 | bicycle | **51.3 ± 0.7** (52.7) | 53.2 ± 1.0 (55.7) | 56.7 ± 0.8 (62.3) | 55.7 | 55.6 |
 
-- **The richer genome beats the 1-D sweep and the 4-gene genome on all four scenes:** CMA-ES by 4-12 points, GA by 2-9 points. These are matched on fitness views only. Matched on test views (41 / 36 margin, three scenes) CMA-ES leads by 4.6-6.8; the GA is untested there (table E).
+- **The richer genome beats the 4-gene genome and every single-score sweep on all four scenes.** Against the best single score (bonsai: `sum`, 48.6 %; elsewhere `max`)
+  CMA-ES keeps 4.3-8.9 points fewer, the GA 2.4-5.5. The sweep column above is `max`. Matched on fitness views only; test-view matching is table F.
 - **CMA-ES < GA < random on every scene** (one-sided Mann-Whitney, p <= 0.0007).
 - **The budget matters for the GA.** At 672 evaluations CMA-ES still beats the sweep everywhere, but the GA only does clearly on bonsai (it loses on counter, ties on garden and bicycle).
 - The 40 / 35 dB floors hold on the fitness views in every run (that is what "feasible" means).
@@ -81,26 +83,68 @@ Follow-up to tables A and B: why do evolved genomes miss floors on test views, a
 - **Garden's loss is small**, on a view the unpruned model already renders poorly (19.8 dB vs the photo, dark floater).
 - **Averaged over test views, CMA-ES and the sweep lose the same PSNR against the photos**, with CMA-ES keeping fewer Gaussians (PSNR only; counter and bicycle not checked).
 
-**E. Two fixes, CMA-ES and the sweep** (`scripts/runs/run_view_checks.sh`). Each cell: % kept; test mean / worst dB vs unpruned; runs holding 40 / 35 dB on test views.
+**E. Do 64 fitness views help?** CMA-ES and the `max` sweep (`scripts/runs/run_view_checks.sh`). Each cell: % kept; test mean / worst dB; runs holding 40 / 35 dB on test views.
 
-| Scene | Method | Main (32 views, 40 / 35) | 64 fitness views | Margin 41 / 36 |
+| Scene | Method | 32 views | 64 views |
+|---|---|---|---|
+| bonsai | CMA-ES | 39.6; 40.0 / 31.4; 0/10 | 40.9; 40.3 / 32.4; 0/3 |
+| counter | CMA-ES | 37.1; 40.3 / 36.8; 10/10 | 37.0; 40.1 / 37.0; 3/3 |
+| garden | CMA-ES | 50.9; 40.0 / 34.1; 1/10 | 50.9; 39.9 / 35.0; 0/3 |
+| bicycle | CMA-ES | 51.3; 39.0 / 37.3; 0/10 | 51.5; 39.2 / 37.5; 0/3 |
+
+- **Not worth it:** twice the time, and no scene goes from failing to passing. Compare on test views only (the 64 fitness views overlap the other held-out train views).
+- The other fix tried, a 41 / 36 dB margin, works better: next section.
+
+## GA vs CMA-ES at the 41 / 36 floors (2026-12-01; analysis planned in `docs/EA_PLAN.md` before the runs)
+Weighted genome, full res, 32 fitness views. `scripts/runs/run_overnight.sh` runs it; `scripts/runs/analyze_overnight.py` prints every number here.
+
+**F. % kept, mean ± std (runs holding 40 / 35 dB on test views).** 1,312 evaluations; GA and CMA-ES 10 seeds, random 5.
+"Best single score" = the 1-D sweep keeping fewest on fitness views among all 10 features, high or low.
+
+| Scene | CMA-ES | GA | Random | Best single score |
 |---|---|---|---|---|
-| bonsai | CMA-ES | 39.6; 40.0 / 31.4; 0/10 | 40.9; 40.3 / 32.4; 0/3 | 40.8; 41.0 / 32.4; 0/3 |
-| bonsai | sweep | 52.0; 39.9 / 38.1; 0/1 | 52.1; 39.9 / 38.1; 0/1 | 53.5; 40.9 / 39.1; 1/1 |
-| counter | CMA-ES | 37.1; 40.3 / 36.8; 10/10 | 37.0; 40.1 / 37.0; 3/3 | 39.0; 41.4 / 38.0; 3/3 |
-| counter | sweep | 44.0; 40.0 / 36.9; 0/1 | 44.1; 40.0 / 36.9; 0/1 | 45.7; 40.9 / 38.0; 1/1 |
-| garden | CMA-ES | 50.9; 40.0 / 34.1; 1/10 | 50.9; 39.9 / 35.0; 0/3 | 52.1; 40.9 / 35.4; 2/3 |
-| garden | sweep | 57.1; 39.8 / 35.9; 0/1 | 57.0; 39.8 / 35.9; 0/1 | 58.9; 40.8 / 36.7; 1/1 |
-| bicycle | CMA-ES | 51.3; 39.0 / 37.3; 0/10 | 51.5; 39.2 / 37.5; 0/3 | 52.3; 40.7 / 38.9; 3/3 |
-| bicycle | sweep | 55.6; 39.4 / 36.7; 0/1 | 55.5; 39.3 / 36.6; 0/1 | 56.9; 40.4 / 37.6; 1/1 |
+| bonsai | **41.1 ± 0.8** (0/10) | 44.0 ± 1.3 (0/10) | 51.6 (0/5) | `sum` 49.7 (fails) |
+| counter | **39.2 ± 0.5** (10/10) | 42.4 ± 1.4 (10/10) | 47.6 (5/5) | `max` 45.7 (passes) |
+| garden | **52.1 ± 0.5** (6/10) | 54.6 ± 2.1 (5/10) | 58.0 (4/5) | `max` 58.9 (passes) |
+| bicycle | **52.6 ± 0.6** (9/10) | 55.3 ± 1.7 (10/10) | 57.9 (5/5) | `max` 56.9 (passes) |
 
-- **Matched on held-out quality** (margin runs; counter, garden 2 of 3 seeds, bicycle): CMA-ES and the sweep both hold 40 / 35 dB on test views, and CMA-ES keeps 4.6-6.8 points
-  fewer at an equal or higher test mean. Under the main 40 / 35 protocol the sweep's test mean was slightly under 40 dB on every scene, so that comparison was not matched.
-- **What the margin changed** (it costs 1-2 points): bicycle's test mean and most garden seeds now pass; counter already passed. Bonsai still fails (below).
-- **64 views is not worth it:** twice the time, and no scene goes from failing to passing.
-- **Bonsai is not fixed by either:** the same view, `DSCF5661`, is the worst in every seed under both.
-- Caveats: 3 seeds for the new settings. The margin was tried because of test-view misses, so it is a setting informed by the test views; say so when reporting it.
-- Compare the 64-view runs on test views only: their fitness views overlap the other held-out train views.
+- **On fitness views, CMA-ES < GA < best single sweep on all four scenes.** Every CMA-ES seed beat the sweep, and every GA seed but one on bicycle (Wilcoxon, Holm p <= 0.02).
+  The GA keeps 2.4-3.3 points more than CMA-ES (Mann-Whitney, Holm p <= 0.0022).
+- **At matched test quality both beat the sweep on counter and bicycle** (CMA-ES by 6.6 / 4.3 points, GA by 3.3 / 1.6) **and in about half the garden seeds**
+  (passing seeds: CMA-ES 52.2, GA 53.6 vs 58.9). No claim on bonsai, where neither passes.
+- **Bonsai's failure is not specific to evolution:** the `sum` sweep alone also fails on `DSCF5661` (31.8 dB), and the evolved genomes weight `sum` positively.
+  Not in the plan: the `max` sweep (53.5 %) does pass there.
+
+**G. Four times the budget** (5,216 evaluations; 5 seeds indoors, 3 outdoors; the same seeds at 1,312 first). Means over seeds.
+
+| Scene | CMA-ES kept | GA kept | gap | Worst test view, dB: CMA-ES | GA | Passes: CMA-ES | GA |
+|---|---|---|---|---|---|---|---|
+| bonsai | 41.2 -> 38.5 | 44.2 -> 40.8 | 3.0 -> 2.4 | 32.5 -> 31.6 | 32.9 -> 32.6 | 0 -> 0 of 5 | 0 -> 0 |
+| counter | 39.2 -> 37.0 | 43.0 -> 39.4 | 3.8 -> 2.4 | 37.8 -> 35.0 | 37.3 -> 37.8 | 5 -> 2 of 5 | 5 -> 5 |
+| garden | 52.1 -> 50.2 | 56.4 -> 52.6 | 4.3 -> 2.4 | 35.4 -> 36.9 | 32.3 -> 35.2 | 2 -> 3 of 3 | 0 -> 2 |
+| bicycle | 52.3 -> 50.5 | 56.7 -> 52.8 | 4.4 -> 2.3 | 38.9 -> 39.3 | 39.5 -> 38.5 | 3 -> 3 of 3 | 3 -> 2 |
+
+- **The gap did not close** (planned rule: under 1 point). It narrowed on the same seeds, but those were weak GA seeds: the 10-seed gaps at 1,312 (table F: 2.9, 3.2,
+  2.5, 2.7) are already close to the 2.3-2.4 left at 5,216. The GA at 5,216 is within 0.5 point of CMA-ES at 1,312.
+- CMA-ES has nearly converged (all seeds within 0.1 point on garden and bicycle); the GA is still creeping down.
+- **A longer search does not reliably help test views:** it hurt CMA-ES on counter and bonsai in every seed, and helped on garden.
+- Evaluations to beat the best single sweep (median, 10 seeds): CMA-ES 181-387, GA 571-630 (9 of 10 seeds got there on bicycle).
+- All 32 long runs repeat their 1,312-evaluation run exactly up to that point.
+
+**H. Controls** (3 seeds, 1,312 evaluations, % kept; descriptive only)
+
+| Scene | GA | GA, 32 children | CMA-ES | CMA-ES, random start |
+|---|---|---|---|---|
+| bonsai | 43.9 | 43.7 | 40.8 | 41.4 |
+| counter | 43.4 | 40.8 | 39.0 | 39.1 |
+| garden | 56.4 | 54.6 | 52.1 | 52.0 |
+| bicycle | 56.7 | 55.3 | 52.3 | 53.3 |
+
+- **CMA-ES's middle start does not explain its result:** from a random start it ends within 1 point. It does explain much of the early lead
+  (after 96 evaluations: 58 / 55 / 69 / 76 % from the middle, 69 / 63 / 80 / 71 % from random, GA 71 / 74 / 78 / 79 %).
+- **32 children: inconclusive.** Better than the GA on the same seeds, but those were weak GA seeds: against the 10-seed GA means (table F) it differs by 1.6 points on counter
+  and under 0.5 elsewhere.
+- Limit on all of F-H: the margin was chosen after seeing test views, so confirm on new scenes.
 
 ## Weighted-feature genome: GA variants on bonsai (2026-11-29; full-res protocol; `weighted_tune/bonsai/summary.json`)
 Genome: weights over 10 per-Gaussian feature ranks (with the repaired `learned2`) + one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB,
@@ -148,8 +192,10 @@ GA / random / CMA-ES 10 seeds x 672 evaluations; 1-D sweeps with 12 bisection st
 ## Presentation kit
 **Story:** (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
 (3) an importance gene is the big gain; (4) a mean-PSNR floor and half-res evaluation both hide damage, so full res and a worst-view floor;
-(5) on 4 genes CMA-ES only ties a 1-D sweep; (6) over 10 per-Gaussian features evolution beats the sweep: CMA-ES by 4.6-6.8 points at matched test-view quality on three scenes (41 / 36 margin, table E);
-(7) the weights transfer once the cutoff is re-fit (6 of 8, 3 seeds); (8) limit: one bonsai test view stays damaged.
+(5) on 4 genes CMA-ES only ties a 1-D sweep; (6) over 10 per-Gaussian features evolution beats the best single score: at 41 / 36, CMA-ES by 4.3-6.8 points and the GA
+by 1.6-4.3 on the three scenes where test floors can be held (table F);
+(7) the weights transfer once the cutoff is re-fit (6 of 8, 3 seeds); (8) CMA-ES vs GA: 2.4-3.3 points, still ~2.4 at 4x budget;
+(9) limit: one bonsai test view stays damaged, also by `sum` alone.
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Rendered for `results/weighted/bonsai` (smallest genome, 38.2% kept), which

@@ -11,11 +11,13 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
   importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle.
-- **Weighted features beat the 1-D importance sweep.** At 40 dB mean / 35 dB worst on fitness views (10 seeds) CMA-ES keeps 37-51 % of Gaussians vs 44-57 %, and the GA
-  sits between. With both methods held to those floors on test views (41 / 36 margin, 3 seeds), CMA-ES keeps 4.6-6.8 points fewer on counter, garden (2 of 3 seeds) and bicycle.
+- **Weighted features beat every single-score sweep.** At 40 dB mean / 35 dB worst on fitness views (10 seeds) CMA-ES keeps 37-51 % of Gaussians vs 44-57 % for the
+  best single score, and the GA sits between. With a 41 / 36 margin both also beat it while holding 40 / 35 on test views on counter and bicycle (and about half of
+  garden seeds): CMA-ES by 4.3-6.8 points, the GA by 1.6-4.3.
+- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, and still about 2.4 with four times the budget ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
 - **4 genes:** the importance gene is the big win, but CMA-ES only ties the sweep and the GA loses to both.
 - **Transfer:** weights evolved on three scenes, cutoff re-fit on the fourth, beat its own sweep in 6 of 8 cases (3 seeds).
-- **Limit:** one bonsai test view is visibly damaged by the evolved genomes, with or without the margin.
+- **Limit:** one bonsai test view is visibly damaged, by the evolved genomes and by the `sum` score alone, with or without the margin.
 - **Next:** decide whether 41 / 36 becomes the main setting (not adopted yet), fix the bonsai view, firm up transfer.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
@@ -60,7 +62,7 @@ easplatting/
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_loso.sh, summarize_weighted.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/ and loso/ (weighted genome)

@@ -47,6 +47,7 @@ def main():
     parser.add_argument("--tag", default="", help="run folder suffix, such as _v64")
     parser.add_argument("--worst-tau", type=float, default=35.0)
     parser.add_argument("--strips", type=int, default=3)
+    parser.add_argument("--single", help="also check this feature's single sweep")
     args = parser.parse_args()
 
     name = args.scene + args.tag
@@ -123,6 +124,24 @@ def main():
         f" (lowest view {delta.mean(dim=0).min():+.3f}),"
         f" sweep {sweep_delta.mean():+.3f} (lowest view {sweep_delta.min():+.3f})"
     )
+
+    if args.single:
+        singles = Path(f"results/single_sweeps/{name}/summary.json")
+        run = next(
+            r
+            for r in json.loads(singles.read_text())["runs"]
+            if r["method"] == f"sweep_{args.single}"
+        )
+        mask = make_sweep_mask(ctx["ranks"], args.single)(run["genome"])
+        pruned = render_views(
+            prune(scene, mask), test_cams, batch_size=4, out_device="cpu"
+        )
+        values = psnr_fast(pruned, unpruned, max_db=60)
+        for i in values.argsort()[:3].tolist():
+            print(
+                f"{args.single} sweep: view {i} {Path(str(test_cams.names[i])).stem}"
+                f" {values[i]:.2f} dB"
+            )
 
     # strips: photo | unpruned | pruned (smallest genome) | difference x5
     best = min(range(len(rows)), key=lambda i: rows[i]["kept"])

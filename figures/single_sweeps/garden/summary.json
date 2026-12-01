@@ -1,0 +1,367 @@
+{
+ "args": {
+  "scene": "garden",
+  "methods": "sweep_max,sweep_max_low,sweep_opacity,sweep_opacity_low,sweep_volume,sweep_volume_low,sweep_views,sweep_views_low,sweep_camdist,sweep_camdist_low,sweep_sum,sweep_sum_low,sweep_density,sweep_density_low,sweep_lg,sweep_lg_low,sweep_fisher,sweep_fisher_low,sweep_learned2,sweep_learned2_low",
+  "seeds": 10,
+  "evals": 1312,
+  "views": 32,
+  "tau": 40.0,
+  "worst_tau": 35.0,
+  "out": "results/single_sweeps/garden",
+  "features_only": false
+ },
+ "features": [
+  "max",
+  "opacity",
+  "volume",
+  "views",
+  "camdist",
+  "sum",
+  "density",
+  "lg",
+  "fisher",
+  "learned2"
+ ],
+ "runs": [
+  {
+   "method": "sweep_max",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 11.4,
+   "feasible": true,
+   "genome": [
+    0.42934
+   ],
+   "kept": 0.5706599354743958,
+   "fit_psnr": 40.00054168701172,
+   "fit_worst": 38.097938537597656,
+   "train_psnr": 39.96794891357422,
+   "train_worst": 37.970027923583984,
+   "test_psnr": 39.777732849121094,
+   "test_worst": 35.905982971191406
+  },
+  {
+   "method": "sweep_max_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.1,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_opacity",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 10.6,
+   "feasible": true,
+   "genome": [
+    0.35201
+   ],
+   "kept": 0.6479899287223816,
+   "fit_psnr": 40.00017547607422,
+   "fit_worst": 37.906185150146484,
+   "train_psnr": 40.01115417480469,
+   "train_worst": 37.906185150146484,
+   "test_psnr": 39.934547424316406,
+   "test_worst": 37.98539352416992
+  },
+  {
+   "method": "sweep_opacity_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.9,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_volume",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.7,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_volume_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 11.7,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_views",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 13.6,
+   "feasible": true,
+   "genome": [
+    0.06854
+   ],
+   "kept": 0.9314599633216858,
+   "fit_psnr": 57.942848205566406,
+   "fit_worst": 35.074798583984375,
+   "train_psnr": 57.72454071044922,
+   "train_worst": 17.93895149230957,
+   "test_psnr": 57.931331634521484,
+   "test_worst": 20.867755889892578
+  },
+  {
+   "method": "sweep_views_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 7.5,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_camdist",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 8.7,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_camdist_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 12.4,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_sum",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 12.3,
+   "feasible": true,
+   "genome": [
+    0.32991
+   ],
+   "kept": 0.6700899600982666,
+   "fit_psnr": 48.37715530395508,
+   "fit_worst": 35.00254821777344,
+   "train_psnr": 48.036468505859375,
+   "train_worst": 31.390512466430664,
+   "test_psnr": 47.23765182495117,
+   "test_worst": 29.130264282226562
+  },
+  {
+   "method": "sweep_sum_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 8.4,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_density",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 10.7,
+   "feasible": true,
+   "genome": [
+    0.39284
+   ],
+   "kept": 0.6071599125862122,
+   "fit_psnr": 39.99993896484375,
+   "fit_worst": 38.17212677001953,
+   "train_psnr": 39.96026611328125,
+   "train_worst": 36.72916793823242,
+   "test_psnr": 39.56578826904297,
+   "test_worst": 32.57345199584961
+  },
+  {
+   "method": "sweep_density_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.7,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_lg",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 12.0,
+   "feasible": true,
+   "genome": [
+    0.34833
+   ],
+   "kept": 0.651669979095459,
+   "fit_psnr": 41.465576171875,
+   "fit_worst": 35.000675201416016,
+   "train_psnr": 41.17200469970703,
+   "train_worst": 33.986610412597656,
+   "test_psnr": 40.98872375488281,
+   "test_worst": 33.16390609741211
+  },
+  {
+   "method": "sweep_lg_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 8.7,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_fisher",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 12.6,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_fisher_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 8.5,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  },
+  {
+   "method": "sweep_learned2",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 11.4,
+   "feasible": true,
+   "genome": [
+    0.19302
+   ],
+   "kept": 0.8069798946380615,
+   "fit_psnr": 57.626869201660156,
+   "fit_worst": 35.002471923828125,
+   "train_psnr": 58.81582260131836,
+   "train_worst": 37.012351989746094,
+   "test_psnr": 58.10810470581055,
+   "test_worst": 45.30459976196289
+  },
+  {
+   "method": "sweep_learned2_low",
+   "seed": 0,
+   "evals": 76,
+   "seconds": 9.4,
+   "feasible": true,
+   "genome": [
+    0.0
+   ],
+   "kept": 1.0,
+   "fit_psnr": 60.0,
+   "fit_worst": 60.0,
+   "train_psnr": 60.0,
+   "train_worst": 60.0,
+   "test_psnr": 60.0,
+   "test_worst": 60.0
+  }
+ ]
+}

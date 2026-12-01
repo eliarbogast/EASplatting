@@ -12,9 +12,11 @@ two genomes (4 genes; weights over 10 per-Gaussian feature ranks), feasibility-f
 
 **Findings** (details and caveats in `figures/README.md`):
 - **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
-- **Weighted features:** here evolution earns its place. CMA-ES / GA keep 4-12 / 2-9 points fewer than the sweep (10 seeds), CMA-ES < GA < random. No GA variant beat the original `ga`.
-- **At matched test-view quality** (41 / 36 dB margin, 3 seeds): CMA-ES keeps 4.6-6.8 points fewer than the sweep on counter, bicycle and garden (2 of 3 seeds). 64 fitness views did not help.
-- **Limit:** bonsai test view `DSCF5661` fails with or without the margin: visible damage the sweep does not cause. It is the only view still failing under the margin.
+- **Weighted features:** here evolution earns its place. At 40 / 35 CMA-ES / GA keep 4.3-8.9 / 2.4-5.5 points fewer than the best single-score sweep (10 seeds).
+  No GA variant beat the original `ga`.
+- **41 / 36 margin** (10 seeds): at matched test-view quality both beat the best single score on counter, bicycle and about half of garden seeds. 64 fitness views did not help.
+- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer; ~2.4 remain at 4x budget (not closed); its middle start does not explain it.
+- **Limit:** bonsai test view `DSCF5661` fails, for the evolved genomes and for the `sum` score alone: visible damage the `max` sweep does not cause.
 - **Transfer** (3 seeds, 40 / 35): with only the cutoff re-fit, borrowed weights beat the unseen scene's own sweep in 6 of 8 cases.
 - **Lesson:** half-res fitness views and importance scores over-report quality outdoors; reported results use full res.
 - Older half-res exploration (first weighted genome, transfer, regions; unmerged branch `explore/harder-search-2026-11-19`): superseded, except FPS: 1.3-1.6x at ~40 % kept,
@@ -43,6 +45,7 @@ two genomes (4 genes; weights over 10 per-Gaussian feature ranks), feasibility-f
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Analysis plan: GA vs CMA-ES (written 2026-11-30, before the overnight runs)
+**Run and applied 2026-12-01; results in `figures/README.md`, tables F-H.** The plan is kept as written.
 Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`scripts/runs/run_overnight.sh`).
 - **Primary comparisons, per scene:** GA vs the best single-score sweep, CMA-ES vs that sweep, GA vs CMA-ES (10 seeds each, 1,312 evaluations).
   "Best single score" = fewest kept on the fitness views over all 10 features, keeping high or low values, at the same floors; test views play no part in picking it.
@@ -56,10 +59,9 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
 - **Limit:** the margin was chosen after seeing test views. Confirmation needs new scenes (kitchen, room, stump) with these settings frozen.
 
 ## Next steps (in order)
-1. **Decide the floors (user decision, not adopted yet):** keep 40 / 35 or make 41 / 36 the main protocol. Adopting it needs about 4 GPU hours (GA 10 seeds, random 5, CMA-ES 7 more; the GA is untested at matched quality);
-   leave-one-scene-out stays at 40 / 35 unless rerun. A fixed 40 dB also means a different real loss per scene (`--allowed-loss` derives tau instead).
-2. **Bonsai's failing view:** first diagnose (Gaussians CMA-ES removes but the sweep keeps, among those visible in `DSCF5661`: their feature ranks). If the weighted mix drops
-   Gaussians that matter in few views, add one gene that always keeps a high `max` rank.
+1. **Decide the floors (user decision, not adopted yet):** the 41 / 36 data is now complete for GA, CMA-ES, random and the sweeps (tables F-H). Adopting it would still
+   need leave-one-scene-out rerun. A fixed 40 dB also means a different real loss per scene (`--allowed-loss` derives tau instead).
+2. **Bonsai's failing view:** `sum` alone fails it too, so first test a genome without `sum`; then, if needed, a gene that always keeps a high `max` rank.
 3. **Firm up transfer:** 10 seeds and random search for leave-one-scene-out (`scripts/runs/run_loso.sh`), then test the "6 of 8" result.
 4. **Report against the photos:** PSNR / SSIM / LPIPS and FPS on test views for unpruned, sweep and best genomes.
 5. **FPS-aware objective** (count is a poor speed proxy).
@@ -67,6 +69,7 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
 7. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
 **More ideas (not started)**
+- GA design: `ga_c32` to 10 seeds (inconclusive at 3), then population size and selection pressure, tuned on two scenes and reported on the other two.
 - Smaller genome: the six features with consistently positive weight (`max`, `opacity`, `sum`, `density`, `fisher`, `learned2`).
 - Transfer without search (average weights of three scenes, fit the cutoff) and warm-starting the GA from them.
 - Per-view-aware or leave-views-out importance, to cut the train / test gap at its source.

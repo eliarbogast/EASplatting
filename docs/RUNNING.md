@@ -180,9 +180,10 @@ python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmae
 bash scripts/runs/run_main_plan.sh                                      # the 2026-11-30 study: single scenes, then leave-one-scene-out (~7 h)
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
 python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
-python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag _v64
+python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag, --single sum
 bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
 bash scripts/runs/run_overnight.sh                                      # GA vs CMA-ES study at 41 / 36 (~10 h; plan in EA_PLAN.md)
+python scripts/runs/analyze_overnight.py                                    # applies that plan to the results
 python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
 ```
 
@@ -203,4 +204,5 @@ Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default 
 | first render takes minutes | gsplat JIT compile (once); keep `TORCH_EXTENSIONS_DIR` set |
 | "No CUDA GPUs are available" in a sandboxed shell | the sandbox hides `/dev/nvidia*`; use `gpu-run` (section 8) |
 | LPIPS off vs a paper | different LPIPS convention/net; see section 7 (`--lpips-net vgg-raw` for Inria-style tables) |
+| "CUDA error: the launch timed out and was terminated" | probably the display's GPU watchdog (the card also drives the screen): rerun the batch, finished runs are skipped; `grep FAILED` its log |
 | truck test PSNR >> 25 dB | Inria pretrained model saw the test views; use NB checkpoints for honest numbers |
