@@ -5,7 +5,7 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
 **Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
-`figures/README.md`). Next: the floor decision (41 / 36 margin, not adopted yet) and bonsai's failing test view (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on test views. Next: confirm on new scenes, bonsai's failing test view (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
@@ -40,7 +40,8 @@ Put a new module in the folder that matches its job, and keep the README layout 
 `easplatting/runs/` command line tools
 - `experiment.py` 4-gene genome: GA / random / CMA-ES / 1-D sweeps on one scene, JSONL per evaluation, summary with held-out test PSNR;
   `--fit-scale 1 --score-scale 1` is the full-res protocol
-- `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`)
+- `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`); main runs pass
+  `--tau 41 --worst-tau 36` (defaults are 40 / 35)
 - `loso.py` leave-one-scene-out transfer of the weighted genome
 - `worst_views.py` per-test-view PSNR of finished weighted genomes, against the unpruned render and the photo, with image strips
 - `front.py` NSGA-II / MAP-Elites / random / sweeps on the size-quality plane
@@ -57,10 +58,10 @@ Elsewhere
 - `scripts/setup/` `setup_local.sh`, `get_data.sh`, `train_gsplat.sh`; `check_env.py` (machine report; ask for its output when
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
-- `scripts/runs/` `run_main_plan.sh` (the 2026-11-30 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_overnight.sh` (GA vs CMA-ES at the margin), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values), `analyze_overnight.py` (the GA vs CMA-ES plan)
+- `scripts/runs/` `run_main_plan.sh` (the 40 / 35 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_overnight.sh` (the main 41 / 36 study), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values), `analyze_overnight.py` (the GA vs CMA-ES plan)
 - `figures/` TRACKED: `README.md` holds the current results (tables, findings, presentation notes; update it after each new run; plans stay in
   `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`, ~17 MB/run),
-  `weighted*/`, `single_sweeps/` and `loso/` (summary.json, copied from `results/`), `runs_halfres/` (history, own README). Commit it with every run.
+  `weighted/` (`<scene>_t41_w36` = main), `weighted_checks/`, `weighted_tune/`, `single_sweeps/` and `loso/` (summary.json, copied from `results/`), `runs_halfres/` (history, own README). Commit it with every run.
 - `tests/` CPU tests with a fake gsplat (`tests/fake_gsplat`)
 - `docs/archive/` history only (bring-up results, VACC notes, first EA test, early plan questions; index in its README); don't update it, but
   move retired material there (with a line in its README) instead of deleting it. Paths and commands in it are as they were then.

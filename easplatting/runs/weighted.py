@@ -4,7 +4,8 @@
 
 genome: one weight per feature plus one cutoff, all in [0, 1]
 keep: percentile rank of the weighted sum of feature ranks >= cutoff
-All weight on "max" is the 1-D sweep. Full-res, 32 views, mean >= 40 dB, worst >= 35 dB.
+All weight on "max" is the 1-D sweep. Full-res, 32 views. Floors default to 40 / 35 dB;
+the main runs pass --tau 41 --worst-tau 36 (scripts/runs/run_overnight.sh).
 Writes results/weighted/<scene>/; finished runs are skipped.
 """
 

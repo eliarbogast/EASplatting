@@ -1,14 +1,14 @@
 # GA and CMA-ES: how they work and where they stand (2026-12-01)
 
 **In short:** both beat every single-score sweep. Our CMA-ES gets further than the GA on the same budget; with four times the budget the GA still trails by about 2.4 points.
-Result tables of record: [`figures/README.md`](../figures/README.md). Plan: [`EA_PLAN.md`](EA_PLAN.md).
+Plan: [`EA_PLAN.md`](EA_PLAN.md).
 
 ## What both are searching (`runs/weighted.py`)
 
 - **Genome:** 11 numbers between 0 and 1: ten weights for the per-Gaussian features (0.5 means zero weight) and one cutoff.
 - **Pruning:** each Gaussian's score is the weighted sum of its feature ranks. The lowest-scoring fraction, set by the cutoff, is removed.
 - **So kept = 1 - cutoff** (a cutoff under 0.05 removes nothing). The cutoff is the size reduction itself; the weights decide how high it can go before quality breaks.
-- **Fitness:** if both quality floors hold (mean and worst view), the fraction removed. If not, a large penalty, worse the further short it falls.
+- **Fitness:** if both quality floors hold (main setting: mean 41 dB and worst view 36 dB on the 32 views), the fraction removed. If not, a large penalty, worse the further short it falls.
 - **One evaluation** renders 32 views of the pruned scene (about 65 to 170 ms).
 
 Both are evolutionary algorithms: make variations, evaluate them, keep what works.
@@ -32,42 +32,35 @@ The main differences: CMA-ES adapts its step size and direction, while the GA's 
 
 ## What we found
 
-**% of Gaussians kept at 40 dB mean / 35 dB worst on fitness views** (lower is better; random has 5 seeds, the other searchers 10):
+At the main floors (41 / 36), the same data as tables A-C of [`figures/README.md`](../figures/README.md), which has the per-scene numbers and statistics.
 
-| Scene | CMA-ES | GA | Random | `max` sweep |
-|---|---|---|---|---|
-| bonsai | 39.6 | 43.1 | 51.0 | 52.0 |
-| counter | 37.1 | 40.6 | 47.6 | 44.0 |
-| garden | 50.9 | 52.9 | 56.3 | 57.1 |
-| bicycle | 51.3 | 53.2 | 56.7 | 55.6 |
+**% kept** (lower is better) and, in brackets, runs that hold 40 / 35 on test views:
 
-On bonsai the best single score is `sum` (48.6), not `max`.
+| Scene | CMA-ES | GA | Best single score |
+|---|---|---|---|
+| bonsai | 41.1 (0/10) | 44.0 (0/10) | `sum` 49.7 (fails) |
+| counter | 39.2 (10/10) | 42.4 (10/10) | `max` 45.7 (passes) |
+| garden | 52.1 (6/10) | 54.6 (5/10) | `max` 58.9 (passes) |
+| bicycle | 52.6 (9/10) | 55.3 (10/10) | `max` 56.9 (passes) |
 
-**Progress during a run** (best feasible % kept so far, average of the four scenes; from the local `results/weighted/<scene>/log.jsonl`):
+**Progress during a run** (best feasible % kept so far, average of the four scenes; from the local `results/` logs):
 
 | Evaluations | 96 | 352 | 672 | 992 | 1,312 |
 |---|---|---|---|---|---|
-| CMA-ES | 61.3 | 49.6 | 46.6 | 45.4 | 44.7 |
-| GA | 72.2 | 59.2 | 51.2 | 49.0 | 47.5 |
+| CMA-ES | 62.1 | 51.0 | 48.3 | 47.0 | 46.3 |
+| GA | 73.4 | 60.1 | 52.6 | 50.1 | 49.1 |
+| Random (5 seeds) | 67.8 | 61.5 | 58.1 | 55.3 | 53.8 |
 
-- **Speed:** CMA-ES passes the GA's final result with about half the evaluations or less. On bonsai and counter much of its early lead comes from where it starts (from a random start, after
-  96 evaluations it keeps 69 / 63 % instead of 58 / 55 %).
-- **Not converged at 1,312:** both are still improving, the GA faster.
-- **Late search:** in the last 64 evaluations the GA's cutoffs still vary about four times as much as CMA-ES's (standard deviation 0.075 vs 0.02).
+- **Both beat the best single score**, and at matched test quality on counter and bicycle (about half the garden seeds). They pass equally often: 25 of 40 runs each.
+- **Speed:** CMA-ES passes the GA's final result with about half the evaluations or less.
+- **Four times the budget:** ~2.4 points still separate them. The GA then matches what CMA-ES had at the normal budget.
+- **Starting point:** CMA-ES from a random start ends within 1 point of its usual middle start. The middle start does explain much of its early lead on bonsai and counter.
+- **Late search:** in the last 64 evaluations the GA's cutoffs still vary about three times as much as CMA-ES's (standard deviation 0.073 vs 0.022).
   Most of its children land far from the best-known edge.
-- **Step size alone doesn't explain it:** on bonsai (3 seeds), a shrinking step did no better than the original GA, and a small fixed step did clearly worse.
-  Crossover and self-adaptation didn't help either.
-
-**Elsewhere**
-- **4-gene genome:** the GA also trailed CMA-ES, which only tied the 1-D sweep.
-- **Test views:** both miss the worst-view floor on bonsai and garden. The GA passes more often overall, partly because it keeps more.
-- **Matched test quality** (41 / 36 margin, 10 seeds): both beat the best single score on counter and bicycle, and in about half the garden seeds.
-  CMA-ES keeps 2.4-3.3 points fewer than the GA.
-- **Four times the budget:** 2.3-2.4 points remain, little less than the 10-seed gap at the normal budget (2.4-3.3). The GA then matches what CMA-ES had at the
-  normal budget. The extra search does not reliably help test views (CMA-ES got worse on counter and bonsai).
-- **Starting point:** CMA-ES from a random start ends within 1 point of its usual middle start, so its middle start is not why it wins.
+- **Step size alone doesn't explain the gap** (bonsai, 3 seeds, 40 / 35): a shrinking step did no better than the original GA, a small fixed step did clearly worse,
+  and crossover and self-adaptation didn't help.
 - **GA with 32 children** (twice the generations): inconclusive at 3 seeds.
-- **Transfer to an unseen scene** (cutoff re-fit, 3 seeds): CMA-ES did better on three scenes, the GA on counter.
+- **4-gene genome** (40 / 35): the GA also trailed CMA-ES, which only tied the 1-D sweep.
 
 ## What we can claim now
 
@@ -75,5 +68,3 @@ On bonsai the best single score is `sum` (48.6), not `max`.
 - **This CMA-ES beats this GA configuration**, at 1,312 and at 5,216 evaluations. That is not "GAs are worse": we barely varied the GA's population, children or
   selection, tried variants on bonsai only, and ran CMA-ES on standard, untuned settings.
 - **Limit:** the 41 / 36 margin was chosen after seeing test views. New scenes with frozen settings would confirm it.
-
-Numbers: [`figures/README.md`](../figures/README.md), tables F-H.

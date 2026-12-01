@@ -171,20 +171,21 @@ the half-res runs into `figures/runs/`), `python -m easplatting.viz.strip result
 
 ### Weighted-feature genome, leave-one-scene-out and video
 
-Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views, mean >= 40 dB, worst >= 35 dB.
+Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views. **Main setting: `--tau 41 --worst-tau 36`**
+(search floors; the defaults are the older 40 / 35). `run_overnight.sh` reproduces the main results.
 
 ```bash
 python -m easplatting.runs.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
-python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random
-python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai
-bash scripts/runs/run_main_plan.sh                                      # the 2026-11-30 study: single scenes, then leave-one-scene-out (~7 h)
+python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random --tau 41 --worst-tau 36
+python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # benched: evolve on the other three, apply to bonsai
+bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
-python scripts/runs/summarize_weighted.py                                    # tables and Mann-Whitney p values
-python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo, image strips; --tag, --single sum
+python scripts/runs/summarize_weighted.py                                    # tables for the 40 / 35 and transfer runs
+python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum
 bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
-bash scripts/runs/run_overnight.sh                                      # GA vs CMA-ES study at 41 / 36 (~10 h; plan in EA_PLAN.md)
+bash scripts/runs/run_overnight.sh                                      # the main study at 41 / 36 (~10 h; plan in EA_PLAN.md)
 python scripts/runs/analyze_overnight.py                                    # applies that plan to the results
-python -m easplatting.viz.orbit --run results/weighted/bonsai               # video: unpruned | best | removed; --path flythrough
+python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
 ```
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
