@@ -5,6 +5,8 @@
 genome: one weight per feature plus one cutoff, all in [0, 1]
 keep: percentile rank of the weighted sum of feature ranks >= cutoff
 All weight on "max" is the 1-D sweep. Full-res, 32 views. Floors default to 40 / 35 dB;
+--drop leaves features out of the genome, --view-select coverage picks the fitness views
+by camera coverage instead of evenly spaced.
 the main runs pass --tau 41 --worst-tau 36 (scripts/runs/run_overnight.sh).
 Writes results/weighted/<scene>/; finished runs are skipped.
 """
@@ -24,6 +26,7 @@ from easplatting.pruning.fitness import make_mask_fitness
 from easplatting.scene.gs_loader import prune
 from easplatting.scene.metrics import psnr_fast
 from easplatting.scene.render import (
+    coverage_indices,
     gaussian_contributions,
     render_views,
     select_indices,
@@ -102,12 +105,22 @@ def feature_ranks(scene_name, ctx, names=FEATURES):
     return torch.stack(ranks, dim=1)
 
 
-def prepare_scene(scene_name, num_views=32, tau=40.0, worst_tau=35.0):
+def fitness_indices(cams, train_idx, num_views=32, view_select="spread"):
+    # the train views the search sees
+    if view_select == "coverage":
+        return coverage_indices(cams, train_idx, num_views)
+    return select_indices(len(cams), "train", k=num_views)
+
+
+def prepare_scene(
+    scene_name, num_views=32, tau=40.0, worst_tau=35.0, view_select="spread"
+):
     # everything one scene needs: features, fitness views and their unpruned renders
     ctx = setup_scene(scene_name, 4, "max", 1.0)
     scene, cams, train_idx = ctx["scene"], ctx["cams"], ctx["train_idx"]
 
-    views = cams.subset(select_indices(len(cams), "train", k=num_views))
+    ctx["fit_idx"] = fitness_indices(cams, train_idx, num_views, view_select)
+    views = cams.subset(ctx["fit_idx"])
     ctx["name"] = scene_name
     ctx["ranks"] = feature_ranks(scene_name, ctx)
     ctx["views"] = views
@@ -133,6 +146,14 @@ def make_weighted_mask(ranks):
         return percentile_rank(ranks @ weights) >= cutoff
 
     return mask_function
+
+
+def run_mask(ranks, method, genome, features=FEATURES):
+    # the mask of a finished run; ranks holds every feature, a genome may use fewer
+    if method.startswith("sweep"):
+        return make_sweep_mask(ranks, *sweep_settings(method))(genome)
+    columns = [FEATURES.index(name) for name in features]
+    return make_weighted_mask(ranks[:, columns])(genome)
 
 
 def make_sweep_mask(ranks, feature="max", keep_low=False):
@@ -200,7 +221,8 @@ def search(method, fit, genome_length, evals, seed):
 
 
 def make_eval_sets(ctx):
-    # held-out views: 48 spread train views and the test views, all full res
+    # the fitness views, 48 spread train views (a few are also fitness views) and
+    # the test views, all full res
     scene, cams, train_idx = ctx["scene"], ctx["cams"], ctx["train_idx"]
     held_idx = [train_idx[i] for i in select_indices(len(train_idx), "all", k=48)]
     sets = {"fit": (ctx["views"], ctx["baselines"])}
@@ -228,11 +250,11 @@ def finished_runs(out):
     return json.loads(path.read_text())["runs"]
 
 
-def save_run(out, args, runs, rows):
+def save_run(out, args, runs, rows, features=FEATURES):
     # written after every run, so a stopped batch loses at most one run
     with open(out / "log.jsonl", "a") as f:
         f.write("".join(json.dumps(row) + "\n" for row in rows))
-    summary = dict(args=vars(args), features=FEATURES, runs=runs)
+    summary = dict(args=vars(args), features=features, runs=runs)
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
 
 
@@ -265,6 +287,10 @@ def run_tag(args):
         tag += f"_v{args.views}"
     if args.evals != 1312:
         tag += f"_e{args.evals}"
+    for name in getattr(args, "drop", []):
+        tag += f"_no{name}"
+    if getattr(args, "view_select", "spread") == "coverage":
+        tag += "_cov"
     return tag
 
 
@@ -279,7 +305,16 @@ def main():
         action="store_true",
         help="compute and cache this scene's features, then stop",
     )
+    parser.add_argument("--drop", nargs="+", default=[], choices=FEATURES)
+    parser.add_argument(
+        "--view-select", default="spread", choices=["spread", "coverage"]
+    )
     args = parser.parse_args()
+    if args.drop and "sweep" in args.methods:
+        parser.error(
+            "--drop is for the weighted searches: set --methods without sweeps"
+        )
+    features = [name for name in FEATURES if name not in args.drop]
     if args.features_only:
         prepare_scene(args.scene, args.views)
         print(f"{args.scene}: features cached", flush=True)
@@ -287,7 +322,9 @@ def main():
     out = Path(args.out or f"results/weighted/{args.scene}{run_tag(args)}")
     out.mkdir(parents=True, exist_ok=True)
 
-    ctx = prepare_scene(args.scene, args.views, args.tau, args.worst_tau)
+    ctx = prepare_scene(
+        args.scene, args.views, args.tau, args.worst_tau, args.view_select
+    )
     eval_sets = make_eval_sets(ctx)
     runs = finished_runs(out)
     done = {(run["method"], run["seed"]) for run in runs}
@@ -299,8 +336,9 @@ def main():
             mask_function = make_sweep_mask(ctx["ranks"], *sweep_settings(method))
             genome_length = 1
         else:
-            mask_function = make_weighted_mask(ctx["ranks"])
-            genome_length = len(FEATURES) + 1
+            columns = [FEATURES.index(name) for name in features]
+            mask_function = make_weighted_mask(ctx["ranks"][:, columns])
+            genome_length = len(features) + 1
 
         # the search
         fit = Log(scene_fitness(ctx, mask_function), method, seed)
@@ -322,7 +360,7 @@ def main():
         if run["feasible"]:
             run.update(evaluate_mask(ctx, mask_function(best["genome"]), eval_sets))
         runs.append(run)
-        save_run(out, args, runs, fit.rows)
+        save_run(out, args, runs, fit.rows, features)
         print(
             f"{args.scene} {method:>6} seed {seed}: kept {100 * run['kept']:5.1f}%"
             f"  test {run.get('test_psnr', 0):5.2f}"

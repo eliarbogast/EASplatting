@@ -1,5 +1,7 @@
 """the weighted-feature genome and leave-one-scene-out plumbing, on CPU."""
 
+from argparse import Namespace
+
 import numpy as np
 import torch
 
@@ -10,6 +12,8 @@ from easplatting.runs.weighted import (
     make_weighted_mask,
     percentile_rank,
     run_list,
+    run_mask,
+    run_tag,
     search,
     sweep_settings,
 )
@@ -103,3 +107,23 @@ def test_single_score_sweeps_can_keep_high_or_low():
     low = make_sweep_mask(ranks, "opacity", keep_low=True)([0.5])
     opacity = ranks[:, FEATURES.index("opacity")]
     assert opacity[high].min() >= 0.5 and opacity[low].max() <= 0.5
+
+
+def test_a_genome_with_dropped_features_uses_the_remaining_columns():
+    ranks = random_ranks()
+    features = [name for name in FEATURES if name != "sum"]
+    genome = np.full(len(features) + 1, 0.5)
+    genome[features.index("density")] = 1.0  # sits one column earlier than in ranks
+    genome[-1] = 0.4
+    mask = run_mask(ranks, "cmaes", genome, features)
+    assert torch.equal(mask, make_sweep_mask(ranks, "density")([0.4]))
+    sweep = run_mask(ranks, "sweep_sum", [0.4], features)
+    assert torch.equal(sweep, make_sweep_mask(ranks, "sum")([0.4]))
+
+
+def test_changed_settings_get_their_own_folder():
+    args = dict(tau=41.0, worst_tau=36.0, views=32, evals=1312)
+    assert run_tag(Namespace(**args)) == "_t41_w36"
+    assert run_tag(Namespace(**args, drop=["sum"])) == "_t41_w36_nosum"
+    assert run_tag(Namespace(**args, view_select="coverage")) == "_t41_w36_cov"
+    assert run_tag(Namespace(**args, drop=[], view_select="spread")) == "_t41_w36"
