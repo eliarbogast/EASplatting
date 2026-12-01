@@ -1,7 +1,7 @@
 # GA and CMA-ES: how they work and where they stand (2026-12-01)
 
-**In short:** both beat every single-score sweep. Our CMA-ES gets further than the GA on the same budget; with four times the budget the GA still trails by about 2.4 points.
-Plan: [`EA_PLAN.md`](EA_PLAN.md).
+**In short:** both beat every single-score sweep on the search views. Our CMA-ES keeps fewer Gaussians than the GA on the same budget (still 2.4 points fewer at four times the budget),
+but the GA's results hold up better on views the search never saw. Plan: [`EA_PLAN.md`](EA_PLAN.md).
 
 ## What both are searching (`runs/weighted.py`)
 
@@ -32,16 +32,7 @@ The main differences: CMA-ES adapts its step size and direction, while the GA's 
 
 ## What we found
 
-At the main floors (41 / 36), the same data as tables A-C of [`figures/README.md`](../figures/README.md), which has the per-scene numbers and statistics.
-
-**% kept** (lower is better) and, in brackets, runs that hold 40 / 35 on test views:
-
-| Scene | CMA-ES | GA | Best single score |
-|---|---|---|---|
-| bonsai | 41.1 (0/10) | 44.0 (0/10) | `sum` 49.7 (fails) |
-| counter | 39.2 (10/10) | 42.4 (10/10) | `max` 45.7 (passes) |
-| garden | 52.1 (6/10) | 54.6 (5/10) | `max` 58.9 (passes) |
-| bicycle | 52.6 (9/10) | 55.3 (10/10) | `max` 56.9 (passes) |
+At the main floors (41 / 36); per-scene numbers and statistics are in tables A-C and I of [`figures/README.md`](../figures/README.md).
 
 **Progress during a run** (best feasible % kept so far, average of the four scenes; from the local `results/` logs):
 
@@ -51,7 +42,8 @@ At the main floors (41 / 36), the same data as tables A-C of [`figures/README.md
 | GA | 73.4 | 60.1 | 52.6 | 50.1 | 49.1 |
 | Random (5 seeds) | 67.8 | 61.5 | 58.1 | 55.3 | 53.8 |
 
-- **Both beat the best single score**, and at matched test quality on counter and bicycle (about half the garden seeds). They pass equally often: 25 of 40 runs each.
+- **Both beat the best single score** (% kept: CMA-ES 41 / 39 / 52 / 53, GA 44 / 42 / 55 / 55 on bonsai / counter / garden / bicycle, best single score 50 / 46 / 59 / 57).
+  On test views they pass equally often, 25 of 40 runs each; **on all unseen views CMA-ES passes 9 of 40 and the GA 18** (table I).
 - **Speed:** CMA-ES passes the GA's final result with about half the evaluations or less.
 - **Four times the budget:** ~2.4 points still separate them. The GA then matches what CMA-ES had at the normal budget.
 - **Starting point:** CMA-ES from a random start ends within 1 point of its usual middle start. The middle start does explain much of its early lead on bonsai and counter.
@@ -64,7 +56,7 @@ At the main floors (41 / 36), the same data as tables A-C of [`figures/README.md
 
 ## What we can claim now
 
-- **This GA beats the best single-score sweep**, also at matched test quality on counter and bicycle.
-- **This CMA-ES beats this GA configuration**, at 1,312 and at 5,216 evaluations. That is not "GAs are worse": we barely varied the GA's population, children or
+- **This GA beats the best single-score sweep** at matched quality on counter (all seeds) and garden (about half), not robustly on bicycle or bonsai.
+- **This CMA-ES keeps fewer Gaussians than this GA configuration**, at 1,312 and at 5,216 evaluations, but is less robust on unseen views (counter 3 of 10 pass, bicycle 0 of 10, against 10 and 3 for the GA). That is not "GAs are worse": we barely varied the GA's population, children or
   selection, tried variants on bonsai only, and ran CMA-ES on standard, untuned settings.
-- **Limit:** the 41 / 36 margin was chosen after seeing test views. New scenes with frozen settings would confirm it.
+- **Limit:** the 41 / 36 margin was chosen after seeing test views; on new scenes (table L) evolved genomes keep fewer Gaussians but pass the unseen-view floors in only 3 (CMA-ES) and 4 (GA) of 30 runs; with coverage-picked fitness views kitchen passes 10 of 10.

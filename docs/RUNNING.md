@@ -139,7 +139,7 @@ Cluster (VACC) notes are archived in [`archive/vacc.md`](archive/vacc.md).
 ## 9. Run the EA experiments (GPU; from Claude Code wrap each in `gpu-run`, section 8)
 
 Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2). `--scene` is
-a Mip-NeRF 360 scene name (bonsai and counter are indoor, `images_2`; the rest `images_4`). Importance scores are computed once per scene and mode and cached in
+a Mip-NeRF 360 scene name (bonsai, counter, kitchen and room are indoor, `images_2`; the rest `images_4`; the weighted tools also take kitchen, room and stump). Importance scores are computed once per scene and mode and cached in
 `results/cache/`. Defaults are in each tool's `--help`. The main 4-gene protocol is the full-res command below plus `--score-scale 1`; the others reproduce the history in
 [`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md):
 
@@ -177,6 +177,10 @@ Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. 
 ```bash
 python -m easplatting.runs.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random --tau 41 --worst-tau 36
+python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods cmaes,ga --drop sum --tau 41 --worst-tau 36    # features left out (folder _nosum)
+python -m easplatting.runs.weighted --scene bicycle --seeds 3 --methods cmaes --view-select coverage --tau 41 --worst-tau 36   # coverage fitness views (_cov)
+python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every finished genome on every view -> figures/unseen_views/
+python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
 python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # benched: evolve on the other three, apply to bonsai
 bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
@@ -184,6 +188,9 @@ python scripts/runs/summarize_weighted.py                                    # t
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum
 bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
 bash scripts/runs/run_overnight.sh                                      # the main study at 41 / 36 (~10 h; plan in EA_PLAN.md)
+bash scripts/runs/run_final_checks.sh                                   # no-sum, coverage views, unseen views, photo metrics and FPS (~1 h)
+bash scripts/runs/run_new_scenes.sh                                     # kitchen, room, stump (~4 h; needs their data, section 2)
+python scripts/runs/summarize_final.py                                      # tables from figures/unseen_views and figures/photo_eval
 python scripts/runs/analyze_overnight.py                                    # applies that plan to the results
 python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
 ```
@@ -191,7 +198,7 @@ python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36          
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
 `ga_cx02` (crossover, step 0.03 / 0.2), `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01) and `ga_c32` (32 children). Controls: `cmaes_rs` (random start),
 `sweep_<feature>[_low]` (a sweep on one feature, keeping high or low values). 1,312 evaluations per run.
-Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default `--tau/--worst-tau`, `--views` or `--evals` add a suffix (`_t41_w36`, `_v64`, `_e672`). Finished runs are skipped on restart. From Claude Code, set
+Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default `--tau/--worst-tau`, `--views`, `--evals`, `--drop` or `--view-select coverage` add a suffix (`_t41_w36`, `_v64`, `_e672`, `_nosum`, `_cov`). Finished runs are skipped on restart. From Claude Code, set
 `PY=/home/eli/miniforge3/envs/gsprune/bin/python` for the scripts and wrap them in `gpu-run`.
 
 ## Troubleshooting

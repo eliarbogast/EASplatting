@@ -10,14 +10,16 @@ Background: [`BACKGROUND.md`](BACKGROUND.md). Early questions and the first prot
 genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites (module map: [`CLAUDE.md`](../CLAUDE.md)). CPU tests run in GitHub Actions.
 
 **Findings** (tables and caveats in `figures/README.md`):
-- **Weighted features, 41 / 36:** CMA-ES < GA < best single-score sweep on all four scenes; at matched test quality both beat the sweep on counter, bicycle and about half
-  of garden seeds. This is the setting where evolution earns its place.
-- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, ~2.4 still at 4x budget; its middle start is not why. No GA variant beat the original `ga` (bonsai, 3 seeds).
+- **Weighted features, 41 / 36:** CMA-ES < GA < best single-score sweep on all four scenes (and on kitchen, room, stump, which were run with frozen settings). On views the search never saw,
+  the evolved genomes hold 40 / 35 less often than on test views alone: all four scenes 9 (CMA-ES) and 18 (GA) of 40 runs, new scenes 3 and 4 of 30; the sweeps pass 4 of 4 and 1 of 3.
+  Robust gains: GA on counter, about half of garden, and kitchen with coverage-picked fitness views; not bicycle, room or stump.
+- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, ~2.4 still at 4x budget; its middle start is not why. The GA generalizes better. No GA variant beat the original `ga` (bonsai, 3 seeds).
+- **Fitness views:** picking them by camera coverage helped (bicycle 2 of 3 seeds, kitchen 10 of 10 pass on all unseen views); 64 evenly spaced views did not.
 - **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
-- **Limit:** bonsai test view `DSCF5661` is damaged by the evolved genomes and by the `sum` score alone, not by the `max` sweep.
+- **Limit:** bonsai test view `DSCF5661` is damaged by the evolved genomes and by the `sum` score alone, not by the `max` sweep; dropping `sum` from the genome did not fix it. Room's worst views are damaged too.
+- **Photos and speed:** against the photos evolved genomes lose no more PSNR than the sweep with fewer Gaussians; FPS 1.2-1.7x (tables K, L).
 - **Lessons:** use full res (half res over-reports quality outdoors), constrain the worst view, and search with a margin.
-- Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded, except FPS: 1.3-1.6x at ~40 % kept, and Gaussian count is a poor speed
-  proxy (opacity pruning is faster at equal count).
+- Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded. Its note that Gaussian count is a poor speed proxy (opacity pruning is faster at equal count) is untested at full res.
 
 ## Decisions already made
 - **Renderer: gsplat 1.5.3** (latest release; 1.6.0 on main is unreleased with a different trainer API). Batched
@@ -30,7 +32,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
   Tanks & Temples comes from Inria's `tandt_db` (not NerfBaselines' T&T, which is preprocessed differently).
 - **Fitness:** feasibility-first. Minimize the kept fraction subject to a mean and a worst-view PSNR floor vs the unpruned renders (cached, not the photos; final
   numbers report both) on 32 train views at FULL resolution. Evolve on train views, report on test views.
-- **Floors (adopted 2026-12-01):** search at **41 / 36**, pass at **40 / 35 on test views**. The margin was chosen after seeing test views, so confirm it on new scenes.
+- **Floors (adopted 2026-12-01):** search at **41 / 36**, pass at **40 / 35 on test views**, and, checked later, on all unseen views. The margin was chosen after seeing test views; new scenes confirmed it only in part (table L).
   Code defaults are still the older 40 / 35 (and `experiment.py`'s 8 half-res views): pass `--tau 41 --worst-tau 36`, and `--fit-scale 1 --score-scale 1`.
 - **Genomes:** 4 genes (opacity, max scale, max anisotropy, importance percentile), or 10 feature weights + one cutoff (`weighted.py`). A threshold gene is "off" in an explicit zone of its range, and a Gaussian is kept only
   if every active gene passes. A gene's "off" must be exactly reachable (an earlier prototype that treated the top of the anisotropy range as "off"
@@ -55,16 +57,15 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
   progress curves (median and spread), evaluations needed to beat the best sweep, and each seed's worst test view at 1,312 vs 5,216.
 - **Controls (descriptive, 3 seeds):** `ga_c32` (32 children: 40 generations, but also weaker selection, 32 of 64 survive instead of 32 of 96) and `cmaes_rs`
   (CMA-ES from a random start: the default middle start keeps ~50%, close to good answers).
-- **Limit:** the margin was chosen after seeing test views. Confirmation needs new scenes (kitchen, room, stump) with these settings frozen.
+- **Limit:** the margin was chosen after seeing test views. Confirmed on new scenes with the settings frozen: partly (table L). Before the final checks (`scripts/runs/run_final_checks.sh`, `run_new_scenes.sh`) the success criteria were written in their headers.
 
 ## Next steps (in order)
-1. **Confirm on new scenes** (kitchen, room, stump) with the settings frozen: the margin and the main comparisons were settled on the four current ones.
-2. **Bonsai's failing view:** test a genome without `sum`; then, if needed, a gene that always keeps a high `max` rank.
-3. **Report against the photos:** PSNR / SSIM / LPIPS, FPS and size on test views for unpruned, best sweep and best genomes.
-4. **FPS-aware objective** (count is a poor speed proxy).
-5. **Fine-tune finals only** and a byte-size objective (SH-degree gene) to compare with published methods (our `max`, `fisher` and `lg` only approximate RadSplat,
+1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
+2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).
+3. **FPS-aware objective** (count is a poor speed proxy).
+4. **Fine-tune finals only** and a byte-size objective (SH-degree gene) to compare with published methods (our `max`, `fisher` and `lg` only approximate RadSplat,
    PUP 3D-GS and LightGaussian; compare against their no-fine-tuning numbers).
-6. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
+5. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
 **Benched:** leave-one-scene-out (preliminary result in `figures/README.md`, table H). To revive: rerun at 41 / 36, 10 seeds, with random search (`scripts/runs/run_loso.sh`
 plus the floor flags), and consider transfer without search or warm-starting the GA from borrowed weights.

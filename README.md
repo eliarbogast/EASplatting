@@ -10,14 +10,15 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 ## Status (2026-12-01)
 
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
-  importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle.
-- **Main setting:** the search must hold 41 dB mean / 36 dB worst view on 32 training views; a run passes if it holds 40 / 35 on unseen test views.
-- **Weighted features beat the best single score on all four scenes** (% of Gaussians kept: CMA-ES 39-53, GA 42-55, best single score 46-59). At matched test quality
-  this holds on counter, bicycle and about half of garden seeds.
+  importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle (plus kitchen, room, stump as confirmation).
+- **Main setting:** the search must hold 41 dB mean / 36 dB worst view on 32 training views; a run passes if it holds 40 / 35 on views the search never saw (test views, and all unseen views).
+- **Weighted features keep fewer Gaussians than the best single score on all seven scenes** (four original and kitchen, room, stump: CMA-ES 29-58 %, GA 32-60 %, best single score 37-60 %). On all unseen views, though,
+  the evolved genomes pass 40 / 35 in only 9 (CMA-ES) and 18 (GA) of 40 runs on the original scenes, against 4 of 4 for the sweeps; robust on counter (GA), about half of garden, and kitchen with coverage-picked fitness views.
 - **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, and still about 2.4 with four times the budget ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
 - **4 genes:** the importance gene is the big win, but CMA-ES only ties the sweep and the GA loses to both.
 - **Limit:** one bonsai test view is visibly damaged, by the evolved genomes and by the `sum` score alone.
-- **Next:** confirm on new scenes with frozen settings, fix the bonsai view, report against the photos. Leave-one-scene-out is benched.
+- **Photos and speed:** pruned scenes lose 0.1-0.7 dB PSNR against the photos and render 1.2-1.7x faster.
+- **Next:** make the genomes generalize to unseen views (coverage-picked fitness views, margins), fix the bonsai and room worst views. Leave-one-scene-out is benched.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
 
@@ -57,11 +58,11 @@ easplatting/
   scene/      loading, rendering and measuring splats: gs_loader, cameras, render, metrics, evaluate, export_gsplat_cameras
   pruning/    what a genome removes and how it is scored: thresholds, genome, fitness, scores
   search/     searchers, no scene or GPU knowledge: ea, cmaes, nsga2, map_elites
-  runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore, worst_views
+  runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore, worst_views, unseen_views, photo_eval
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/, single_sweeps/, loso/ (weighted genome)

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-SCENES = ["bonsai", "counter", "garden", "bicycle"]
+SCENES = ["bonsai", "counter", "garden", "bicycle", "kitchen", "room", "stump"]
 MAIN = "_t41_w36"
 
 
@@ -123,6 +123,9 @@ def main():
     print("\n== bonsai without sum / bicycle with other fitness views")
     variant_table("bonsai", [MAIN, MAIN + "_nosum"])
     variant_table("bicycle", [MAIN, MAIN + "_cov", MAIN + "_v64"])
+    print("\n== new scenes: coverage views")
+    for scene in ("kitchen", "room", "stump"):
+        variant_table(scene, [MAIN, MAIN + "_cov"])
     print()
     photo_table()
 

@@ -5,7 +5,10 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 **Terms**
 - **Quality:** PSNR (dB) of the pruned render against the unpruned one; higher is closer. **% kept:** share of Gaussians left (lower is better).
 - **Search floors:** the average and worst-view quality a genome must reach on the 32 views the search sees. **Main setting: 41 / 36** (adopted 2026-12-01).
-- **Passes:** the run reaches the target, strictly at least **40 / 35, on test views** the search never saw. The 1 dB between the two is a safety margin.
+- **Passes:** the run reaches the target, strictly at least **40 / 35, on views the search never saw**. The 1 dB between the two is a safety margin.
+  **Test** = the benchmark test split (24-37 views per scene). **All unseen** = test plus every train view the search did not use (150-260 per scene; the per-Gaussian
+  features still use all train views). The all-unseen check was added after the main runs (tables I, J): a worst-view floor over ten times more views is stricter by construction,
+  and the sweeps pass it too.
 
 | Folder | Holds (`summary.json` per run folder unless noted) |
 |---|---|
@@ -14,17 +17,20 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `weighted/<scene>/` | no margin, 40 / 35 (E) |
 | `weighted_checks/<scene>_v64/` | 64 fitness views (E) |
 | `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F), leave-one-scene-out (H) |
+| `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64` |
+| `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
 | `runs_halfres/` | half-res history, own [`README.md`](runs_halfres/README.md) |
 
-`experiment.py` publishes into `runs/` itself; the other summaries are copied from `results/` by hand. **Commit this folder with each run.**
+`experiment.py`, `unseen_views.py` and `photo_eval.py` write here themselves; the other summaries are copied from `results/` by hand. **Commit this folder with each run.**
+`python scripts/runs/summarize_final.py` prints tables I-L; `scripts/runs/run_final_checks.sh` and `run_new_scenes.sh` produce them.
 
 ## Main results: weighted-feature genome, search floors 41 / 36
 Genome: one weight per per-Gaussian feature rank (10 features) + one cutoff. Full res, 32 fitness views, 1,312 evaluations.
 GA and CMA-ES 10 seeds, random 5. The analysis was written down in `docs/EA_PLAN.md` before the runs. `scripts/runs/run_overnight.sh` runs it;
 `scripts/runs/analyze_overnight.py` computes the statistics from the local `results/` logs.
 
-**A. % kept, mean ± std (in brackets: runs that pass).** "Best single score": the 1-D sweep keeping fewest on fitness views, over all 10 features, high or low.
+**A. % kept, mean ± sample std (in brackets: runs that pass on test views; table I has all unseen views).** "Best single score": the 1-D sweep keeping fewest on fitness views, over all 10 features, high or low.
 † outside the plan, shown because `sum` fails.
 
 | Scene | CMA-ES | GA | Random | Best single score |
@@ -45,12 +51,12 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 
 - **CMA-ES < GA < best single score on all four scenes** (fitness views). Every CMA-ES seed beat the sweep, and every GA seed but one on bicycle (Wilcoxon, Holm p <= 0.02).
   CMA-ES keeps 2.4-3.3 points fewer than the GA (Mann-Whitney, Holm p <= 0.0022). Random keeps more than either.
-- **At matched test quality both beat the sweep on counter and bicycle** (CMA-ES by 6.6 / 4.3 points, GA by 3.3 / 1.6) **and in about half the garden seeds**
-  (passing seeds: CMA-ES 52.2, GA 53.6 vs 58.9). **No claim on bonsai** (see D).
+- **On test views both beat the sweep at matched quality on counter and bicycle and in about half the garden seeds. Table I shows this does not survive on all unseen views
+  for bicycle and (CMA-ES) counter.** No claim on bonsai (see D).
 
 **B. Four times the budget** (5,216 evaluations; the same seeds at 1,312 first; means over those seeds, worst view in dB).
 
-| Scene (seeds) | CMA-ES kept | GA kept | gap | Worst view: CMA-ES | GA | Passes: CMA-ES | GA |
+| Scene (seeds) | CMA-ES kept | GA kept | gap | Worst view: CMA-ES | GA | Passes (test): CMA-ES | GA |
 |---|---|---|---|---|---|---|---|
 | bonsai (5) | 41.2 -> 38.5 | 44.2 -> 40.8 | 3.0 -> 2.4 | 32.5 -> 31.6 | 32.9 -> 32.6 | 0 -> 0 | 0 -> 0 |
 | counter (5) | 39.2 -> 37.0 | 43.0 -> 39.4 | 3.8 -> 2.4 | 37.8 -> 35.0 | 37.3 -> 37.8 | 5 -> 2 | 5 -> 5 |
@@ -88,9 +94,84 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 | Mean PSNR lost against the photos, all test views, CMA-ES / sweep | 0.60 / 0.64 | 0.15 / 0.16 |
 
 - **Bonsai: real, visible damage** (blotches in the window, smearing at the laptop). The `sum` sweep alone fails the same view (31.8 dB), and evolved genomes weight
-  `sum` positively, so the failure is not specific to evolution.
+  `sum` positively, so the failure is not specific to evolution. Leaving `sum` out of the genome did not fix it (J).
 - **Garden: a small loss** on a view the unpruned model already renders poorly (19.8 dB against the photo).
-- **Against the photos, averaged over test views, CMA-ES loses no more than the sweep** while keeping fewer Gaussians (PSNR only; counter and bicycle not checked).
+- **Against the photos, averaged over test views, CMA-ES loses no more than the sweep** while keeping fewer Gaussians (K has all four scenes).
+
+**I. The same genomes on all unseen views** (post hoc; `python -m easplatting.runs.unseen_views`, `scripts/runs/summarize_final.py`). Runs passing 40 / 35, test views -> all unseen views.
+
+| Scene | CMA-ES | GA | `max` sweep | All-unseen mean / worst dB: CMA-ES | GA | sweep |
+|---|---|---|---|---|---|---|
+| bonsai | 0 -> 0 of 10 | 0 -> 0 of 10 | pass | 41.3 / 32.4 | 41.7 / 32.9 | 40.9 / 38.9 |
+| counter | 10 -> **3** | 10 -> 10 | pass | 41.4 / 34.5 | 41.5 / 36.4 | 41.0 / 37.6 |
+| garden | 6 -> 6 | 5 -> 5 | pass | 41.1 / 35.4 | 41.3 / 34.4 | 40.9 / 36.7 |
+| bicycle | 9 -> **0** | 10 -> **3** | pass | 41.2 / 31.0 | 41.8 / 33.7 | 41.1 / 37.2 |
+| **Total** | **25 -> 9 of 40** | **25 -> 18 of 40** | 4 of 4 | | | |
+
+% kept of the runs that pass on all unseen views (sweep in brackets): counter GA 42.4 (45.7), CMA-ES 39.4 (3 runs); garden CMA-ES 52.2 (6 runs), GA 53.6 (5 runs) (58.9); bicycle GA 56.9 (3 runs) (56.9).
+
+- **Robust gain at matched quality:** counter (GA, all 10 seeds, 3.3 points under the sweep) and garden (about half the seeds, 5-7 points). **Bicycle: no robust gain** (the 3 passing GA runs equal the sweep; CMA-ES worst view
+  reaches 28.8 dB). Bonsai: unchanged, see D.
+- **The GA holds up better than CMA-ES on unseen views** (18 vs 9 of 40 passes), so part of CMA-ES's 2.4-3.3 point lead is tighter fitting to the 32 fitness views.
+  Suggestive: on those views evolved genomes end 0.4-1.1 dB above the worst-view floor on average (CMA-ES 36.4-36.9, GA 36.8-37.1 against 36), the `max` sweep 1.2-3.1 dB (37.2-39.1).
+- **Failures are a few views, often neighbouring frames** (bicycle `_DSC8682`-`8690`, bonsai `DSCF5660`-`5662` and `DSCF5611`, counter `DSCF6046`). Outdoors they mostly sit far from the nearest fitness camera
+  (73rd-96th percentile of distance or angle); indoors they do not (bonsai 10th-80th).
+
+**J. Other fitness views and a feature left out** (41 / 36, `figures/unseen_views/*_nosum.json`, `_cov.json`, `_v64.json`; "unseen by all" = views none of the compared searches used).
+
+| Run | Seeds | % kept | Worst view, test / unseen by all (dB) | Passes: test / unseen by all |
+|---|---|---|---|---|
+| bicycle CMA-ES, 32 evenly spaced fitness views (main) | 3 | 52.3 | 39.0 / 32.1 | 3 / 0 of 3 |
+| bicycle CMA-ES, 32 views by camera coverage | 3 | 53.9 | 37.6 / **37.0** | 2 / **2** of 3 |
+| bicycle CMA-ES, 64 evenly spaced views | 3 | 53.3 | 38.4 / 33.5 | 3 / 0 of 3 |
+| bonsai CMA-ES without `sum` (10 genes) | 10 | 42.4 (main 41.1) | 32.8 / 32.8 | 0 / 0 of 10 |
+| bonsai GA without `sum` | 10 | 43.9 (main 44.0) | 32.9 / 32.9 | 0 / 0 of 10 |
+
+- **Coverage-picked fitness views are the one fix that helped** (3 seeds, noisy): the unseen-view worst floor holds in 2 of 3 seeds for 1.6 points more kept, still 3 below the sweep (56.9). 64 evenly spaced views do not help.
+- **Bonsai's damaged view is not `sum`'s doing alone:** without `sum` evolved genomes still end near 32.8 dB worst.
+
+**K. Against the photos, size and speed** (test views, the scene's own resolution; mean over 10 seeds for CMA-ES and GA; `python -m easplatting.runs.photo_eval`). Changes are against the unpruned scene.
+Size = 248 bytes per Gaussian. FPS = median single-view render time over three interleaved rounds on one RTX 5070 Ti (which also drives the display); read the ratio, not the absolute value.
+
+| Scene | Method | % kept | MB | PSNR (change) | SSIM change | LPIPS-VGG change | FPS (x unpruned) |
+|---|---|---|---|---|---|---|---|
+| bonsai | unpruned | 100 | 309 | 32.23 | | | 440 (1.00) |
+| | `max` sweep | 53.5 | 165 | 31.60 (-0.64) | -0.0049 | +0.0046 | 551 (1.25) |
+| | `sum` sweep | 49.7 | 154 | 31.97 (-0.27) | -0.0021 | +0.0035 | 529 (1.20) |
+| | CMA-ES | 41.1 | 127 | 31.63 (-0.60) | -0.0057 | +0.0083 | 600 (1.36) |
+| | GA | 44.0 | 136 | 31.68 (-0.56) | -0.0057 | +0.0077 | 579 (1.32) |
+| counter | unpruned | 100 | 297 | 28.99 | | | 307 (1.00) |
+| | `max` sweep | 45.7 | 136 | 28.71 (-0.28) | -0.0063 | +0.0083 | 422 (1.37) |
+| | CMA-ES | 39.2 | 116 | 28.73 (-0.26) | -0.0060 | +0.0089 | 465 (1.51) |
+| | GA | 42.4 | 126 | 28.72 (-0.27) | -0.0058 | +0.0081 | 451 (1.47) |
+| garden | unpruned | 100 | 1452 | 27.35 | | | 154 (1.00) |
+| | `max` sweep | 58.9 | 855 | 27.19 (-0.16) | -0.0046 | +0.0025 | 211 (1.37) |
+| | CMA-ES | 52.1 | 757 | 27.19 (-0.15) | -0.0047 | +0.0034 | 235 (1.53) |
+| | GA | 54.6 | 793 | 27.19 (-0.15) | -0.0045 | +0.0032 | 225 (1.46) |
+| bicycle | unpruned | 100 | 1488 | 25.21 | | | 172 (1.00) |
+| | `max` sweep | 56.9 | 847 | 25.09 (-0.12) | -0.0045 | +0.0035 | 243 (1.42) |
+| | CMA-ES | 52.6 | 783 | 25.10 (-0.10) | -0.0042 | +0.0040 | 269 (1.57) |
+| | GA | 55.3 | 823 | 25.13 (-0.08) | -0.0034 | +0.0028 | 247 (1.44) |
+
+- Against the photos all pruned scenes lose 0.1-0.6 dB PSNR, and **CMA-ES and GA lose no more than the sweep in PSNR and SSIM while keeping fewer Gaussians**; CMA-ES's LPIPS rise exceeds the sweep's by 0.0005-0.004 (most on bonsai).
+- **Speed follows size:** 1.3-1.6x at 39-55 % kept; the evolved genomes render up to 0.16x faster than the sweep.
+- The unpruned row reproduces NerfBaselines' published test numbers for bonsai (PSNR 32.2, LPIPS-VGG 0.262 against 0.254, within the project tolerance).
+
+**L. Confirmation on new scenes** (kitchen, room, stump; settings frozen before the runs, `scripts/runs/run_new_scenes.sh`; 10 seeds, 41 / 36, `max` was also the best single score). Runs passing 40 / 35, test -> all unseen views.
+
+| Scene | % kept: sweep | CMA-ES | GA | Passes: sweep | CMA-ES | GA |
+|---|---|---|---|---|---|---|
+| kitchen | 54.5 | 45.3 | 47.9 | pass -> pass | 3 -> 0 of 10 | 8 -> 2 of 10 |
+| room | 37.0 | 28.6 | 31.8 | **fails** (worst 34.8) | 0 -> 0 | 0 -> 0 |
+| stump | 60.4 | 57.5 | 59.7 | pass -> **fails** (33.5) | 10 -> 3 | 10 -> 2 |
+| **Total** | | | | 2 -> 1 of 3 | **13 -> 3 of 30** | **18 -> 4 of 30** |
+
+Coverage-picked fitness views (5 seeds each; passes test -> all unseen): kitchen CMA-ES **5 -> 5** at 47.6 % kept, GA **5 -> 5** at 51.1 % (the same seeds with evenly spaced views: 3 -> 0 and 5 -> 2); room 0 of 5 for both (worst view about 31 dB, evenly spaced 26-28);
+stump CMA-ES 5 -> 1, GA 5 -> 2 (evenly spaced 5 -> 1 and 5 -> 1).
+
+- **The claim holds only in part.** Evolved genomes keep 2.5-8 points fewer Gaussians than the sweep, but on unseen views they miss the floor on every scene except kitchen with coverage views. This confirms the bicycle finding and the GA's edge over CMA-ES (18 vs 13 test passes, 4 vs 3 unseen).
+- **Coverage views fix kitchen, not room or stump.** Room has views the evolved genomes damage badly (worst test view 23-27 dB, the sweep 34.8): the search floors are not enough there. Stump's sweep also fails the unseen floor (33.5 dB), so the all-unseen floor is hard on that scene whatever the method.
+- **Photos and speed** (test views; `figures/photo_eval/`): PSNR and SSIM losses of evolved genomes match the sweep's (kitchen -0.4 dB against -0.5, room -0.6 to -0.7 against -0.7, stump -0.1 against -0.04); FPS 1.5x on kitchen, 1.6-1.7x on room, 1.3x on stump (sweep 1.4, 1.5, 1.2).
 
 ## Without the margin: search floors 40 / 35
 
@@ -111,17 +192,17 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 ## GA variants on bonsai (2026-11-29; search floors 40 / 35)
 **F.** Used to pick the GA. **Bonsai only, 3 seeds, no significance tests.** `weighted_tune/bonsai/summary.json`.
 
-| Method | % kept, mean (std) | Test mean dB | Test worst dB, mean (min) |
+| Method | % kept, mean (sample std) | Test mean dB | Test worst dB, mean (min) |
 |---|---|---|---|
 | 1-D sweep on `max` (deterministic) | 52.0 | 39.9 | 38.1 (38.1) |
-| CMA-ES | **39.7** (0.8) | 40.0 | 31.8 (31.6) |
-| `ga`: mutation only, step 0.1 | 42.1 (1.8) | 40.0 | 32.4 (31.9) |
-| `ga_cxdecay`: crossover, step 0.3 -> 0.01 | 42.3 (1.8) | 40.2 | 32.2 (31.2) |
-| `ga_cx02`: crossover, step 0.2 | 42.4 (1.0) | 41.0 | 32.1 (31.4) |
-| `ga_cx`: crossover, step 0.1 | 43.3 (1.6) | 41.2 | 33.2 (32.1) |
-| `ga_sa`: self-adaptive step | 43.5 (0.7) | 40.8 | 32.8 (31.6) |
-| `ga_sacx`: self-adaptive + crossover | 43.9 (2.0) | 40.4 | 32.4 (31.8) |
-| `ga_cx003`: crossover, step 0.03 | 47.3 (1.8) | 40.7 | 33.5 (33.3) |
+| CMA-ES | **39.7** (0.9) | 40.0 | 31.8 (31.6) |
+| `ga`: mutation only, step 0.1 | 42.1 (2.2) | 40.0 | 32.4 (31.9) |
+| `ga_cxdecay`: crossover, step 0.3 -> 0.01 | 42.3 (2.3) | 40.2 | 32.2 (31.2) |
+| `ga_cx02`: crossover, step 0.2 | 42.4 (1.2) | 41.0 | 32.1 (31.4) |
+| `ga_cx`: crossover, step 0.1 | 43.3 (2.0) | 41.2 | 33.2 (32.1) |
+| `ga_sa`: self-adaptive step | 43.5 (0.9) | 40.8 | 32.8 (31.6) |
+| `ga_sacx`: self-adaptive + crossover | 43.9 (2.4) | 40.4 | 32.4 (31.8) |
+| `ga_cx003`: crossover, step 0.03 | 47.3 (2.2) | 40.7 | 33.5 (33.3) |
 
 - **No variant beat the original GA**, so `ga` stays. Crossover and step-size changes move the mean by 0-2 points (within noise), except the small step 0.03, which is clearly worse.
 - CMA-ES keeps ~2.4 points fewer than the best GA.
@@ -174,8 +255,10 @@ These are at 40 / 35 only, so there is no measured 4-gene vs 10-feature comparis
 ## Presentation kit
 **Story:** (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
 (3) an importance score is the big gain, but on 4 genes CMA-ES only ties a sweep; (4) full resolution, a worst-view floor and a safety margin keep results honest;
-(5) over 10 per-Gaussian features evolution beats the best single score: at matched test quality on counter and bicycle, CMA-ES by 4.3-6.6 points and the GA by 1.6-3.3;
-(6) CMA-ES vs GA: 2.4-3.3 points, still ~2.4 at 4x budget; (7) limit: one bonsai view stays damaged. If asked about other scenes: transfer (H) is early, promising, future work.
+(5) over 10 per-Gaussian features evolution keeps 2.5-8 points fewer Gaussians than the best single score and holds 40 / 35 on test views in about half the runs,
+but on all unseen views only the GA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);
+(6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA generalizes better (18 vs 9 of 40 unseen passes; 4 vs 3 of 30 on new scenes); (7) limits: fitness views decide how well it generalizes
+(coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics and FPS: K, L. Leave-one-scene-out (H) is early, future work.
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Rendered so far: a no-margin bonsai genome (38.2% kept), which
