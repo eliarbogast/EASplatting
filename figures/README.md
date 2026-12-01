@@ -5,11 +5,11 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 **Terms**
 - **Quality:** PSNR (dB) of the pruned render against the unpruned one; higher is closer. **% kept:** share of Gaussians left (lower is better).
 - **Search floors:** the average and worst-view quality a genome must reach on the 32 views the search sees. **Main setting: 41 / 36** (adopted 2026-12-01).
-- **Passes:** the run reaches the target, **40 / 35, on test views** the search never saw. The 1 dB between the two is a safety margin.
+- **Passes:** the run reaches the target, strictly at least **40 / 35, on test views** the search never saw. The 1 dB between the two is a safety margin.
 
 | Folder | Holds (`summary.json` per run folder unless noted) |
 |---|---|
-| `weighted/<scene>_t41_w36/`, `_e5216/` | main results (A, C) and the long runs (B) |
+| `weighted/<scene>_t41_w36/`, `weighted/<scene>_t41_w36_e5216/` | main results (A, C) and the long runs (B) |
 | `single_sweeps/<scene>[_t41_w36]/` | a 1-D sweep of every feature, at both settings |
 | `weighted/<scene>/` | no margin, 40 / 35 (E) |
 | `weighted_checks/<scene>_v64/` | 64 fitness views (E) |
@@ -24,7 +24,7 @@ Genome: one weight per per-Gaussian feature rank (10 features) + one cutoff. Ful
 GA and CMA-ES 10 seeds, random 5. The analysis was written down in `docs/EA_PLAN.md` before the runs. `scripts/runs/run_overnight.sh` runs it;
 `scripts/runs/analyze_overnight.py` computes the statistics from the local `results/` logs.
 
-**A. % kept, mean ± std (runs that pass).** "Best single score": the 1-D sweep keeping fewest on fitness views, over all 10 features, high or low.
+**A. % kept, mean ± std (in brackets: runs that pass).** "Best single score": the 1-D sweep keeping fewest on fitness views, over all 10 features, high or low.
 † outside the plan, shown because `sum` fails.
 
 | Scene | CMA-ES | GA | Random | Best single score |
@@ -94,7 +94,7 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 
 ## Without the margin: search floors 40 / 35
 
-**E. % kept (runs that pass).** Same genome, budget and seeds. Best single score here: `max`, except bonsai `sum` (48.6).
+**E. % kept (in brackets: runs that pass).** Same genome, budget and seeds. Best single score here: `max`, except bonsai `sum` (48.6).
 
 | Scene | CMA-ES | GA | Random | 4-gene CMA-ES | `max` sweep |
 |---|---|---|---|---|---|
@@ -162,7 +162,7 @@ These are at 40 / 35 only, so there is no measured 4-gene vs 10-feature comparis
 - The gap to evolving on the scene itself ranges from 0.1 to 9.6 points.
 - **As is,** evolved genomes keep fewer Gaussians than one transferred cutoff in every case, but miss the floors on bicycle. The shared cutoff is set by the hardest training scene, so it is often far from the unseen scene's best (counter: 52-57 % vs its own 44).
 - "Unseen" means no search on it: its features still come from its own train views (`fisher` also uses its photos).
-- Held-out test floors after the re-fit (CMA-ES / GA, of 3): bonsai 0 / 1, counter 3 / 1, garden 0 / 0, bicycle 3 / 2.
+- Held-out test floors after the re-fit (CMA-ES / GA, of 3; counted with the older 0.02 dB tolerance): bonsai 0 / 1, counter 3 / 1, garden 0 / 0, bicycle 3 / 2.
 
 ## Reading the run figures
 - **`plots.png`:** A best feasible % kept vs evaluations | B every evaluation in the (% kept, mean PSNR) plane | C best genome per run |

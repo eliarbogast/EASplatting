@@ -39,7 +39,8 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **Size = Gaussian count** (bytes only matter once an SH-degree gene exists). **Budget = number of evaluations**; wall time is logged too.
 - **Importance:** per-Gaussian blend weight over the train views (`render.gaussian_contributions`), cached in `results/cache/`; `max` over views is
   the default for the main runs.
-- **Baselines reported:** random search at equal budget, 1-D sweeps per gene (refined), CMA-ES, percentile pruning by the `lg` score.
+- **Baselines reported:** the best single score (a refined 1-D sweep of each of the 10 features, keeping high or low values) and random search at equal budget;
+  CMA-ES is compared against the GA.
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Analysis plan: GA vs CMA-ES (written 2026-11-30, before the overnight runs)
