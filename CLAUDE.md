@@ -54,6 +54,7 @@ Put a new module in the folder that matches its job, and keep the README layout 
 - `plot_front.py` draws `front.png`
 - `strip.py` render strip per run (GPU): `renders.jpg` + lossless full-res `images/`, published to `figures/`
 - `orbit.py` presentation video (orbit or flythrough): unpruned | best genome | removed only, with an info overlay
+- `showcase.py` presentation figures into `figures/showcase/` (stills, steps + wipe page, evolution GIF, method race, half-res failure, cross-scene table, per-view bars, `.ply` export)
 - `viewer.py` interactive viser viewer for threshold pruning
 
 Elsewhere

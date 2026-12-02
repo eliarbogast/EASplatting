@@ -264,6 +264,14 @@ but on all unseen views only the GA on counter (10 of 10), about half of garden 
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Rendered so far: a no-margin bonsai genome (38.2% kept), which
 damages `DSCF5661`. Better demo, not yet rendered: `results/weighted/counter_t41_w36`.
 
-**Worth making, best first:** removed-only and error stills; steps 100 -> 40% kept or a wipe slider; evolution animation (best mask per generation);
-method race with renders; a half-res vs full-res failure view; cross-scene table with thumbnails and FPS; hosted web viewer of a pruned `.ply`; per-view PSNR bars.
+**Made (`figures/showcase/`, from `python -m easplatting.viz.showcase`; the genome is the median-kept GA run of the main study, not the best seed):**
+- removed-only and error stills: `<scene>/stills_median.jpg`, `stills_worst.jpg` (median and worst test view of that genome)
+- steps 100 -> 40% kept: `<scene>/steps.jpg`, and `counter/wipe.html` (open in a browser: wipe + kept slider; one genome's weights, only the cutoff moves)
+- evolution animation (best mask per generation): `counter/evolution.gif`, `<scene>/evolution.jpg`
+- method race with renders (sweep / random / CMA-ES / GA, median seed each, equal evaluations): `<scene>/race_median.jpg`, `race_worst.jpg`
+- half-res vs full-res failure view: `bicycle/halfres_failure.jpg` (the half-res search's worst view at full res: 27.2 dB, a pass at half res)
+- cross-scene table with thumbnails, PSNR vs photo and FPS: `cross_scene.jpg`
+- per-view PSNR bars on every camera view, fitness / test / other-train coloured: `per_view_psnr.png`
+- pruned `.ply` for a web viewer: only exported (`results/showcase/counter_ga_pruned.ply`, 125 MB, git-ignored; 505,750 of 1,197,099 Gaussians). Not hosted: open it in any
+  splat viewer (e.g. drag it into SuperSplat in a browser, nothing uploaded) or `python -m easplatting.viz.viewer`. Evolution GIF and wipe page are kept for counter only.
 Label every figure with resolution and floors.
