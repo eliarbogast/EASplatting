@@ -183,6 +183,8 @@ python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_
 python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
 python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # benched: evolve on the other three, apply to bonsai
 bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
+bash scripts/runs/run_earn.sh                                           # seven-scene leave-one-scene-out + fine-tuning (EA_PLAN), logs to results/earn.log
+python -m easplatting.runs.finetune --scene counter                     # proof of concept: fine-tune pruned scenes, figures/finetune/
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
 python scripts/runs/summarize_weighted.py                                    # tables for the 40 / 35 and transfer runs
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum

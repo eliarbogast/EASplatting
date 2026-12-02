@@ -1,6 +1,7 @@
 """fitness.py — feasibility-first fitness for pruning genomes."""
 
 import numpy as np
+import torch
 
 from easplatting.pruning.genome import decode
 from easplatting.scene.gs_loader import prune
@@ -45,7 +46,10 @@ def make_mask_fitness(
     baselines,
     tau,
     worst_tau=None,
+    batch_size=None,
 ):
+    # batch_size: render and score this many views at a time to save gpu memory,
+    # the images are never all held at once and baselines may stay on the cpu
     # mask_function(genome) -> keep-mask, so any genome encoding works
     # tau: mean PSNR floor vs the unpruned renders, worst_tau: worst view floor
     # returns fitness_function(genome) -> (fitness, kept, mean PSNR)
@@ -55,8 +59,17 @@ def make_mask_fitness(
         if mask.sum() < 1000:  # degenerate, skip rendering
             return -999999.0, kept, 0.0
 
-        rendered = render_views(prune(scene, mask), cameras)
-        views = psnr_fast(rendered, baselines, max_db=60)
+        pruned = prune(scene, mask)
+        if batch_size is None:
+            views = psnr_fast(render_views(pruned, cameras), baselines, max_db=60)
+        else:
+            scores = []
+            for start in range(0, len(cameras), batch_size):
+                chunk = list(range(start, min(start + batch_size, len(cameras))))
+                images = render_views(pruned, cameras, chunk, batch_size=batch_size)
+                target = baselines[start : start + len(chunk)].to(images.device)
+                scores.append(psnr_fast(images, target, max_db=60))
+            views = torch.cat(scores)
         psnr = views.mean().item()
         shortfall = tau - psnr
         if worst_tau is None:

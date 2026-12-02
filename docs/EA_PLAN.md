@@ -59,8 +59,35 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
   (CMA-ES from a random start: the default middle start keeps ~50%, close to good answers).
 - **Limit:** the margin was chosen after seeing test views. Confirmed on new scenes with the settings frozen: partly (table L). Before the final checks (`scripts/runs/run_final_checks.sh`, `run_new_scenes.sh`) the success criteria were written in their headers.
 
+## Analysis plan: does the GA earn its place? (written 2026-12-02, before the runs)
+Two studies, in this order. Batch: `scripts/runs/run_earn.sh` (resumable; log `results/earn.log`): study 1's primary arms (GA, sweep, `mean`) at 3 seeds, study 2,
+then study 1's CMA-ES at 3 seeds and every arm up to 10.
+
+### Study 1: leave-one-scene-out on seven scenes
+**Claim:** weights evolved once on other scenes carry over, so a new scene needs only its cutoff re-fit (12 evaluations).
+- **Setting (frozen):** 41 / 36, full res, 32 spread fitness views, 1,312 evaluations on the six training scenes jointly (every scene must hold both floors); hold out each of the 7 in turn.
+  `python -m easplatting.runs.loso --held-out <scene> --all-scenes --tau 41 --worst-tau 36 --batch-size 2` -> `results/loso/<scene>_t41_w36_7s/`.
+  Six scenes at once need the joint search to render and score two views at a time (same numbers; peak 12.3 GB, about 0.6 s per evaluation).
+- **Arms:** joint GA and joint CMA-ES (10 seeds), cutoff re-fit on the held-out scene; a joint `max` cutoff applied as it is; control `mean`: the average of the other six scenes' own main-study GA genomes
+  (no new search), cutoff re-fit. References, already run: the held-out scene's own `max` sweep and own GA (10 seeds).
+- **Pass:** strictly 40 / 35, on test views (primary) and on all views outside the 32 fitness views (secondary, `unseen_views.py --loso`).
+- **Transfer wins** if the re-fit GA weights keep at least 2 points fewer than the scene's own sweep (mean over seeds) in at least 5 of 7 scenes, and pass on test views at least as often over the seven scenes (pass fraction per scene, summed).
+- **Cost argument holds** if they also end within 2 points of the scene's own GA in at least 5 of 7. Otherwise: no transfer advantage.
+- **Control:** if `mean` is as small as the joint GA (within 1 point on average), joint evolution adds nothing over averaging single-scene results.
+- **Tests:** per scene, two-sided one-sample Wilcoxon of the 10 re-fit % kept against the sweep, Holm over seven. At 3 seeds: preliminary, no tests.
+- **Limits:** "unseen scene" = no search on it, but its features use its own train views; the 41 / 36 margin was chosen on test views of the four original scenes.
+
+### Study 2: fine-tuning, a light proof of concept (hint at future work, no claims)
+**Question:** after a short fine-tune, does a GA mask still beat a sweep mask, and how far can pruning go?
+- counter and garden; GA weights (median-kept main-study seed) and the `max` sweep, cutoff moved to keep 50 / 40 / 30 / 20 %; plus the unpruned scene fine-tuned the same way (separates pruning from extra training).
+- 3,000 steps, fixed mask, no densification, 0.8 L1 + 0.2 D-SSIM against train photos, Adam at Inria's rates (position rate at its final value). One seed.
+  `python -m easplatting.runs.finetune --scene <scene>` -> `figures/finetune/<scene>.json`.
+- **Report:** PSNR / SSIM / LPIPS against the photos on test views only (fine-tuning uses every train view), before and after, against % kept.
+- **Reading:** worth pursuing if the GA mask is at least 0.1 dB above the sweep mask after fine-tuning at most levels on both scenes, or if pruned + fine-tuned stays within 0.2 dB of the unpruned scene below 40 % kept. One seed, so a hint only.
+
 ## Next steps (in order)
-0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes or fine-tuning before it.
+0. **Running now:** the two studies above.
+0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
 2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).
 3. **FPS-aware objective** (count is a poor speed proxy).

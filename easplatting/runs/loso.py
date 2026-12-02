@@ -3,6 +3,8 @@
     python -m easplatting.runs.loso --held-out bonsai --seeds 10
 
 Evolve on three scenes (all must meet both floors), then apply to the fourth:
+--all-scenes trains on the other six of seven scenes (folder suffix _7s); the method "mean"
+averages the training scenes' own GA genomes instead of searching.
 zero_shot (genome as it is) and calibrated (only the cutoff re-fit on its fitness views).
 "sweep" transfers a single cutoff on "max" as the 1-D baseline.
 The held-out scene still needs its own features from its train views.
@@ -20,6 +22,7 @@ import torch
 from easplatting.runs.experiment import Log
 from easplatting.runs.weighted import (
     FEATURES,
+    NEW_SCENES,
     SCENES,
     add_search_arguments,
     evaluate_mask,
@@ -83,6 +86,8 @@ def train(args, scene_names, todo):
         prepare_scene(name, args.views, args.tau, args.worst_tau)
         for name in scene_names
     ]
+    for ctx in scenes:
+        ctx["batch_size"] = args.batch_size
     trained = []
     for method, seed in todo:
         genome_length = 1 if method == "sweep" else len(FEATURES) + 1
@@ -101,6 +106,11 @@ def train(args, scene_names, todo):
             feasible=best["fitness"] >= 0,
             genome=best["genome"],
             train_kept=best["kept"],
+            peak_gb=(
+                round(torch.cuda.max_memory_allocated() / 1e9, 2)
+                if torch.cuda.is_available()
+                else 0.0
+            ),
         )
         trained.append((run, fit.rows))
         print(
@@ -109,6 +119,27 @@ def train(args, scene_names, todo):
             flush=True,
         )
     return trained
+
+
+def mean_genome(train_names, tag):
+    # the average of the training scenes' own ga genomes, no new search
+    genomes = []
+    for name in train_names:
+        runs = finished_runs(Path(f"results/weighted/{name}{tag}"))
+        own = [r["genome"] for r in runs if r["method"] == "ga" and r["feasible"]]
+        if not own:
+            raise FileNotFoundError(f"no ga runs in results/weighted/{name}{tag}")
+        # every scene counts the same
+        genomes.append(np.mean(own, axis=0))
+    run = dict(
+        method="mean",
+        seed=0,
+        evals=0,
+        seconds=0.0,
+        feasible=True,
+        genome=[float(g) for g in np.mean(genomes, axis=0)],
+    )
+    return run, []
 
 
 def transfer(args, ctx, eval_sets, run):
@@ -123,7 +154,11 @@ def transfer(args, ctx, eval_sets, run):
         row = evaluate_mask(ctx, mask_function(genome), eval_sets)
         row["genome"] = [round(float(g), 5) for g in genome]
         for views in ("fit", "test"):
-            row[f"{views}_ok"] = floors_held(row, views, args.tau, args.worst_tau)
+            row[f"{views}_ok"] = floors_held(
+                row, views, args.tau, args.worst_tau, args.tolerance
+            )
+            # the pass rule, 1 dB under the search floors
+            row[f"{views}_pass"] = floors_held(row, views, 40.0, 35.0, 0.0)
         run[name] = row
     return run
 
@@ -132,10 +167,24 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--held-out", required=True, choices=SCENES)
+    parser.add_argument("--held-out", required=True, choices=SCENES + NEW_SCENES)
+    parser.add_argument(
+        "--all-scenes", action="store_true", help="train on the other six of seven"
+    )
+    parser.add_argument("--tolerance", type=float, default=0.0, help="floors, dB")
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=None,
+        help="views per render in the joint search, small to fit six scenes",
+    )
     add_search_arguments(parser)
     args = parser.parse_args()
-    out = Path(args.out or f"results/loso/{args.held_out}{run_tag(args)}")
+    scene_set = SCENES + NEW_SCENES if args.all_scenes else SCENES
+    if args.held_out not in scene_set:
+        parser.error(f"{args.held_out} needs --all-scenes")
+    suffix = run_tag(args) + ("_7s" if args.all_scenes else "")
+    out = Path(args.out or f"results/loso/{args.held_out}{suffix}")
     out.mkdir(parents=True, exist_ok=True)
 
     runs = finished_runs(out)
@@ -146,9 +195,13 @@ def main():
 
     # train a seed's methods together to load scenes once
     seeds = sorted({seed for _, seed in todo})
-    train_names = [name for name in SCENES if name != args.held_out]
+    train_names = [name for name in scene_set if name != args.held_out]
     for seed in seeds:
-        trained = train(args, train_names, [run for run in todo if run[1] == seed])
+        wanted = [run for run in todo if run[1] == seed]
+        searched = [run for run in wanted if run[0] != "mean"]
+        trained = train(args, train_names, searched) if searched else []
+        if len(searched) < len(wanted):
+            trained.append(mean_genome(train_names, run_tag(args)))
         torch.cuda.empty_cache()
 
         ctx = prepare_scene(args.held_out, args.views, args.tau, args.worst_tau)

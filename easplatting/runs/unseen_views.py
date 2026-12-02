@@ -6,7 +6,8 @@ The search sees only its fitness views; every other view (test and unused train)
 unseen by it, though the per-Gaussian features are computed from all train views.
 Scores the CMA-ES and GA genomes against the unpruned render, plus (main tag only) the
 "max" sweep and the best single-score sweep.
-Writes figures/unseen_views/<scene><tag>.json; finished files are skipped.
+--loso scores the re-fit genomes of the seven-scene leave-one-scene-out instead.
+Writes figures/unseen_views/<scene><tag>[_loso].json; finished files are skipped.
 """
 
 import argparse
@@ -49,6 +50,16 @@ def finished_genomes(scene, tag, methods=("cmaes", "ga")):
     ]
 
 
+def loso_genomes(scene, tag=MAIN):
+    # the re-fit genomes borrowed from the other six scenes
+    summary = load_summary(f"results/loso/{scene}{tag}_7s/summary.json")
+    return [
+        (r["method"], r["seed"], r["calibrated"]["genome"], summary["features"])
+        for r in summary["runs"]
+        if r["method"] in ("cmaes", "ga", "mean") and r["feasible"]
+    ]
+
+
 def baseline_genomes(scene):
     # the "max" sweep, and the best single score if that is another one
     summary = load_summary(f"results/weighted/{scene}{MAIN}/summary.json")
@@ -66,10 +77,17 @@ def main():
     )
     parser.add_argument("--scene", default="bonsai", choices=SCENES + NEW_SCENES)
     parser.add_argument("--tags", nargs="+", default=[MAIN], help="folder suffixes")
+    parser.add_argument(
+        "--loso", action="store_true", help="score the seven-scene transfer genomes"
+    )
     args = parser.parse_args()
     out = Path("figures/unseen_views")
     out.mkdir(parents=True, exist_ok=True)
-    tags = [t for t in args.tags if not (out / f"{args.scene}{t}.json").exists()]
+    # transfer genomes go to their own file, they use the main fitness views
+    suffix = "_loso" if args.loso else ""
+    tags = [
+        t for t in args.tags if not (out / f"{args.scene}{t}{suffix}.json").exists()
+    ]
     if not tags:
         return
 
@@ -81,8 +99,11 @@ def main():
         run_args = run_args["args"]
         view_select = run_args.get("view_select", "spread")
         fit[tag] = fitness_indices(cams, train_idx, run_args["views"], view_select)
-        genomes[tag] = finished_genomes(args.scene, tag)
-        if tag == MAIN:
+        if args.loso:
+            genomes[tag] = loso_genomes(args.scene, tag)
+        else:
+            genomes[tag] = finished_genomes(args.scene, tag)
+        if tag == MAIN and not args.loso:
             genomes[tag] += baseline_genomes(args.scene)
 
     # masks stay on the cpu, one pruned copy at a time fits on the gpu
@@ -118,7 +139,7 @@ def main():
             test=[int(i) for i in ctx["test_idx"]],
             runs=runs,
         )
-        (out / f"{args.scene}{tag}.json").write_text(json.dumps(report))
+        (out / f"{args.scene}{tag}{suffix}.json").write_text(json.dumps(report))
         print(f"{args.scene}{tag}: {len(runs)} genomes, {len(cams)} views", flush=True)
 
 

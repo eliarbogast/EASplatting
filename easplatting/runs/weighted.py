@@ -186,6 +186,7 @@ def scene_fitness(ctx, mask_function):
         ctx["baselines"],
         ctx["tau"],
         ctx["worst_tau"],
+        ctx.get("batch_size"),
     )
 
 
@@ -262,7 +263,8 @@ def save_run(out, args, runs, rows, features=FEATURES):
 def run_list(methods, seeds):
     runs = []
     for method in methods.split(","):
-        if method.startswith("sweep"):
+        # sweeps and loso's mean genome are deterministic
+        if method.startswith("sweep") or method == "mean":
             runs.append((method, 0))
         else:
             runs += [(method, seed) for seed in range(seeds)]
