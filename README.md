@@ -7,7 +7,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 [NerfBaselines](https://nerfbaselines.github.io/mipnerf360) Mip-NeRF 360 protocol.
 (EA class project: Eli + Areeb.)
 
-## Status (2026-12-01)
+## Status (2026-12-02)
 
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
   importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle (plus kitchen, room, stump as confirmation).
@@ -17,7 +17,8 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, and still about 2.4 with four times the budget ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
 - **4 genes:** the importance gene is the big win, but CMA-ES only ties the sweep and the GA loses to both.
 - **Limit:** one bonsai test view is visibly damaged, by the evolved genomes and by the `sum` score alone.
-- **Photos and speed:** pruned scenes lose 0.1-0.7 dB PSNR against the photos and render 1.2-1.7x faster.
+- **Photos, size and speed:** pruned scenes lose 0.1-0.7 dB PSNR against the photos, are 1.7-3.1x smaller (uncompressed) and render 1.3-1.6x faster (table M in `figures/README.md`).
+  Presentation stills, GIF and tables: `figures/showcase/`.
 - **Next:** make the genomes generalize to unseen views (coverage-picked fitness views, margins), fix the bonsai and room worst views. Leave-one-scene-out is benched.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).

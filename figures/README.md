@@ -20,6 +20,7 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64` |
 | `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
+| `showcase/` | presentation stills, GIF, wipe page, cross-scene table, per-view bars (`python -m easplatting.viz.showcase`); see Presentation kit |
 | `runs_halfres/` | half-res history, own [`README.md`](runs_halfres/README.md) |
 
 `experiment.py`, `unseen_views.py` and `photo_eval.py` write here themselves; the other summaries are copied from `results/` by hand. **Commit this folder with each run.**
@@ -173,6 +174,25 @@ stump CMA-ES 5 -> 1, GA 5 -> 2 (evenly spaced 5 -> 1 and 5 -> 1).
 - **Coverage views fix kitchen, not room or stump.** Room has views the evolved genomes damage badly (worst test view 23-27 dB, the sweep 34.8): the search floors are not enough there. Stump's sweep also fails the unseen floor (33.5 dB), so the all-unseen floor is hard on that scene whatever the method.
 - **Photos and speed** (test views; `figures/photo_eval/`): PSNR and SSIM losses of evolved genomes match the sweep's (kitchen -0.4 dB against -0.5, room -0.6 to -0.7 against -0.7, stump -0.1 against -0.04); FPS 1.5x on kitchen, 1.6-1.7x on room, 1.3x on stump (sweep 1.4, 1.5, 1.2).
 
+**M. What the saving amounts to** (GA, mean over its 10 seeds; test views at the scene's own resolution; from `figures/photo_eval/`, so the same numbers as K and L, one row per scene).
+Size = uncompressed PLY, 248 bytes per Gaussian. Frame time = median single-view render on one RTX 5070 Ti, no other load assumed (it also drives the display).
+
+| Scene | Gaussians kept | File size, MB (x smaller) | Frame time, ms | FPS (x faster) | PSNR vs photo, change | LPIPS-VGG, change |
+|---|---|---|---|---|---|---|
+| bonsai | 44% | 309 -> 136 (2.3x) | 2.3 -> 1.7 | 440 -> 579 (1.32x) | -0.56 | +0.0077 |
+| counter | 42% | 297 -> 126 (2.4x) | 3.3 -> 2.2 | 307 -> 451 (1.47x) | -0.27 | +0.0081 |
+| garden | 55% | 1452 -> 793 (1.8x) | 6.5 -> 4.5 | 154 -> 225 (1.46x) | -0.15 | +0.0032 |
+| bicycle | 55% | 1488 -> 823 (1.8x) | 5.8 -> 4.0 | 171 -> 247 (1.44x) | -0.08 | +0.0028 |
+| kitchen | 48% | 450 -> 216 (2.1x) | 4.9 -> 3.3 | 205 -> 304 (1.48x) | -0.40 | +0.0055 |
+| room | 32% | 386 -> 123 (3.1x) | 2.8 -> 1.7 | 355 -> 577 (1.63x) | -0.60 | +0.0113 |
+| stump | 60% | 1204 -> 718 (1.7x) | 3.7 -> 3.0 | 268 -> 337 (1.26x) | -0.08 | +0.0026 |
+
+- **Size:** 1.7-1.8x smaller outdoors (garden, bicycle, stump), 2.1-3.1x indoors. Memory (VRAM) follows the same ratio. This is far from compression methods (published ones reach 10x or more by quantizing and coding); pruning only removes Gaussians.
+- **Speed:** 1.3-1.6x, less than the count suggests (42 % kept gives 1.5x, not 2.4x). The unpruned scenes already render at 154-440 FPS here, so the gain is a saved millisecond or two per frame, which matters for weak hardware or many views, not for this card.
+- **Cost of the search:** about 0.1 s per evaluation (32 full-res views, counter) and 1,312 evaluations per run, so a few minutes of GPU per scene, plus the one-off feature computation. No training or fine-tuning.
+- **Quality:** the average loss against the photo is under 0.7 dB, but the mean hides the worst view and unseen views: see I, J and L for how often the 40 / 35 floors hold (they do not on every scene).
+- **What evolution adds over the 1-D sweep** is the gap between the sweep's and GA's rows in K and L: 0-9 points kept, so at most about 1.1x more speed. The cheap sweep already gives most of the benefit.
+
 ## Without the margin: search floors 40 / 35
 
 **E. % kept (in brackets: runs that pass).** Same genome, budget and seeds. Best single score here: `max`, except bonsai `sum` (48.6).
@@ -258,7 +278,7 @@ These are at 40 / 35 only, so there is no measured 4-gene vs 10-feature comparis
 (5) over 10 per-Gaussian features evolution keeps 2.5-8 points fewer Gaussians than the best single score and holds 40 / 35 on test views in about half the runs,
 but on all unseen views only the GA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);
 (6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA generalizes better (18 vs 9 of 40 unseen passes; 4 vs 3 of 30 on new scenes); (7) limits: fitness views decide how well it generalizes
-(coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics and FPS: K, L. Leave-one-scene-out (H) is early, future work.
+(coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M. Leave-one-scene-out (H) is early, future work.
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Rendered so far: a no-margin bonsai genome (38.2% kept), which

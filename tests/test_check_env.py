@@ -62,7 +62,8 @@ def _stub(tmp_path, cc, cuda, exit_code=0):
     d = tmp_path / "bin"
     d.mkdir(exist_ok=True)
     f = d / "nvidia-smi"
-    f.write_text(f"""#!/bin/sh
+    f.write_text(
+        f"""#!/bin/sh
 [ {exit_code} -ne 0 ] && exit {exit_code}
 case "$*" in
   *--query-gpu=*)
@@ -77,7 +78,8 @@ case "$*" in
     echo "$out";;
   *) echo "| NVIDIA-SMI 999.9   Driver Version: 999.9   CUDA Version: {cuda} |";;
 esac
-""")
+"""
+    )
     f.chmod(0o755)
     return str(d)
 

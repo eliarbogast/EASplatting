@@ -4,7 +4,7 @@ Status, decisions, next steps, compute budget, how fitness is measured and open 
 How to run things: [`RUNNING.md`](RUNNING.md). Result tables: [`figures/README.md`](../figures/README.md).
 Background: [`BACKGROUND.md`](BACKGROUND.md). Early questions and the first prototype: [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 
-## Status (2026-12-01)
+## Status (2026-12-02)
 
 **Built and verified** on a real GPU (RTX 5070 Ti): loading, cameras, rendering and metrics (match NerfBaselines and gsplat's own eval), the viewer, and the EA with two
 genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites (module map: [`CLAUDE.md`](../CLAUDE.md)). CPU tests run in GitHub Actions.
@@ -17,7 +17,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **Fitness views:** picking them by camera coverage helped (bicycle 2 of 3 seeds, kitchen 10 of 10 pass on all unseen views); 64 evenly spaced views did not.
 - **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
 - **Limit:** bonsai test view `DSCF5661` is damaged by the evolved genomes and by the `sum` score alone, not by the `max` sweep; dropping `sum` from the genome did not fix it. Room's worst views are damaged too.
-- **Photos and speed:** against the photos evolved genomes lose no more PSNR than the sweep with fewer Gaussians; FPS 1.2-1.7x (tables K, L).
+- **Photos and speed:** against the photos evolved genomes lose no more PSNR than the sweep with fewer Gaussians; FPS 1.3-1.6x, files 1.7-3.1x smaller (tables K, L, M).
 - **Lessons:** use full res (half res over-reports quality outdoors), constrain the worst view, and search with a margin.
 - Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded. Its note that Gaussian count is a poor speed proxy (opacity pruning is faster at equal count) is untested at full res.
 
@@ -60,6 +60,7 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
 - **Limit:** the margin was chosen after seeing test views. Confirmed on new scenes with the settings frozen: partly (table L). Before the final checks (`scripts/runs/run_final_checks.sh`, `run_new_scenes.sh`) the success criteria were written in their headers.
 
 ## Next steps (in order)
+0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes or fine-tuning before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
 2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).
 3. **FPS-aware objective** (count is a poor speed proxy).
