@@ -36,7 +36,7 @@ from easplatting.scene.render import render_views, select_indices
 from easplatting.viz.orbit import orbit_path, path_cameras, to_panel
 from easplatting.viz.plot_earn import most_changed
 from easplatting.viz.plot_run import AQUA, BLUE, GRAY, INK, ORANGE, SURFACE, _style
-from easplatting.viz.showcase import Scene, error_map, median_run, sheet
+from easplatting.viz.showcase import LABEL, Scene, error_map, median_run, sheet
 
 MAIN = "_t41_w36"
 SHOWCASE = Path("figures/showcase")
@@ -297,7 +297,7 @@ def search(scene):
         _style(ax, f"best passing genome: {sizes[-1]:.1f}% kept")
         ax.set_xlabel("generation")
         fig.suptitle(
-            f"{scene}: GA seed {run['seed']}, generation {g}, {len(seen)} evaluations",
+            f"{scene}: GA seed {run['seed']}, generation {g}, {len(seen)} evaluations; {LABEL}",
             x=0.01,
             ha="left",
             color=INK,
@@ -386,7 +386,7 @@ def loso_numbers(scene):
         if r["method"] == "sweep"
     )
     return dict(
-        kept=100 * float(np.median([r["kept"] for r in rows])),
+        kept=100 * float(np.mean([r["kept"] for r in rows])),
         passed=sum(r["test_pass"] for r in rows),
         seeds=len(rows),
         sweep=100 * sweep["kept"],
@@ -407,7 +407,7 @@ def loso(scene=None):
             ax.set_title(name, fontsize=10, color=INK)
             ax.axis("off")
         ax = fig.add_axes((0.62, 0.34, 0.36, 0.45))
-        ax.imshow(Image.open(SHOWCASE / held / "thumb_pruned.jpg"))
+        ax.imshow(Image.open(SHOWCASE / held / "thumb_unpruned.jpg"))
         ax.set_title(f"held out: {held}", fontsize=13, color=ORANGE, weight="bold")
         ax.axis("off")
         fig.add_artist(
@@ -438,7 +438,7 @@ def loso(scene=None):
         fig.text(
             0.62,
             0.19,
-            f"borrowed weights: {numbers['kept']:.1f}% kept (median of {numbers['seeds']})\n"
+            f"borrowed weights: {numbers['kept']:.1f}% kept (mean of {numbers['seeds']} seeds)\n"
             f"pass on its test views: {numbers['passed']} of {numbers['seeds']} seeds\n"
             f"its own 1-D sweep: {numbers['sweep']:.1f}% kept",
             color=INK,
@@ -453,6 +453,7 @@ def loso(scene=None):
             fontsize=16,
             weight="bold",
         )
+        fig.text(0.02, 0.05, LABEL, color=INK, fontsize=10)
         frames.append(canvas_image(fig))
         plt.close(fig)
     save_gif(frames, "loso.gif", 2200)
@@ -493,10 +494,14 @@ def finetune(scene, case="ga_20"):
             ],
         )
         zoom = image.crop((x, y, x + zoom_w, y + zoom_h))
-        frame = Image.new("RGB", (2 * width, height))
-        frame.paste(left, (0, 0))
-        frame.paste(zoom.resize((width, height), Image.LANCZOS), (width, 0))
-        frames.append(frame)
+        enlarged = zoom.resize((width, height), Image.LANCZOS)
+        right = to_panel(
+            torch.from_numpy(np.asarray(enlarged).copy()).float() / 255,
+            width,
+            ["zoom: region pruning changed most"],
+        )
+        title = f"{scene}: fine-tuned 3000 steps, 1 seed; full res"
+        frames.append(sheet([left, right], 2, title))
     save_gif(frames, f"finetune_{scene}.gif", 1300)
 
 
@@ -554,7 +559,7 @@ def score(sc, width=640):
         to_panel(render(sc.pruned, sc.cams, i), width, [f"pruned: {kept:.1f}% kept"])
     )
     OUT.mkdir(parents=True, exist_ok=True)
-    sheet(panels, 2, f"{sc.caption(i)}: what the genome scores").save(
+    sheet(panels, 2, f"{sc.caption(i)}; {LABEL}").save(
         OUT / f"score_{sc.name}.jpg", quality=90
     )
     print(f"wrote {OUT / f'score_{sc.name}.jpg'}")
@@ -575,11 +580,13 @@ def cutoff(sc, width=360):
             to_panel(gone, width, ["removed only"]),
             to_panel(error_map(image, reference), width, ["error x5"]),
         ]
-        frames.append(sheet(panels, 3, f"{sc.name}: one genome, the cutoff moving"))
+        frames.append(
+            sheet(panels, 3, f"{sc.name}: one genome, cutoff moving; {LABEL}")
+        )
     save_gif(frames + frames[-2:0:-1], f"cutoff_{sc.name}.gif", 450)
 
 
-def fitness(sc, width=360):
+def fitness(sc, width=300):
     fit = select_indices(len(sc.ctx["cams"]), "train", k=32)
     cams = sc.ctx["cams"].subset(fit)
     values, frames = [], []
@@ -592,7 +599,7 @@ def fitness(sc, width=360):
             to_panel(image, width, ["pruned", f"{values[-1]:.1f} dB"]),
             to_panel(error_map(image, reference), width, ["error x5"]),
         ]
-        top = sheet(panels, 3, f"{sc.name}: scoring one genome on its fitness views")
+        top = sheet(panels, 3, f"{sc.name}: fitness views; {LABEL}")
         fig, ax = plt.subplots(
             figsize=(top.width / 100, 2.6), dpi=100, facecolor=SURFACE
         )
@@ -616,7 +623,7 @@ def fitness(sc, width=360):
     save_gif(frames, f"fitness_{sc.name}.gif", 300, hold=12)
 
 
-def orbit(sc, width=360, count=48):
+def orbit(sc, width=300, count=40):
     train = sc.ctx["cams"].subset(sc.ctx["train_idx"])
     cams = path_cameras(orbit_path(train, count), train)
     removed = prune(sc.scene, ~sc.mask)
@@ -628,7 +635,7 @@ def orbit(sc, width=360, count=48):
             to_panel(render(sc.pruned, cams, i), width, [f"{kept:.0f}% kept"]),
             to_panel(render(removed, cams, i), width, ["removed only"]),
         ]
-        frames.append(sheet(panels, 3, f"{sc.name}: a camera path outside the dataset"))
+        frames.append(sheet(panels, 3, f"{sc.name}: new camera path; {LABEL}"))
     save_gif(frames, f"orbit_{sc.name}.gif", 120)
 
 
