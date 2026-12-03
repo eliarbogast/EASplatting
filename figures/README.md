@@ -292,6 +292,12 @@ damages `DSCF5661`. Better demo, not yet rendered: `results/weighted/counter_t41
 - half-res vs full-res failure view: `bicycle/halfres_failure.jpg` (the half-res search's worst view at full res: 27.2 dB, a pass at half res)
 - cross-scene table with thumbnails, PSNR vs photo and FPS: `cross_scene.jpg`
 - per-view PSNR bars on every camera view, fitness / test / other-train coloured: `per_view_psnr.png`
+- search curves of the main study (GA / CMA-ES / random against the sweep; no random runs on kitchen, room, stump): `search_curves.png`
+- fine-tuning proof of concept (`python -m easplatting.viz.plot_earn finetune`): `finetune.png`, `finetune_<scene>.jpg` (bottom row zooms on the region pruning changed most)
+- how each step works (`python -m easplatting.viz.explain`, `explain/`): the whole method (`pipeline.png`, `pipeline.gif`), one GA run generation by generation
+  (`search_<scene>.gif`), which cameras are searched / held out (`views_<scene>.png`), leave one scene out (`loso.gif`), unpruned -> pruned -> fine-tuned
+  (`finetune_<scene>.gif`, zoomed on the most changed region). Rendered ones, queued (`scripts/runs/run_visuals.sh`): `score_<scene>.jpg`,
+  `cutoff_<scene>.gif`, `fitness_<scene>.gif`, `orbit_<scene>.gif` on counter, garden, bicycle
 - pruned `.ply` for a web viewer: only exported (`results/showcase/counter_ga_pruned.ply`, 125 MB, git-ignored; 505,750 of 1,197,099 Gaussians). Not hosted: open it in any
   splat viewer (e.g. drag it into SuperSplat in a browser, nothing uploaded) or `python -m easplatting.viz.viewer`. Evolution GIF and wipe page are kept for counter only.
 Label every figure with resolution and floors.

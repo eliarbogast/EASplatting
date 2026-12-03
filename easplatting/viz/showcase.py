@@ -294,6 +294,48 @@ def race(sc, width=520):
         sheet(top + bottom, 5, title).save(out / f"race_{tag}.jpg", quality=90)
 
 
+def transfer(sc, width=520):
+    # leave-one-scene-out genomes on the unseen scene, next to its own sweep and ga
+    out = OUT / sc.name
+    out.mkdir(parents=True, exist_ok=True)
+    path = Path(f"results/loso/{sc.name}{MAIN}_7s/summary.json")
+    if not path.exists():
+        return
+    borrowed = json.loads(path.read_text())
+    picks = [("own 1-D sweep", median_run(sc.summary, "sweep"))]
+    for method, label in (("ga", "borrowed GA"), ("mean", "averaged GA genomes")):
+        run = median_run(
+            dict(
+                runs=[
+                    dict(r["calibrated"], method=r["method"], feasible=r["feasible"])
+                    for r in borrowed["runs"]
+                ]
+            ),
+            method,
+        )
+        picks.append((label, run and dict(run, method=method)))
+    picks.append(("own GA", sc.run))
+    for tag in ("median", "worst"):
+        i = sc.views[tag]
+        reference = render_one(sc.scene, sc.cams, i)
+        top = [to_panel(reference, width, ["unpruned"])]
+        bottom = [to_panel(torch.zeros_like(reference), width, ["error x5"])]
+        for label, run in picks:
+            if run is None:
+                continue
+            mask = sc.run_mask(run)
+            image = render_one(prune(sc.scene, mask), sc.cams, i)
+            psnr = psnr_fast(image[None], reference[None], max_db=60).item()
+            kept = 100 * mask.float().mean().item()
+            lines = [label, f"{kept:.1f}% kept", f"{psnr:.1f} dB"]
+            top.append(to_panel(image, width, lines))
+            bottom.append(to_panel(error_map(image, reference), width, [label]))
+        title = f"{sc.caption(i)} ({tag} view of own GA): leave one scene out; {LABEL}"
+        sheet(top + bottom, len(top), title).save(
+            out / f"transfer_{tag}.jpg", quality=90
+        )
+
+
 def halfres(width=640):
     # the half-res protocol's genome on full-res views, next to the full-res protocol's
     out = OUT / "bicycle"
@@ -483,7 +525,9 @@ def bars():
     fig.savefig(OUT / "per_view_psnr.png", dpi=130)
 
 
-STEPS = dict(stills=stills, steps=steps, evolution=evolution, race=race)
+STEPS = dict(
+    stills=stills, steps=steps, evolution=evolution, race=race, transfer=transfer
+)
 
 
 def main():

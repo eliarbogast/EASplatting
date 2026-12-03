@@ -53,8 +53,10 @@ Put a new module in the folder that matches its job, and keep the README layout 
 `easplatting/viz/` outputs
 - `plot_run.py` standard PNG per run + `compare.png`; `experiment.py` calls `publish()` so its runs land in `figures/`
 - `plot_front.py` draws `front.png`
+- `plot_earn.py` weighted-genome search curves and the leave-one-scene-out and fine-tuning plots, into `figures/showcase/`
 - `strip.py` render strip per run (GPU): `renders.jpg` + lossless full-res `images/`, published to `figures/`
 - `orbit.py` presentation video (orbit or flythrough): unpruned | best genome | removed only, with an info overlay
+- `explain.py` visuals of what each step does (pipeline overview, search animation, camera map, leave-one-scene-out and fine-tuning GIFs; GPU: score colouring, cutoff, fitness-view and orbit GIFs), into `figures/showcase/explain/`
 - `showcase.py` presentation figures into `figures/showcase/` (stills, steps + wipe page, evolution GIF, method race, half-res failure, cross-scene table, per-view bars, `.ply` export)
 - `viewer.py` interactive viser viewer for threshold pruning
 
@@ -63,7 +65,7 @@ Elsewhere
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
 - `scripts/runs/` `run_main_plan.sh` (the 40 / 35 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_overnight.sh` (the main 41 / 36 study), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values), `analyze_overnight.py` (the GA vs CMA-ES plan),
-  `run_final_checks.sh` (unseen views, no-`sum`, coverage views, photo metrics), `run_new_scenes.sh` (kitchen, room, stump), `run_earn.sh` (seven-scene leave-one-scene-out and fine-tuning), `summarize_earn.py` (its tables and criteria), `summarize_final.py` (their tables)
+  `run_final_checks.sh` (unseen views, no-`sum`, coverage views, photo metrics), `run_new_scenes.sh` (kitchen, room, stump), `run_earn.sh` (seven-scene leave-one-scene-out and fine-tuning), `run_after_earn.sh` (its figures and the counter videos, queued behind it), `run_visuals.sh` (the rendered explainer visuals, queued behind that), `summarize_earn.py` (its tables and criteria), `summarize_final.py` (their tables)
 - `figures/` TRACKED: `README.md` holds the current results (tables, findings, presentation notes; update it after each new run; plans stay in
   `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`, ~17 MB/run),
   `weighted/` (`<scene>_t41_w36` = main), `weighted_checks/`, `weighted_tune/`, `single_sweeps/` and `loso/` (summary.json, copied from `results/`), `unseen_views/` and `photo_eval/` (written by their tools), `runs_halfres/` (history, own README). Commit it with every run.

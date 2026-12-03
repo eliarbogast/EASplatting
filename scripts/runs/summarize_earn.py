@@ -66,7 +66,9 @@ def transfer_study():
             kept = 100 * np.array([r["kept"] for r in rows])
             passed = sum(r["test_pass"] for r in rows)
             fitted = sum(r["fit_ok"] for r in rows)
-            row[method] = dict(kept=kept, share=passed / len(rows))
+            # "sweep" is already the scene's own sweep
+            name = "joint_sweep" if method == "sweep" else method
+            row[name] = dict(kept=kept, share=passed / len(rows))
             print(
                 f"  {method:>6} {view:>10}: {kept.mean():5.1f} ± "
                 f"{kept.std(ddof=1) if len(kept) > 1 else 0:3.1f}% kept,"

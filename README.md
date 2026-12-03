@@ -60,10 +60,10 @@ easplatting/
   pruning/    what a genome removes and how it is scored: thresholds, genome, fitness, scores
   search/     searchers, no scene or GPU knowledge: ea, cmaes, nsga2, map_elites
   runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore, worst_views, unseen_views, photo_eval, finetune
-  viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), showcase (presentation stills, GIF, wipe page, tables), viewer
+  viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), plot_earn (search curves, follow-up studies), showcase (presentation stills, GIF, wipe page, tables), explain (how each step works), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_after_earn.sh, run_visuals.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/, single_sweeps/, loso/ (weighted genome)

@@ -23,7 +23,7 @@ from easplatting.runs.weighted import NEW_SCENES, SCENES, feature_ranks, run_mas
 from easplatting.scene.cameras import load_image
 from easplatting.scene.gs_loader import activate, load_scene, prune
 from easplatting.scene.metrics import ImageMetrics, summarize
-from easplatting.scene.render import _rasterize, render_views
+from easplatting.scene.render import _rasterize, render_views, save_png
 
 # inria's rates, the position rate at its final value (times the scene extent)
 RATES = dict(
@@ -119,6 +119,11 @@ def score(metrics, raw, cams, photos):
     return summarize(metrics(images, photos.float() / 255))
 
 
+def save_view(raw, cams, i, path):
+    # one test view as a png, for the figures
+    save_png(render_views(activate(raw), cams, [i])[0], path)
+
+
 def cases(keeps):
     # (name, method, target kept fraction)
     out = [("unpruned", None, 1.0)]
@@ -180,13 +185,18 @@ def main():
     raw = load_scene(scene_paths(args.scene)[0], device=device)
     metrics = ImageMetrics(device=device)
     extent = camera_extent(train_cams)
+    images = Path("results/finetune_images") / args.scene
+    view = len(test_cams) // 2
+    save_png(test_photos[view].float() / 255, images / "photo.png")
     for name, method, keep in todo:
         mask = masks[name].to(device)
         pruned = prune(raw, mask)
         before = score(metrics, pruned, test_cams, test_photos)
+        save_view(pruned, test_cams, view, images / f"{name}_before.png")
         start = time.perf_counter()
         tuned, losses = finetune(pruned, train_cams, train_photos, args.steps, extent)
         seconds = time.perf_counter() - start
+        save_view({**pruned, **tuned}, test_cams, view, images / f"{name}_after.png")
         report["runs"][name] = dict(
             method=method or "unpruned",
             kept=mask.float().mean().item(),
