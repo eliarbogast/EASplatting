@@ -115,7 +115,8 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 
 - **Robust gain at matched quality:** counter (GA, all 10 seeds, 3.3 points under the sweep) and garden (about half the seeds, 5-7 points). **Bicycle: no robust gain** (the 3 passing GA runs equal the sweep; CMA-ES worst view
   reaches 28.8 dB). Bonsai: unchanged, see D.
-- **The GA holds up better than CMA-ES on unseen views** (18 vs 9 of 40 passes), so part of CMA-ES's 2.4-3.3 point lead is tighter fitting to the 32 fitness views.
+- **The GA holds up better than CMA-ES on unseen views** (18 vs 9 of 40 passes), so part of CMA-ES's 2.4-3.3 point lead may be tighter fitting to the 32 fitness views.
+  Not compared at equal size, and size alone moves unseen passes a lot (P).
   Suggestive: on those views evolved genomes end 0.4-1.1 dB above the worst-view floor on average (CMA-ES 36.4-36.9, GA 36.8-37.1 against 36), the `max` sweep 1.2-3.1 dB (37.2-39.1).
 - **Failures are a few views, often neighbouring frames** (bicycle `_DSC8682`-`8690`, bonsai `DSCF5660`-`5662` and `DSCF5611`, counter `DSCF6046`). Outdoors they mostly sit far from the nearest fitness camera
   (73rd-96th percentile of distance or angle); indoors they do not (bonsai 10th-80th).
@@ -347,7 +348,7 @@ Runs passing 40 / 35 on all unseen views, of 10 (in brackets: on test views).
 (3) an importance score is the big gain, but on 4 genes CMA-ES only ties a sweep; (4) full resolution, a worst-view floor and a safety margin keep results honest;
 (5) over 10 per-Gaussian features evolution keeps 2.5-8 points fewer Gaussians than the best single score and holds 40 / 35 on test views in about half the runs,
 but on all unseen views only the GA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);
-(6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA generalizes better (18 vs 9 of 40 unseen passes; 4 vs 3 of 30 on new scenes); (7) limits: fitness views decide how well it generalizes
+(6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA passes unseen views more often (18 vs 9 of 40; 4 vs 3 of 30 on new scenes), though not compared at equal size; (7) limits: fitness views decide how well it generalizes
 (coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M.
 (8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned. Its two leads were then checked (P, Q): averaged
 genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), as future work: 30 % kept comes back to within about 0.1 dB of unpruned.

@@ -13,7 +13,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **Weighted features, 41 / 36:** CMA-ES < GA < best single-score sweep on all four scenes (and on kitchen, room, stump, which were run with frozen settings). On views the search never saw,
   the evolved genomes hold 40 / 35 less often than on test views alone: all four scenes 9 (CMA-ES) and 18 (GA) of 40 runs, new scenes 3 and 4 of 30; the sweeps pass 4 of 4 and 1 of 3.
   Robust gains: GA on counter, about half of garden, and kitchen with coverage-picked fitness views; not bicycle, room or stump.
-- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, ~2.4 still at 4x budget; its middle start is not why. The GA generalizes better. No GA variant beat the original `ga` (bonsai, 3 seeds).
+- **GA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, ~2.4 still at 4x budget; its middle start is not why. The GA passes unseen views more often (not compared at equal size; see table P). No GA variant beat the original `ga` (bonsai, 3 seeds).
 - **Fitness views:** picking them by camera coverage helped (bicycle 2 of 3 seeds, kitchen 10 of 10 pass on all unseen views); 64 evenly spaced views did not.
 - **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
 - **Limit:** bonsai test view `DSCF5661` is damaged by the evolved genomes and by the `sum` score alone, not by the `max` sweep; dropping `sum` from the genome did not fix it. Room's worst views are damaged too.

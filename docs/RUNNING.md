@@ -179,9 +179,9 @@ python -m easplatting.runs.weighted --scene bonsai --features-only          # ca
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random --tau 41 --worst-tau 36
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods cmaes,ga --drop sum --tau 41 --worst-tau 36    # features left out (folder _nosum)
 python -m easplatting.runs.weighted --scene bicycle --seeds 3 --methods cmaes --view-select coverage --tau 41 --worst-tau 36   # coverage fitness views (_cov)
-python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every finished genome on every view -> figures/unseen_views/
+python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every finished genome on every view -> figures/unseen_views/; --loso, --averages, --equal
 python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
-python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai (--all-scenes: other six of seven)
+python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai (--all-scenes: other six of seven; methods mean, mean_seed average GA genomes)
 bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
 bash scripts/runs/run_earn.sh                                           # seven-scene leave-one-scene-out + fine-tuning, logs to results/earn.log
 bash scripts/runs/run_followups.sh                                      # equal-size comparison and ten averaged genomes (~15 min), needs run_earn.sh
