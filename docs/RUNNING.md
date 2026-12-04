@@ -187,6 +187,7 @@ bash scripts/runs/run_earn.sh                                           # seven-
 bash scripts/runs/run_followups.sh                                      # equal-size comparison and ten averaged genomes (~15 min), needs run_earn.sh
 python -m easplatting.runs.finetune --scene counter                     # fine-tune pruned scenes, figures/finetune/
 bash scripts/runs/run_finetune_more.sh                                  # the five scenes beyond counter and garden (~2 h); run_finetune_pilot.sh queues behind it
+python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20   # pilot at 20 % kept (~1 h)
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
 python scripts/runs/summarize_weighted.py                                    # tables for the 40 / 35 and transfer runs
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum

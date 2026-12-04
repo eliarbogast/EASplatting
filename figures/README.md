@@ -19,7 +19,7 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F); the earlier four-scene leave-one-scene-out (H, [archived](../docs/archive/loso_four_scenes.md)) |
 | `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out and its follow-ups (N, P, Q) |
 | `finetune/<scene>.json` | fine-tuning pruned scenes (O) |
-| `finetune_pilot/<scene>.json` | pilot for fine-tuning inside the fitness (R) |
+| `finetune_pilot/<scene>.json`, `finetune_pilot/keep20/<scene>.json` | pilot for fine-tuning inside the fitness at 30 % and 20 % kept (R) |
 | `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
 | `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
@@ -310,23 +310,28 @@ Study 2 on counter and garden gave a hint; its two readings were then written do
 - Before fine-tuning the GA mask is not always the better one far below its evolved size (bicycle: 18.18 against 21.04 dB at 20 %).
 - One seed per scene, no comparison with published pruning-with-fine-tuning methods. Bonsai's and room's own GA genomes miss 40 / 35 on test views to begin with.
 
-## Pilot: fine-tuning inside the fitness (2026-12-04; counter, 30 % kept)
-Is a GA that briefly fine-tunes each candidate worth building? Criteria written before the run. 20 masks: the 10 GA weight sets, the `max` sweep, 9 random weight sets;
-every 6th train view is never fine-tuned on. `python -m easplatting.runs.finetune_pilot`, `finetune_pilot/counter.json`.
+## Pilot: fine-tuning inside the fitness (2026-12-04; counter, 30 % and 20 % kept)
+Is a GA that briefly fine-tunes each candidate worth building? Criteria written before each run. 20 masks: the 10 GA weight sets, the `max` sweep, 9 random weight sets;
+every 6th train view is never fine-tuned on. `python -m easplatting.runs.finetune_pilot`, `finetune_pilot/counter.json` (30 %), `finetune_pilot/keep20/counter.json` (`--keep 0.2`).
 
-**R. Spearman rank correlation with the test PSNR after 3,000 steps,** and the readings.
+**R. Spearman rank correlation of the held-back train view score with the test PSNR after 3,000 steps** (all 20 masks / 11 non-random), and the readings.
 
-| Score on the held-back train views | all 20 masks | 11 non-random |
+| | 30 % kept | 20 % kept |
 |---|---|---|
-| no fine-tuning | 0.88 | 0.49 |
-| after 200 steps | 0.90 | 0.67 |
+| no fine-tuning | 0.88 / 0.49 | 0.86 / 0.41 |
+| after 200 steps | 0.90 / 0.67 | 0.96 / 0.87 |
+| gain from picking by the 200-step score, dB (needed 0.05 and more than the seed range) | 0.00 | -0.00 |
+| range of one mask over three seeds, dB | 0.06 | 0.07 |
+| range of the 11 non-random masks after 3,000 steps, dB | 0.11 | 0.28 |
+| **verdict** | **not worth building** | **not worth building** |
 
-- **A short fine-tune predicts a long one: met, weakly** (needed 0.8 and 0.6). The correlation over all 20 comes mostly from the random masks (no fine-tuning already gets 0.88),
-  and the 200-step run is the first 200 steps of the 3,000-step one (same seed), so they share some of their path.
-- **It adds something: not met.** Both scores pick the same mask (gain 0.00 dB, needed 0.05 and more than the seed range). **Verdict: not worth building.**
-- **There is little to gain:** the 11 non-random masks span 0.11 dB after 3,000 steps, and one mask fine-tuned with three seeds spans 0.06 dB. With that noise, a range of about 0.1 dB over 11 masks is what chance would give.
-  One random weight set ranks first (28.85 dB), within noise of the best GA mask (28.84).
-- One scene, one size. 20 % kept, where the GA mask led clearly after fine-tuning (O), was not tested. PSNRs run about 0.08 dB under table O: fewer training views.
+- **A short fine-tune predicts a long one: met at both sizes** (needed 0.8 and 0.6), weakly at 30 %, clearly at 20 %. The correlation over all 20 owes much to the random masks, and the 200-step run is
+  the first 200 steps of the 3,000-step one (same seed), so they share some of their path.
+- **It adds something: not met at either size.**
+- **30 %: little to gain.** With that seed noise, a range of about 0.1 dB over 11 masks is what chance would give. One random weight set ranks first (28.85 dB), within noise of the best GA mask (28.84).
+- **20 %: masks do differ** (0.28 dB), but the plain fitness already picks near the best: its choice ends at 28.51 dB, the 200-step choice at 28.51, the best mask at 28.53.
+- Limits: one scene. The adds-something reading rests on one top pick; without fine-tuning the ranking among non-random masks is weak (0.41), so another set of masks might pick worse. Counter showed no
+  GA / sweep flip before and after fine-tuning at 20 % (O; bicycle did). PSNRs run slightly under table O: fewer training views.
 
 ## Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
 Criteria written and committed before the runs (`docs/archive/analysis_plans.md`). Same seven scenes the leads came from, so a check, not a test on new data.

@@ -79,3 +79,12 @@ Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easp
 - **Reading 1 (a short fine-tune predicts a long one):** Spearman between the 200-step and 3,000-step scores at least 0.8 over all 20 and at least 0.6 over the 11 non-random masks.
 - **Reading 2 (it adds something):** the mask with the best 200-step score ends at least 0.05 dB above the mask with the best 0-step score after 3,000 steps, and by more than the range of one mask fine-tuned with three seeds.
 - **Worth building only if both hold.** Reported too: the same correlations for the 0-step score, and the 3,000-step spread over the non-random masks (room to gain). One scene, one size: decides only whether to build it.
+
+## Analysis plan: the fine-tuning pilot at 20 % kept (written 2026-12-04, before the run)
+**Run and applied 2026-12-04; results in `figures/README.md`, table R.**
+The 30 % pilot (R) left 20 % open: there the GA mask still led the sweep after fine-tuning (O).
+- **Setting:** as the 30 % pilot, only the size changes. `python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20`.
+- **Readings and verdict:** unchanged (a short fine-tune predicts a long one; it adds something; worth building only if both hold).
+- **Decision:** both hold: fine-tuning inside the fitness is worth building for heavy pruning, and comparing schedules comes next. Otherwise: drop it and fine-tune finals only.
+- **Known limits:** the random masks will likely carry the all-20 correlation, so the 11 non-random one matters. Counter showed no GA / sweep ranking flip at 20 % in O (bicycle did),
+  so "not met" here does not settle bicycle. One scene, one size.
