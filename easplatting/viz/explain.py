@@ -12,6 +12,7 @@ score:    the Gaussians coloured by the genome's score, next to "max" alone.
 cutoff:   the cutoff moving, with what stays and what goes.
 fitness:  how one genome is scored, fitness view by fitness view.
 orbit:    a short orbit as a gif, kept and removed Gaussians.
+small:    (CPU) smaller copies of the gifs in results/showcase/explain/.
 The genome is the median-kept GA run of the main study, as in showcase.py.
 """
 
@@ -41,6 +42,7 @@ from easplatting.viz.showcase import LABEL, Scene, error_map, median_run, sheet
 MAIN = "_t41_w36"
 SHOWCASE = Path("figures/showcase")
 OUT = SHOWCASE / "explain"
+FULL = Path("results/showcase/explain")  # full size gifs kept out of git
 SCENES = ["bonsai", "counter", "garden", "bicycle", "kitchen", "room", "stump"]
 PARENTS, CHILDREN = 32, 64
 SH_C0 = 0.28209479
@@ -505,6 +507,38 @@ def finetune(scene, case="ga_20"):
     save_gif(frames, f"finetune_{scene}.gif", 1300)
 
 
+# smaller copies
+
+
+def shrink_gif(source, target, scale=0.65, colors=96):
+    # fewer pixels and colours, the same frames and timing
+    gif = Image.open(source)
+    frames, durations = [], []
+    for k in range(gif.n_frames):
+        gif.seek(k)
+        durations.append(gif.info.get("duration", 100))
+        size = (round(gif.width * scale), round(gif.height * scale))
+        frame = gif.convert("RGB").resize(size, Image.LANCZOS)
+        frames.append(frame.quantize(colors, dither=Image.Dither.NONE))
+    frames[0].save(
+        target,
+        save_all=True,
+        append_images=frames[1:],
+        duration=durations,
+        loop=0,
+        optimize=True,
+    )
+
+
+def small(scene):
+    for kind in ("cutoff", "fitness", "orbit"):
+        source = FULL / f"{kind}_{scene}.gif"
+        if source.exists():
+            target = OUT / f"{kind}_{scene}_small.gif"
+            shrink_gif(source, target)
+            print(f"wrote {target}")
+
+
 # renders (GPU)
 
 
@@ -649,7 +683,14 @@ def orbit(sc, width=280, count=32):
     save_gif(frames, f"orbit_{sc.name}.gif", 120)
 
 
-CPU = dict(pipeline=pipeline, search=search, views=views, loso=loso, finetune=finetune)
+CPU = dict(
+    pipeline=pipeline,
+    search=search,
+    views=views,
+    loso=loso,
+    finetune=finetune,
+    small=small,
+)
 GPU = dict(score=score, cutoff=cutoff, fitness=fitness, orbit=orbit)
 
 

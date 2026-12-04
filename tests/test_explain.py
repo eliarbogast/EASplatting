@@ -59,3 +59,14 @@ def test_every_render_visual_writes_its_file(
         "orbit_fake.gif",
     ):
         assert Image.open(Path(tmp_path) / name).size[0] > 0
+
+
+def test_shrinking_a_gif_keeps_its_frames_and_timing(tmp_path):
+    frames = [Image.new("RGB", (100, 40), (k * 60, 0, 0)) for k in range(4)]
+    source, target = tmp_path / "a.gif", tmp_path / "b.gif"
+    frames[0].save(source, save_all=True, append_images=frames[1:], duration=250)
+    explain.shrink_gif(source, target, scale=0.5)
+    out = Image.open(target)
+    assert out.size == (50, 20)
+    assert out.n_frames == 4
+    assert out.info["duration"] == 250

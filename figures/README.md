@@ -355,7 +355,7 @@ frame); the orbit leaves them, where pruned and unpruned differ far more (28.1 d
   (`search_<scene>.gif`), which cameras are searched / held out (`views_<scene>.png`), leave one scene out (`loso.gif`), unpruned -> pruned -> fine-tuned
   (`finetune_<scene>.gif`, zoomed on the most changed region). Rendered (`scripts/runs/run_visuals.sh`): the genome's score blended per pixel next to `max` alone
   (`score_<scene>.jpg`, counter, garden, bicycle; contrast stretched per panel), the cutoff moving (`cutoff_counter.gif`), one genome scored view by view
-  (`fitness_counter.gif`), a new camera path (`orbit_counter.gif`). The garden and bicycle GIFs are in `results/showcase/explain/` (not tracked, ~12 MB a scene).
+  (`fitness_counter.gif`), a new camera path (`orbit_counter.gif`). Garden and bicycle GIFs are tracked as smaller copies (`*_small.gif`, `explain small`); full size in `results/showcase/explain/` (not tracked, ~12 MB a scene).
 - pruned `.ply` for a web viewer: only exported (`results/showcase/counter_ga_pruned.ply`, 125 MB, git-ignored; 505,750 of 1,197,099 Gaussians). Not hosted: open it in any
   splat viewer (e.g. drag it into SuperSplat in a browser, nothing uploaded) or `python -m easplatting.viz.viewer`. Evolution GIF and wipe page are kept for counter only.
 Label every figure with resolution and floors.
