@@ -176,17 +176,15 @@ def transfer():
 
 
 def finetune():
-    reports = [load(p) for p in sorted(Path("figures/finetune").glob("*.json"))]
+    reports = [load(Path(f"figures/finetune/{scene}.json")) for scene in SCENES]
+    reports = [report for report in reports if report]
     if not reports:
         return
-    fig, axes = plt.subplots(
-        1,
-        len(reports),
-        figsize=(6 * len(reports), 4.5),
-        squeeze=False,
-        facecolor=SURFACE,
+    fig, axes = grid(
+        "Fine-tuning pruned scenes: test PSNR against photos, dashed = before,"
+        " solid = after; 1 seed per scene, full res"
     )
-    for ax, report in zip(axes[0], reports):
+    for ax, report in zip(axes, reports):
         runs = report["runs"]
         for method, label, color in (
             ("ga", "GA weights", BLUE),
@@ -216,18 +214,11 @@ def finetune():
                     lw=1,
                     label=f"unpruned, {when}",
                 )
-        _style(
-            ax,
-            f"{report['scene']}: fine-tuned {report['steps']} steps, 1 seed, full res",
-        )
+        _style(ax, f"{report['scene']}, {report['steps']} steps")
         ax.set_xlabel("% of Gaussians kept")
-        ax.set_ylabel("test PSNR against photos, dB")
-    axes[0][0].legend(frameon=False, fontsize=8)
-    fig.tight_layout()
-    OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / "finetune.png", dpi=130, facecolor=SURFACE)
-    plt.close(fig)
-    print(f"wrote {OUT / 'finetune.png'}")
+        ax.set_ylabel("PSNR, dB")
+    handles = axes[0].get_legend_handles_labels()[0]
+    save(fig, axes, len(reports), handles, "finetune.png")
     for report in reports:
         crops(report["scene"])
 

@@ -63,6 +63,14 @@ Does the hint from table O (counter, garden) hold on bonsai, bicycle, kitchen, r
 - **Secondary, descriptive:** the same 30 % and 20 % gaps in SSIM and LPIPS (reading 1 is about PSNR only).
 - **Known before running:** bonsai's and room's own GA genomes miss 40 / 35 on test views, so recovery there says nothing about the search floors.
 
+## Analysis plan: pilot for fine-tuning inside the fitness (written 2026-12-04, before the run)
+Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easplatting/runs/finetune_pilot.py`, queued by `scripts/runs/run_finetune_pilot.sh`.
+- **Setting:** counter, 30 % kept. 20 masks: the 10 main-study GA weight sets, the `max` sweep and 9 random weight sets (generator seed 0). Every 6th train view is a selection view, never fine-tuned on.
+  PSNR against the photos: selection views after 0 and 200 steps (what a fitness would see), test views after 3,000 steps (what we care about).
+- **Reading 1 (a short fine-tune predicts a long one):** Spearman between the 200-step and 3,000-step scores at least 0.8 over all 20 and at least 0.6 over the 11 non-random masks.
+- **Reading 2 (it adds something):** the mask with the best 200-step score ends at least 0.05 dB above the mask with the best 0-step score after 3,000 steps, and by more than the range of one mask fine-tuned with three seeds.
+- **Worth building only if both hold.** Reported too: the same correlations for the 0-step score, and the 3,000-step spread over the non-random masks (room to gain). One scene, one size: decides only whether to build it.
+
 ## Next steps (in order)
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.

@@ -246,7 +246,34 @@ def averages_study():
     )
 
 
+KEEPS = (50, 40, 30, 20)
+HINT = ("counter", "garden")  # gave the hint, so they do not count as a check
+
+
+def finetune_readings(report):
+    # the two written readings of one scene, on psnr after fine-tuning
+    runs = report["runs"]
+    after = {name: run["after"] for name, run in runs.items()}
+    unpruned = after["unpruned"]
+    lead = {k: after[f"ga_{k}"]["psnr"] - after[f"sweep_{k}"]["psnr"] for k in KEEPS}
+    gaps = {
+        k: {
+            name: after[f"ga_{k}"][name] - unpruned[name]
+            for name in ("psnr", "ssim", "lpips")
+        }
+        for k in (30, 20)
+    }
+    return dict(
+        gaps=gaps,
+        lead=lead,
+        near=gaps[30]["psnr"] >= -0.2 - 1e-9,
+        ahead=sum(value >= 0.1 - 1e-9 for value in lead.values()) >= 3,
+        lpips_rise=100 * gaps[30]["lpips"] / unpruned["lpips"],
+    )
+
+
 def finetune_study():
+    checked = {}
     for path in sorted(Path("figures/finetune").glob("*.json")):
         report = load(path)
         print(
@@ -260,6 +287,29 @@ def finetune_study():
                 f"  ssim {before['ssim']:.4f} -> {after['ssim']:.4f}"
                 f"  lpips {before['lpips']:.4f} -> {after['lpips']:.4f}"
             )
+        if len(report["runs"]) < 1 + 2 * len(KEEPS):
+            continue
+        row = finetune_readings(report)
+        for keep, gap in row["gaps"].items():
+            print(
+                f"  GA {keep} % minus unpruned, after: psnr {gap['psnr']:+.2f}"
+                f"  ssim {gap['ssim']:+.4f}  lpips {gap['lpips']:+.4f}"
+            )
+        lead = "  ".join(f"{k} %: {v:+.2f}" for k, v in row["lead"].items())
+        print(f"  GA minus sweep psnr, after: {lead}")
+        print(
+            f"  near unpruned at 30 %: {row['near']} (lpips {row['lpips_rise']:+.1f} %);"
+            f" GA over sweep at 3+ sizes: {row['ahead']}"
+        )
+        if report["scene"] not in HINT:
+            checked[report["scene"]] = row
+    if len(checked) < len(SCENES) - len(HINT):
+        return
+    near = sum(row["near"] for row in checked.values())
+    ahead = sum(row["ahead"] for row in checked.values())
+    print("\nfine-tuning on the five new scenes (needs 4 of 5)")
+    print(f"  reading 1, near unpruned: {near}/5 -> supported: {near >= 4}")
+    print(f"  reading 2, GA over sweep: {ahead}/5 -> supported: {ahead >= 4}")
 
 
 if __name__ == "__main__":
