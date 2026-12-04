@@ -90,6 +90,22 @@ then study 1's CMA-ES at 3 seeds and every arm up to 10.
 - **Report:** PSNR / SSIM / LPIPS against the photos on test views only (fine-tuning uses every train view), before and after, against % kept.
 - **Reading:** worth pursuing if the GA mask is at least 0.1 dB above the sweep mask after fine-tuning at most levels on both scenes, or if pruned + fine-tuned stays within 0.2 dB of the unpruned scene below 40 % kept. One seed, so a hint only.
 
+## Analysis plan: two follow-ups on the borrowed-weight leads (written 2026-12-04, before the runs)
+Both leads were noticed in table N, on the same seven scenes, so these test whether they hold up, not on new data. Setting as study 1.
+
+### A. Equal size: do borrowed weights really generalize better, or only prune less?
+- For each scene, method (GA, CMA-ES) and seed k: take the scene's own seed-k genome and move its cutoff to keep exactly what borrowed (re-fit) seed k keeps.
+  Do the same with the `max` sweep. No search. `unseen_views.py --equal` -> `figures/unseen_views/<scene>_t41_w36_equal.json`.
+- **Measure:** share of runs passing 40 / 35 on all unseen views, per scene, summed over seven. Also reported: test passes, and the paired worst unseen view (borrowed minus own).
+- **Reading, per method:** borrowed weights generalize better than own-scene weights if their sum beats own-at-equal-size by at least 1.0 of 7; better than the sweep if it beats sweep-at-equal-size by at least 1.0.
+  Otherwise the lead was mostly less pruning.
+
+### B. More averaged genomes
+- For k = 0..9 and each held-out scene: average seed k's own GA genome of the six other scenes, re-fit the cutoff (10 averages per scene, no source run used twice within a scene).
+  `loso.py --methods mean_seed` (appended to `results/loso/<scene>_t41_w36_7s/`), then `unseen_views.py --averages`.
+- **Reading, study 1's criteria unchanged:** averaging transfers if it keeps 2+ points fewer than the scene's own sweep in at least 5 of 7 scenes and its summed test pass fraction is at least the sweep's (6.0).
+  Wilcoxon against the sweep, Holm over seven. All-unseen passes are secondary.
+
 ## Next steps (in order)
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
