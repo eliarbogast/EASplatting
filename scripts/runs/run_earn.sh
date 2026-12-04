@@ -1,5 +1,5 @@
 #!/bin/bash
-# "does the GA earn its place?" (docs/EA_PLAN.md): seven-scene leave-one-scene-out and
+# "does the GA earn its place?" (docs/archive/analysis_plans.md): seven-scene leave-one-scene-out and
 # the fine-tuning proof of concept. Resumable: finished runs are skipped. A failed step
 # is logged and the batch goes on. Progress is appended to results/earn.log.
 PY=${PY:-python}

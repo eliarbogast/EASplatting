@@ -16,10 +16,10 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `single_sweeps/<scene>[_t41_w36]/` | a 1-D sweep of every feature, at both settings |
 | `weighted/<scene>/` | no margin, 40 / 35 (E) |
 | `weighted_checks/<scene>_v64/` | 64 fitness views (E) |
-| `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F), earlier leave-one-scene-out (H) |
-| `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out (N) |
+| `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F); the earlier four-scene leave-one-scene-out (H, [archived](../docs/archive/loso_four_scenes.md)) |
+| `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out and its follow-ups (N, P, Q) |
 | `finetune/<scene>.json` | fine-tuning proof of concept (O) |
-| `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64` |
+| `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
 | `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
 | `showcase/` | presentation stills, GIF, wipe page, cross-scene table, per-view bars (`python -m easplatting.viz.showcase`); see Presentation kit |
@@ -30,7 +30,7 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 
 ## Main results: weighted-feature genome, search floors 41 / 36
 Genome: one weight per per-Gaussian feature rank (10 features) + one cutoff. Full res, 32 fitness views, 1,312 evaluations.
-GA and CMA-ES 10 seeds, random 5. The analysis was written down in `docs/EA_PLAN.md` before the runs. `scripts/runs/run_overnight.sh` runs it;
+GA and CMA-ES 10 seeds, random 5. The analysis was written down before the runs (`docs/archive/analysis_plans.md`). `scripts/runs/run_overnight.sh` runs it;
 `scripts/runs/analyze_overnight.py` computes the statistics from the local `results/` logs.
 
 **A. % kept, mean ± sample std (in brackets: runs that pass on test views; table I has all unseen views).** "Best single score": the 1-D sweep keeping fewest on fitness views, over all 10 features, high or low.
@@ -249,7 +249,7 @@ GA / random / CMA-ES 10 seeds x 672 evaluations; 1-D sweeps with 12 bisection st
 These are at 40 / 35 only, so there is no measured 4-gene vs 10-feature comparison at 41 / 36.
 
 ## Leave-one-scene-out on seven scenes (2026-12-03; 41 / 36)
-Plan and success criteria written before the runs (`docs/EA_PLAN.md`, "does the GA earn its place?"). Weights evolved jointly on six scenes (1,312 evaluations,
+Plan and success criteria written before the runs (`docs/archive/analysis_plans.md`, "does the GA earn its place?"). Weights evolved jointly on six scenes (1,312 evaluations,
 every scene must hold both floors), then only the cutoff re-fit on the seventh (12 evaluations). 10 seeds; no run was infeasible in training.
 `averaged`: no joint search, the mean of the other six scenes' own GA genomes, cutoff re-fit (one genome per scene). `python scripts/runs/summarize_earn.py`
 prints these numbers and the criteria (its output: `loso/summary_earn.txt`); `loso/<scene>_t41_w36_7s/`.
@@ -272,14 +272,12 @@ Single-genome columns are out of 1, the others out of 10 runs. **Applied criteri
   Wilcoxon against the sweep, Holm over seven: bonsai -4.6 points (p = 0.023), stump +5.6 (p = 0.014), the other five not significant (p = 0.39).
 - **Cost argument does not hold:** within 2 points of the scene's own GA on 0 of 7.
 - **Control:** the averaged genomes keep 4.2 points fewer than the joint GA on average, so joint evolution adds nothing over averaging single-scene results in size.
-  They are 2+ points under the sweep on 6 of 7 scenes and pass test views on 5 of 7 (fail bonsai, room). One genome per scene, and a control, not the planned claim.
+  They are 2+ points under the sweep on 6 of 7 scenes and pass test views on 5 of 7 (fail bonsai, room). One genome per scene; repeated with ten averages in Q.
 
 **Secondary and post hoc** (not covered by the criteria):
 - Joint CMA-ES does better than joint GA: 2+ points under the sweep on 4 of 7 (counter, bonsai, kitchen, room; room fails the floors), worse than the sweep on bicycle and stump.
-- **Borrowed weights hold the floors on unseen views far more often than weights evolved on the scene itself** (CMA-ES 5.2 against 1.2 of 7, GA 4.1 against 2.2),
-  but only about as often as the scene's own `max` sweep (5.0).
-  On counter, bonsai, garden and kitchen, borrowed CMA-ES keeps 1.1-6.3 points fewer than the sweep and passes all unseen views in 38 of 40 runs (the scenes are picked after seeing the results).
-  On those four it also keeps 3-6 points more than own CMA-ES, so part of this may simply be less pruning; a comparison at equal size has not been made.
+- Borrowed weights passed on all unseen views far more often than weights evolved on the scene itself (CMA-ES 5.2 against 1.2 of 7, GA 4.1 against 2.2),
+  but only about as often as the scene's own `max` sweep (5.0), and while keeping more Gaussians. The equal-size comparison (P) shows most of that gap was less pruning.
 - A joint `max` cutoff applied as it is keeps 60.4 % on the six folds that train on stump (stump sets it); with stump held out, 58.9 %, which misses stump's fitness-view floors.
 
 ## Fine-tuning, a light proof of concept (2026-12-02; one seed, hint only)
@@ -298,24 +296,44 @@ GA = the weights of the median-kept main-study GA seed, sweep = `max`, cutoff mo
 - The GA mask stays at least 0.1 dB above the sweep mask only at 30 % and 20 %, so the "most levels" reading is not met. SSIM and LPIPS order the two the same way.
 - One seed, two scenes, not compared with published pruning-with-fine-tuning methods: future work, not a claim.
 
-## Earlier leave-one-scene-out on four scenes (preliminary, superseded by N: 40 / 35, 3 seeds)
-**H. Evolve on three scenes, apply to the fourth. % kept on the unseen scene.** Kept as run; N reruns it at 41 / 36 on seven scenes.
+## Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
+Criteria written and committed before the runs (`docs/archive/analysis_plans.md`). Same seven scenes the leads came from, so a check, not a test on new data.
+`scripts/runs/run_followups.sh`; numbers from `summarize_earn.py`.
 
-*As is* = nothing searched on it. *Re-fit* = evolved weights kept, only the cutoff bisected on its fitness views (12 evaluations).
-† = misses the floors on the unseen scene's fitness views.
+**P. At equal size.** The scene's own seed-k genome, and its `max` sweep, with the cutoff moved to keep exactly what borrowed (re-fit) seed k keeps; no search.
+Runs passing 40 / 35 on all unseen views, of 10 (in brackets: on test views).
 
-| Unseen scene | its own sweep | its own CMA-ES / GA | as is: one cutoff / CMA-ES / GA | re-fit: CMA-ES / GA |
-|---|---|---|---|---|
-| bonsai | 52.0 | 39.6 / 43.1 | 57.1 / 51.3 / 54.6 | 43.5 / 46.9 |
-| counter | 44.0 | 37.1 / 40.6 | 57.1 / 52.2 / 54.0 | 46.8 / 41.0 |
-| garden | 57.1 | 50.9 / 52.9 | 55.6† / 51.8 / 54.6 | 50.9 / 53.9 |
-| bicycle | 55.6 | 51.3 / 53.2 | 57.1 / 50.9† / 55.3† | 52.4 / 57.4 |
+| Scene | CMA-ES kept | borrowed | own, at size | sweep, at size | GA kept | borrowed | own, at size | sweep, at size |
+|---|---|---|---|---|---|---|---|---|
+| counter | 42.4 | 9 (10) | 9 (10) | 0 (0) | 44.9 | 8 (10) | 10 (10) | 6 (6) |
+| bonsai | 47.2 | 9 (9) | 4 (4) | 0 (0) | 48.9 | 6 (6) | 5 (5) | 1 (1) |
+| garden | 57.8 | 10 (10) | 10 (10) | 9 (7) | 58.6 | 7 (7) | 8 (8) | 10 (10) |
+| bicycle | 59.3 | 10 (6) | 9 (10) | 10 (9) | 59.3 | 9 (8) | 7 (10) | 9 (7) |
+| kitchen | 50.1 | 10 (10) | 0 (7) | 0 (0) | 53.0 | 6 (10) | 5 (8) | 4 (4) |
+| room | 32.3 | 0 (0) | 0 (0) | 1 (1) | 35.4 | 2 (2) | 0 (0) | 3 (3) |
+| stump | 65.7 | 4 (10) | 10 (10) | 10 (10) | 66.0 | 3 (10) | 10 (10) | 10 (10) |
+| **Summed (of 7)** | | 5.2 (5.5) | 4.2 (5.1) | 3.0 (2.7) | | 4.1 (5.3) | 4.5 (5.1) | 4.3 (4.1) |
 
-- **With the cutoff re-fit, borrowed weights beat the scene's own 1-D sweep in 6 of 8 cases** (not counter CMA-ES, not bicycle GA). 3 seeds, no significance tests; seeds spread widely on counter (CMA-ES 43.8-51.7).
-- The gap to evolving on the scene itself ranges from 0.1 to 9.6 points.
-- **As is,** evolved genomes keep fewer Gaussians than one transferred cutoff in every case, but miss the floors on bicycle. The shared cutoff is set by the hardest training scene, so it is often far from the unseen scene's best (counter: 52-57 % vs its own 44).
-- "Unseen" means no search on it: its features still come from its own train views (`fisher` also uses its photos).
-- Held-out test floors after the re-fit (CMA-ES / GA, of 3; counted with the older 0.02 dB tolerance): bonsai 0 / 1, counter 3 / 1, garden 0 / 0, bicycle 3 / 2.
+- **Most of the earlier lead was less pruning:** own weights moved to the borrowed size pass 4.2 (CMA-ES) and 4.5 (GA) of 7, up from 1.2 and 2.2 at their own sizes.
+- **GA: neither reading is met** (borrowed 4.1, own 4.5, sweep 4.3).
+- **CMA-ES: both met, the one against own weights exactly at the threshold** (+1.0, needed +1.0; one run fewer would fail it) and mixed across scenes: bonsai and kitchen carry it, stump reverses it,
+  and the worst unseen view is higher for borrowed weights on only 3 of 7 (bonsai, kitchen +10 dB, room). Against the sweep at the same size: +2.2.
+  Four readings (two methods, two comparisons), no correction.
+
+**Q. Ten averaged genomes per scene.** Seed k of the other six scenes' own GA genomes averaged, cutoff re-fit.
+
+| Held-out scene | own `max` sweep | averages: % kept | against sweep (Holm p) | pass test / all unseen, of 10 | single average (N) |
+|---|---|---|---|---|---|
+| counter | 45.7 | 41.9 ± 2.2 | -3.9 (0.014) | 10 / 4 | 40.4 |
+| bonsai | 53.5 | 43.6 ± 1.3 | -9.8 (0.014) | 0 / 0 | 42.8 |
+| garden | 58.9 | 55.3 ± 2.0 | -3.6 (0.014) | 8 / 8 | 54.6 |
+| bicycle | 56.9 | 55.5 ± 2.4 | -1.5 (0.11) | 8 / 5 | 54.5 |
+| kitchen | 54.5 | 48.8 ± 1.3 | -5.7 (0.014) | 10 / 8 | 48.0 |
+| room | 37.0 | 33.0 ± 2.1 | -4.0 (0.014) | 0 / 0 | 31.9 |
+| stump | 60.4 | 64.5 ± 2.2 | +4.0 (0.014) | 10 / 3 | 64.0 |
+
+- **Averaging does not transfer by study 1's rule:** 2+ points under the sweep on 5 of 7 (enough), but test passes summed 4.6 against the sweep's 6.0. All unseen views: 2.8 against 5.0.
+- The averages keep 3.4 points fewer than the joint GA and pass less often (test 4.6 against 5.3, unseen 2.8 against 4.1): size traded for passes.
 
 ## Reading the run figures
 - **`plots.png`:** A best feasible % kept vs evaluations | B every evaluation in the (% kept, mean PSNR) plane | C best genome per run |
@@ -331,9 +349,8 @@ GA = the weights of the median-kept main-study GA seed, sweep = `max`, cutoff mo
 but on all unseen views only the GA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);
 (6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA generalizes better (18 vs 9 of 40 unseen passes; 4 vs 3 of 30 on new scenes); (7) limits: fitness views decide how well it generalizes
 (coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M.
-(8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned; averaged genomes (a control) and the better view generalization of borrowed
-weights are leads to confirm. For borrowed weights it is CMA-ES, not the GA, that holds the floors more often (5.2 against 4.1 on unseen views,
-5.5 against 5.3 on test). (9) Fine-tuning (O), as future work: 30 % kept comes back to within about 0.1 dB of unpruned.
+(8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned. Its two leads were then checked (P, Q): averaged
+genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), as future work: 30 % kept comes back to within about 0.1 dB of unpruned.
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Demo: `results/weighted/counter_t41_w36/orbit.mp4` and

@@ -1,4 +1,4 @@
-"""The GA vs CMA-ES analysis plan of docs/EA_PLAN.md, applied to the overnight runs.
+"""The GA vs CMA-ES analysis plan of docs/archive/analysis_plans.md, applied to the overnight runs.
 
     python scripts/runs/analyze_overnight.py
 

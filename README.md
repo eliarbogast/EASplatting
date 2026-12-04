@@ -7,7 +7,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 [NerfBaselines](https://nerfbaselines.github.io/mipnerf360) Mip-NeRF 360 protocol.
 (EA class project: Eli + Areeb.)
 
-## Status (2026-12-03)
+## Status (2026-12-04)
 
 - **Built:** data -> splat -> render -> metrics (matches NerfBaselines and gsplat), a viewer, and the EA with two genomes: **4 genes** (opacity, scale, anisotropy,
   importance percentile) and **weighted features** (weights over 10 per-Gaussian feature ranks + one cutoff), on bonsai, counter, garden and bicycle (plus kitchen, room, stump as confirmation).
@@ -19,9 +19,9 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Limit:** one bonsai test view is visibly damaged, by the evolved genomes and by the `sum` score alone.
 - **Photos, size and speed:** pruned scenes lose 0.1-0.7 dB PSNR against the photos, are 1.7-3.1x smaller (uncompressed) and render 1.3-1.6x faster (table M in `figures/README.md`).
   Presentation stills, GIF and tables: `figures/showcase/`.
-- **Borrowed weights (seven-scene leave-one-scene-out):** they did not beat each scene's own sweep as planned (1 of 7 scenes by 2+ points); averaged single-scene genomes (a control, one genome per scene) kept fewer Gaussians
-  than joint evolution. Post hoc: borrowed weights hold the floors on unseen views more often than per-scene ones, at more Gaussians and only about as often as the sweep. **Fine-tuning (one-seed proof of concept):** 30 % kept comes back to within about 0.1 dB of unpruned.
-- **Next:** make the genomes generalize to unseen views (coverage-picked fitness views, margins, searching across scenes), fix the bonsai and room worst views.
+- **Borrowed weights (seven-scene leave-one-scene-out):** they did not beat each scene's own sweep as planned, and two follow-ups left little of the leads (averaged genomes pass less often than the sweep;
+  better unseen-view passes were mostly less pruning). **Fine-tuning (one-seed proof of concept):** 30 % kept comes back to within about 0.1 dB of unpruned.
+- **Next:** make the genomes generalize to unseen views (coverage-picked fitness views, margins), fix the bonsai and room worst views.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).
 
@@ -65,7 +65,7 @@ easplatting/
   viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), plot_earn (search curves, follow-up studies), showcase (presentation stills, GIF, wipe page, tables), explain (how each step works), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_after_earn.sh, run_visuals.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_followups.sh, run_after_earn.sh, run_visuals.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
 tests/        CPU tests with a fake gsplat
 docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/, single_sweeps/, loso/ (weighted genome)

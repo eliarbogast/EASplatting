@@ -115,6 +115,119 @@ summed pass fractions, all unseen, borrowed ga: 4.1
 summed pass fractions, all unseen, borrowed cmaes: 5.2
 summed pass fractions, all unseen, borrowed mean: 4.0
 
+bonsai: equal size
+  cmaes borrowed:  47.2% kept, pass unseen 9/10, test 9/10, mean worst unseen view 37.70 dB
+  cmaes      own:  47.2% kept, pass unseen 4/10, test 4/10, mean worst unseen view 35.14 dB
+  cmaes    sweep:  47.2% kept, pass unseen 0/10, test 0/10, mean worst unseen view 34.89 dB
+  cmaes borrowed minus own: worst unseen view +2.56 dB, higher in 10/10 seeds
+  cmaes borrowed minus sweep: worst unseen view +2.80 dB, higher in 10/10 seeds
+     ga borrowed:  48.9% kept, pass unseen 6/10, test 6/10, mean worst unseen view 35.91 dB
+     ga      own:  48.9% kept, pass unseen 5/10, test 5/10, mean worst unseen view 35.30 dB
+     ga    sweep:  48.9% kept, pass unseen 1/10, test 1/10, mean worst unseen view 35.95 dB
+     ga borrowed minus own: worst unseen view +0.60 dB, higher in 6/10 seeds
+     ga borrowed minus sweep: worst unseen view -0.04 dB, higher in 5/10 seeds
+
+counter: equal size
+  cmaes borrowed:  42.4% kept, pass unseen 9/10, test 10/10, mean worst unseen view 35.93 dB
+  cmaes      own:  42.4% kept, pass unseen 9/10, test 10/10, mean worst unseen view 36.70 dB
+  cmaes    sweep:  42.4% kept, pass unseen 0/10, test 0/10, mean worst unseen view 35.58 dB
+  cmaes borrowed minus own: worst unseen view -0.77 dB, higher in 3/10 seeds
+  cmaes borrowed minus sweep: worst unseen view +0.35 dB, higher in 8/10 seeds
+     ga borrowed:  44.9% kept, pass unseen 8/10, test 10/10, mean worst unseen view 36.20 dB
+     ga      own:  44.9% kept, pass unseen 10/10, test 10/10, mean worst unseen view 37.85 dB
+     ga    sweep:  44.9% kept, pass unseen 6/10, test 6/10, mean worst unseen view 37.08 dB
+     ga borrowed minus own: worst unseen view -1.65 dB, higher in 2/10 seeds
+     ga borrowed minus sweep: worst unseen view -0.88 dB, higher in 5/10 seeds
+
+garden: equal size
+  cmaes borrowed:  57.8% kept, pass unseen 10/10, test 10/10, mean worst unseen view 37.97 dB
+  cmaes      own:  57.8% kept, pass unseen 10/10, test 10/10, mean worst unseen view 38.62 dB
+  cmaes    sweep:  57.8% kept, pass unseen 9/10, test 7/10, mean worst unseen view 36.26 dB
+  cmaes borrowed minus own: worst unseen view -0.65 dB, higher in 3/10 seeds
+  cmaes borrowed minus sweep: worst unseen view +1.72 dB, higher in 10/10 seeds
+     ga borrowed:  58.6% kept, pass unseen 7/10, test 7/10, mean worst unseen view 36.92 dB
+     ga      own:  58.6% kept, pass unseen 8/10, test 8/10, mean worst unseen view 37.09 dB
+     ga    sweep:  58.6% kept, pass unseen 10/10, test 10/10, mean worst unseen view 36.63 dB
+     ga borrowed minus own: worst unseen view -0.17 dB, higher in 6/10 seeds
+     ga borrowed minus sweep: worst unseen view +0.29 dB, higher in 6/10 seeds
+
+bicycle: equal size
+  cmaes borrowed:  59.3% kept, pass unseen 10/10, test 6/10, mean worst unseen view 36.13 dB
+  cmaes      own:  59.3% kept, pass unseen 9/10, test 10/10, mean worst unseen view 36.90 dB
+  cmaes    sweep:  59.3% kept, pass unseen 10/10, test 9/10, mean worst unseen view 39.02 dB
+  cmaes borrowed minus own: worst unseen view -0.78 dB, higher in 3/10 seeds
+  cmaes borrowed minus sweep: worst unseen view -2.89 dB, higher in 0/10 seeds
+     ga borrowed:  59.3% kept, pass unseen 9/10, test 8/10, mean worst unseen view 35.95 dB
+     ga      own:  59.3% kept, pass unseen 7/10, test 10/10, mean worst unseen view 37.49 dB
+     ga    sweep:  59.3% kept, pass unseen 9/10, test 7/10, mean worst unseen view 39.25 dB
+     ga borrowed minus own: worst unseen view -1.55 dB, higher in 5/10 seeds
+     ga borrowed minus sweep: worst unseen view -3.31 dB, higher in 1/10 seeds
+
+kitchen: equal size
+  cmaes borrowed:  50.1% kept, pass unseen 10/10, test 10/10, mean worst unseen view 37.15 dB
+  cmaes      own:  50.1% kept, pass unseen 0/10, test 7/10, mean worst unseen view 27.09 dB
+  cmaes    sweep:  50.1% kept, pass unseen 0/10, test 0/10, mean worst unseen view 34.64 dB
+  cmaes borrowed minus own: worst unseen view +10.05 dB, higher in 10/10 seeds
+  cmaes borrowed minus sweep: worst unseen view +2.51 dB, higher in 10/10 seeds
+     ga borrowed:  53.0% kept, pass unseen 6/10, test 10/10, mean worst unseen view 35.97 dB
+     ga      own:  53.0% kept, pass unseen 5/10, test 8/10, mean worst unseen view 33.79 dB
+     ga    sweep:  53.0% kept, pass unseen 4/10, test 4/10, mean worst unseen view 36.16 dB
+     ga borrowed minus own: worst unseen view +2.18 dB, higher in 7/10 seeds
+     ga borrowed minus sweep: worst unseen view -0.19 dB, higher in 6/10 seeds
+
+room: equal size
+  cmaes borrowed:  32.3% kept, pass unseen 0/10, test 0/10, mean worst unseen view 30.17 dB
+  cmaes      own:  32.3% kept, pass unseen 0/10, test 0/10, mean worst unseen view 28.37 dB
+  cmaes    sweep:  32.3% kept, pass unseen 1/10, test 1/10, mean worst unseen view 31.99 dB
+  cmaes borrowed minus own: worst unseen view +1.80 dB, higher in 8/10 seeds
+  cmaes borrowed minus sweep: worst unseen view -1.82 dB, higher in 1/10 seeds
+     ga borrowed:  35.4% kept, pass unseen 2/10, test 2/10, mean worst unseen view 30.95 dB
+     ga      own:  35.4% kept, pass unseen 0/10, test 0/10, mean worst unseen view 28.58 dB
+     ga    sweep:  35.4% kept, pass unseen 3/10, test 3/10, mean worst unseen view 33.72 dB
+     ga borrowed minus own: worst unseen view +2.38 dB, higher in 7/10 seeds
+     ga borrowed minus sweep: worst unseen view -2.77 dB, higher in 4/10 seeds
+
+stump: equal size
+  cmaes borrowed:  65.7% kept, pass unseen 4/10, test 10/10, mean worst unseen view 34.69 dB
+  cmaes      own:  65.7% kept, pass unseen 10/10, test 10/10, mean worst unseen view 40.90 dB
+  cmaes    sweep:  65.7% kept, pass unseen 10/10, test 10/10, mean worst unseen view 37.80 dB
+  cmaes borrowed minus own: worst unseen view -6.21 dB, higher in 0/10 seeds
+  cmaes borrowed minus sweep: worst unseen view -3.11 dB, higher in 0/10 seeds
+     ga borrowed:  66.0% kept, pass unseen 3/10, test 10/10, mean worst unseen view 35.13 dB
+     ga      own:  66.0% kept, pass unseen 10/10, test 10/10, mean worst unseen view 39.56 dB
+     ga    sweep:  66.0% kept, pass unseen 10/10, test 10/10, mean worst unseen view 38.10 dB
+     ga borrowed minus own: worst unseen view -4.43 dB, higher in 0/10 seeds
+     ga borrowed minus sweep: worst unseen view -2.97 dB, higher in 2/10 seeds
+
+follow-up A, summed pass fractions (all unseen / test)
+  cmaes borrowed: 5.2 / 5.5 of 7
+  cmaes      own: 4.2 / 5.1 of 7
+  cmaes    sweep: 3.0 / 2.7 of 7
+     ga borrowed: 4.1 / 5.3 of 7
+     ga      own: 4.5 / 5.1 of 7
+     ga    sweep: 4.3 / 4.1 of 7
+  cmaes: borrowed minus own +1.0 (needs +1.0) -> generalizes better: True
+  cmaes: borrowed minus sweep +2.2 (needs +1.0) -> generalizes better: True
+  ga: borrowed minus own -0.4 (needs +1.0) -> generalizes better: False
+  ga: borrowed minus sweep -0.2 (needs +1.0) -> generalizes better: False
+
+follow-up B, per-seed averaged genomes
+    bonsai:  43.6 ± 1.3% kept, -9.8 against own sweep, pass test 0/10, all unseen 0/10
+   counter:  41.9 ± 2.2% kept, -3.9 against own sweep, pass test 10/10, all unseen 4/10
+    garden:  55.3 ± 2.0% kept, -3.6 against own sweep, pass test 8/10, all unseen 8/10
+   bicycle:  55.5 ± 2.4% kept, -1.5 against own sweep, pass test 8/10, all unseen 5/10
+   kitchen:  48.8 ± 1.3% kept, -5.7 against own sweep, pass test 10/10, all unseen 8/10
+      room:  33.0 ± 2.1% kept, -4.0 against own sweep, pass test 0/10, all unseen 0/10
+     stump:  64.5 ± 2.2% kept, +4.0 against own sweep, pass test 10/10, all unseen 3/10
+    bonsai: Holm p 0.0137
+   counter: Holm p 0.0137
+    garden: Holm p 0.0137
+   bicycle: Holm p 0.1055
+   kitchen: Holm p 0.0137
+      room: Holm p 0.0137
+     stump: Holm p 0.0137
+  2+ points under the sweep: 5/7; summed test pass 4.6 (sweep 6.0), all unseen 2.8 -> averaging transfers: False
+
 counter: fine-tuned 3000 steps, test vs photos
     unpruned 100.0%  psnr 28.99 -> 29.03  ssim 0.9085 -> 0.9080  lpips 0.2632 -> 0.2625
        ga_50  50.0%  psnr 28.89 -> 29.03  ssim 0.9062 -> 0.9078  lpips 0.2667 -> 0.2641

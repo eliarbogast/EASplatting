@@ -1,6 +1,6 @@
 #!/bin/bash
 # GA vs CMA-ES at the 41 / 36 floors (about 10 h on an RTX 5070 Ti); resumes if stopped
-# the analysis plan, written before the runs, is in docs/EA_PLAN.md
+# the analysis plan, written before the runs, is in docs/archive/analysis_plans.md
 PY=${PY:-python}
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 SCENES="bonsai counter garden bicycle"

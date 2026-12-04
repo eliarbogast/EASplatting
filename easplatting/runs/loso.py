@@ -4,7 +4,8 @@
 
 Evolve on three scenes (all must meet both floors), then apply to the fourth:
 --all-scenes trains on the other six of seven scenes (folder suffix _7s); the method "mean"
-averages the training scenes' own GA genomes instead of searching.
+averages the training scenes' own GA genomes instead of searching, and "mean_seed"
+averages only seed k of each training scene, so every seed is a different average.
 zero_shot (genome as it is) and calibrated (only the cutoff re-fit on its fitness views).
 "sweep" transfers a single cutoff on "max" as the 1-D baseline.
 The held-out scene still needs its own features from its train views.
@@ -37,6 +38,9 @@ from easplatting.runs.weighted import (
     scene_fitness,
     search,
 )
+
+
+AVERAGES = ("mean", "mean_seed")  # transfer methods without a search
 
 
 def make_joint_fitness(fitness_functions):
@@ -121,19 +125,26 @@ def train(args, scene_names, todo):
     return trained
 
 
-def mean_genome(train_names, tag):
+def mean_genome(train_names, tag, method="mean", seed=0):
     # the average of the training scenes' own ga genomes, no new search
+    # "mean": every run of a scene, "mean_seed": only its run with this seed
     genomes = []
     for name in train_names:
         runs = finished_runs(Path(f"results/weighted/{name}{tag}"))
-        own = [r["genome"] for r in runs if r["method"] == "ga" and r["feasible"]]
+        own = [
+            r["genome"]
+            for r in runs
+            if r["method"] == "ga"
+            and r["feasible"]
+            and (method == "mean" or r["seed"] == seed)
+        ]
         if not own:
             raise FileNotFoundError(f"no ga runs in results/weighted/{name}{tag}")
         # every scene counts the same
         genomes.append(np.mean(own, axis=0))
     run = dict(
-        method="mean",
-        seed=0,
+        method=method,
+        seed=seed,
         evals=0,
         seconds=0.0,
         feasible=True,
@@ -193,15 +204,21 @@ def main():
     if not todo:
         return
 
-    # train a seed's methods together to load scenes once
-    seeds = sorted({seed for _, seed in todo})
+    # averages need no search and share one load of the held-out scene,
+    # searches are grouped by seed so the training scenes load once for all methods
     train_names = [name for name in scene_set if name != args.held_out]
-    for seed in seeds:
-        wanted = [run for run in todo if run[1] == seed]
-        searched = [run for run in wanted if run[0] != "mean"]
+    batches = [[run for run in todo if run[0] in AVERAGES]]
+    searches = [run for run in todo if run[0] not in AVERAGES]
+    for seed in sorted({seed for _, seed in searches}):
+        batches.append([run for run in searches if run[1] == seed])
+    for wanted in filter(None, batches):
+        searched = [run for run in wanted if run[0] not in AVERAGES]
         trained = train(args, train_names, searched) if searched else []
-        if len(searched) < len(wanted):
-            trained.append(mean_genome(train_names, run_tag(args)))
+        trained += [
+            mean_genome(train_names, run_tag(args), method, seed)
+            for method, seed in wanted
+            if method in AVERAGES
+        ]
         torch.cuda.empty_cache()
 
         ctx = prepare_scene(args.held_out, args.views, args.tau, args.worst_tau)
@@ -212,7 +229,7 @@ def main():
             for name in ("zero_shot", "calibrated"):
                 row = run[name]
                 print(
-                    f"{args.held_out} {run['method']:>6} seed {seed} {name:>10}:"
+                    f"{args.held_out} {run['method']:>6} seed {run['seed']} {name:>10}:"
                     f" kept {100 * row['kept']:5.1f}%  test {row['test_psnr']:5.2f}"
                     f" (worst {row['test_worst']:5.2f})  floors held: {row['fit_ok']}",
                     flush=True,

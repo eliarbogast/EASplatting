@@ -6,8 +6,11 @@ The search sees only its fitness views; every other view (test and unused train)
 unseen by it, though the per-Gaussian features are computed from all train views.
 Scores the CMA-ES and GA genomes against the unpruned render, plus (main tag only) the
 "max" sweep and the best single-score sweep.
---loso scores the re-fit genomes of the seven-scene leave-one-scene-out instead.
-Writes figures/unseen_views/<scene><tag>[_loso].json; finished files are skipped.
+--loso scores the re-fit genomes of the seven-scene leave-one-scene-out instead,
+--averages its "mean_seed" genomes, and --equal the scene's own genomes and "max"
+sweep with the cutoff moved to keep what each borrowed run keeps.
+Writes figures/unseen_views/<scene><tag>[_loso|_averages|_equal].json; finished files
+are skipped.
 """
 
 import argparse
@@ -50,14 +53,36 @@ def finished_genomes(scene, tag, methods=("cmaes", "ga")):
     ]
 
 
-def loso_genomes(scene, tag=MAIN):
+def loso_genomes(scene, tag=MAIN, methods=("cmaes", "ga", "mean")):
     # the re-fit genomes borrowed from the other six scenes
     summary = load_summary(f"results/loso/{scene}{tag}_7s/summary.json")
     return [
         (r["method"], r["seed"], r["calibrated"]["genome"], summary["features"])
         for r in summary["runs"]
-        if r["method"] in ("cmaes", "ga", "mean") and r["feasible"]
+        if r["method"] in methods and r["feasible"]
     ]
+
+
+def resized(genome, kept):
+    # keep is "percentile rank >= cutoff", so a cutoff of 1 - kept keeps that share
+    return list(genome[:-1]) + [1 - kept]
+
+
+def equal_size_genomes(scene, tag=MAIN):
+    # own genome and "max" sweep of seed k at the size borrowed seed k ends up with
+    borrowed = load_summary(f"results/loso/{scene}{tag}_7s/summary.json")
+    own = {(g[0], g[1]): g for g in finished_genomes(scene, tag)}
+    genomes = []
+    for run in borrowed["runs"]:
+        method, seed = run["method"], run["seed"]
+        if method not in ("cmaes", "ga") or not run["feasible"]:
+            continue
+        kept = run["calibrated"]["kept"]
+        _, _, genome, features = own[method, seed]
+        genomes.append((f"{method}_own", seed, resized(genome, kept), features))
+        # the "sweep_max" prefix is what makes run_mask cut on "max" alone
+        genomes.append((f"sweep_max_{method}", seed, resized([0.0], kept), features))
+    return genomes
 
 
 def baseline_genomes(scene):
@@ -77,14 +102,22 @@ def main():
     )
     parser.add_argument("--scene", default="bonsai", choices=SCENES + NEW_SCENES)
     parser.add_argument("--tags", nargs="+", default=[MAIN], help="folder suffixes")
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--loso", action="store_true", help="score the seven-scene transfer genomes"
+    )
+    group.add_argument(
+        "--averages", action="store_true", help="score the per-seed averaged genomes"
+    )
+    group.add_argument(
+        "--equal", action="store_true", help="own genomes at the borrowed sizes"
     )
     args = parser.parse_args()
     out = Path("figures/unseen_views")
     out.mkdir(parents=True, exist_ok=True)
     # transfer genomes go to their own file, they use the main fitness views
-    suffix = "_loso" if args.loso else ""
+    chosen = [name for name in ("loso", "averages", "equal") if getattr(args, name)]
+    suffix = f"_{chosen[0]}" if chosen else ""
     tags = [
         t for t in args.tags if not (out / f"{args.scene}{t}{suffix}.json").exists()
     ]
@@ -101,9 +134,13 @@ def main():
         fit[tag] = fitness_indices(cams, train_idx, run_args["views"], view_select)
         if args.loso:
             genomes[tag] = loso_genomes(args.scene, tag)
+        elif args.averages:
+            genomes[tag] = loso_genomes(args.scene, tag, ("mean_seed",))
+        elif args.equal:
+            genomes[tag] = equal_size_genomes(args.scene, tag)
         else:
             genomes[tag] = finished_genomes(args.scene, tag)
-        if tag == MAIN and not args.loso:
+        if tag == MAIN and not suffix:
             genomes[tag] += baseline_genomes(args.scene)
 
     # masks stay on the cpu, one pruned copy at a time fits on the gpu

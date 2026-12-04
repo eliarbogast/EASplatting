@@ -1,11 +1,15 @@
 """the weighted-feature genome and leave-one-scene-out plumbing, on CPU."""
 
+import json
+import sys
 from argparse import Namespace
 
 import numpy as np
 import torch
 
-from easplatting.runs.loso import calibrate_cutoff, make_joint_fitness
+from easplatting.runs import loso
+from easplatting.runs.loso import calibrate_cutoff, make_joint_fitness, mean_genome
+from easplatting.runs.unseen_views import resized
 from easplatting.runs.weighted import (
     FEATURES,
     make_sweep_mask,
@@ -127,3 +131,60 @@ def test_changed_settings_get_their_own_folder():
     assert run_tag(Namespace(**args, drop=["sum"])) == "_t41_w36_nosum"
     assert run_tag(Namespace(**args, view_select="coverage")) == "_t41_w36_cov"
     assert run_tag(Namespace(**args, drop=[], view_select="spread")) == "_t41_w36"
+
+
+def test_a_moved_cutoff_keeps_exactly_the_asked_share():
+    ranks = random_ranks()
+    genome = np.random.default_rng(1).random(len(FEATURES) + 1)
+    for kept in (0.3, 0.527):
+        mask = run_mask(ranks, "ga", resized(genome, kept))
+        assert abs(mask.float().mean().item() - kept) <= 1e-3
+        mask = run_mask(ranks, "sweep_max_ga", resized([0.0], kept))
+        assert abs(mask.float().mean().item() - kept) <= 1e-3
+
+
+def test_a_seed_average_takes_one_run_per_scene(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name, offset in (("a", 0.0), ("b", 0.4)):
+        folder = tmp_path / "results" / "weighted" / name
+        folder.mkdir(parents=True)
+        runs = [
+            dict(method="ga", seed=seed, feasible=True, genome=[offset + seed / 10])
+            for seed in range(3)
+        ]
+        (folder / "summary.json").write_text(json.dumps(dict(runs=runs)))
+    run, _ = mean_genome(["a", "b"], "", "mean_seed", 2)
+    assert run["seed"] == 2 and np.isclose(run["genome"][0], 0.4)
+    run, _ = mean_genome(["a", "b"], "")
+    assert run["method"] == "mean" and np.isclose(run["genome"][0], 0.3)
+    assert run_list("mean_seed", 3) == [("mean_seed", s) for s in range(3)]
+
+
+def test_the_averaged_seeds_all_run_in_one_command(tmp_path, monkeypatch):
+    # no gpu: only the command line loop of loso, with the scene work replaced
+    row = dict(kept=0.5, test_psnr=41.0, test_worst=36.0, fit_ok=True)
+
+    def transfer(args, ctx, eval_sets, run):
+        run.update(zero_shot=row, calibrated=row)  # in place, like the real one
+        return run
+
+    monkeypatch.setattr(loso, "prepare_scene", lambda *args: {})
+    monkeypatch.setattr(loso, "make_eval_sets", lambda ctx: {})
+    monkeypatch.setattr(loso, "transfer", transfer)
+    monkeypatch.setattr(
+        loso,
+        "mean_genome",
+        lambda names, tag, method, seed: (dict(method=method, seed=seed), []),
+    )
+    arguments = (
+        f"loso --held-out bonsai --methods mean,mean_seed --seeds 3 --out {tmp_path}"
+    )
+    monkeypatch.setattr(sys, "argv", arguments.split())
+    loso.main()
+    runs = json.loads((tmp_path / "summary.json").read_text())["runs"]
+    assert [(r["method"], r["seed"]) for r in runs] == [
+        ("mean", 0),
+        ("mean_seed", 0),
+        ("mean_seed", 1),
+        ("mean_seed", 2),
+    ]

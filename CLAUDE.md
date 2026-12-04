@@ -5,7 +5,7 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
 **Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
-`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part; seven-scene leave-one-scene-out did not meet its criteria; fine-tuning is a one-seed proof of concept. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part; seven-scene leave-one-scene-out did not meet its criteria (its follow-ups left little of the leads); fine-tuning is a one-seed proof of concept. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
@@ -42,12 +42,12 @@ Put a new module in the folder that matches its job, and keep the README layout 
   `--fit-scale 1 --score-scale 1` is the full-res protocol
 - `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`); main runs pass
   `--tau 41 --worst-tau 36` (defaults are 40 / 35); `--drop <features>` and `--view-select coverage` change the genome and the fitness views (own folder suffix)
-- `loso.py` leave-one-scene-out transfer of the weighted genome (`--all-scenes`: six of seven; method `mean` = averaged GA genomes)
+- `loso.py` leave-one-scene-out transfer of the weighted genome (`--all-scenes`: six of seven; methods `mean` / `mean_seed` = averaged GA genomes, all seeds / one seed per scene)
 - `finetune.py` proof of concept: fine-tunes pruned scenes against the train photos, written to `figures/finetune/`
 - `worst_views.py` per-test-view PSNR of finished weighted genomes, against the unpruned render and the photo, with image strips
 - `front.py` NSGA-II / MAP-Elites / random / sweeps on the size-quality plane
 - `rescore.py` re-scores finished runs' best genomes at full resolution, no new search
-- `unseen_views.py` finished genomes on every camera view (test + unused train), written to `figures/unseen_views/`
+- `unseen_views.py` finished genomes on every camera view (test + unused train), written to `figures/unseen_views/`; `--loso`, `--averages`, `--equal` (own genomes at borrowed sizes)
 - `photo_eval.py` PSNR / SSIM / LPIPS against the photos, size and FPS on test views, written to `figures/photo_eval/`
 
 `easplatting/viz/` outputs
@@ -65,7 +65,7 @@ Elsewhere
   debugging someone's setup; `--smoke-only` pre-warms gsplat, `--prefetch-weights` fetches LPIPS weights); `download.py` (replaces
   wget/curl/unzip; also range-extracts from remote zips); `measure.py` (`cost` feeds EA_PLAN's budget, `metrics` its fitness assessment)
 - `scripts/runs/` `run_main_plan.sh` (the 40 / 35 study), `run_view_checks.sh` (64 fitness views and a floor margin), `run_overnight.sh` (the main 41 / 36 study), `run_loso.sh` (resumable batches), `summarize_weighted.py` (tables, p values), `analyze_overnight.py` (the GA vs CMA-ES plan),
-  `run_final_checks.sh` (unseen views, no-`sum`, coverage views, photo metrics), `run_new_scenes.sh` (kitchen, room, stump), `run_earn.sh` (seven-scene leave-one-scene-out and fine-tuning), `run_after_earn.sh` (its figures and the counter videos, queued behind it), `run_visuals.sh` (the rendered explainer visuals, queued behind that), `summarize_earn.py` (its tables and criteria), `summarize_final.py` (their tables)
+  `run_final_checks.sh` (unseen views, no-`sum`, coverage views, photo metrics), `run_new_scenes.sh` (kitchen, room, stump), `run_earn.sh` (seven-scene leave-one-scene-out and fine-tuning), `run_followups.sh` (equal-size comparison, per-seed averaged genomes), `run_after_earn.sh` (its figures and the counter videos, queued behind it), `run_visuals.sh` (the rendered explainer visuals, queued behind that), `summarize_earn.py` (their tables and criteria), `summarize_final.py` (their tables)
 - `figures/` TRACKED: `README.md` holds the current results (tables, findings, presentation notes; update it after each new run; plans stay in
   `docs/EA_PLAN.md`), `compare.png`, `runs/<run>/` (plots.png, renders.jpg, summary.json; full-res `images/` only with `--publish-images`, ~17 MB/run),
   `weighted/` (`<scene>_t41_w36` = main), `weighted_checks/`, `weighted_tune/`, `single_sweeps/` and `loso/` (summary.json, copied from `results/`), `unseen_views/` and `photo_eval/` (written by their tools), `runs_halfres/` (history, own README). Commit it with every run.
