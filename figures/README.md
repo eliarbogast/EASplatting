@@ -18,7 +18,7 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `weighted_checks/<scene>_v64/` | 64 fitness views (E) |
 | `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F); the earlier four-scene leave-one-scene-out (H, [archived](../docs/archive/loso_four_scenes.md)) |
 | `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out and its follow-ups (N, P, Q) |
-| `finetune/<scene>.json` | fine-tuning proof of concept (O) |
+| `finetune/<scene>.json` | fine-tuning pruned scenes (O) |
 | `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
 | `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
@@ -281,21 +281,33 @@ Single-genome columns are out of 1, the others out of 10 runs. **Applied criteri
   but only about as often as the scene's own `max` sweep (5.0), and while keeping more Gaussians. The equal-size comparison (P) shows most of that gap was less pruning.
 - A joint `max` cutoff applied as it is keeps 60.4 % on the six folds that train on stump (stump sets it); with stump held out, 58.9 %, which misses stump's fitness-view floors.
 
-## Fine-tuning, a light proof of concept (2026-12-02; one seed, hint only)
-**O. PSNR against the photos on test views, before -> after 3,000 steps** (fixed mask, no densification; `python -m easplatting.runs.finetune`, `finetune/<scene>.json`).
-GA = the weights of the median-kept main-study GA seed, sweep = `max`, cutoff moved to each size.
+## Fine-tuning pruned scenes (2026-12-02 and 12-04; one seed per scene)
+Study 2 on counter and garden gave a hint; its two readings were then written down for the other five scenes before running them (`docs/archive/analysis_plans.md`).
 
-| Kept | counter: GA | counter: sweep | garden: GA | garden: sweep |
-|---|---|---|---|---|
-| unpruned | 28.99 -> 29.03 | | 27.35 -> 27.39 | |
-| 50 % | 28.89 -> 29.03 | 28.84 -> 29.02 | 27.10 -> 27.38 | 26.87 -> 27.37 |
-| 40 % | 28.62 -> 29.00 | 28.41 -> 28.97 | 26.56 -> 27.38 | 26.05 -> 27.33 |
-| 30 % | 27.86 -> 28.92 | 27.31 -> 28.81 | 25.29 -> 27.33 | 24.37 -> 27.19 |
-| 20 % | 25.94 -> 28.58 | 25.18 -> 28.36 | 22.75 -> 27.12 | 21.56 -> 26.71 |
+**O. PSNR against the photos on test views, before -> after 3,000 steps** (fixed mask, no densification; `python -m easplatting.runs.finetune`;
+50 and 40 %, SSIM and LPIPS in `finetune/<scene>.json`). GA = the weights of the scene's median-kept main-study GA seed, sweep = `max`, cutoff moved to each size.
+"GA 30 % gap" = behind the unpruned scene fine-tuned the same way: PSNR, and how much higher (worse) LPIPS is.
 
-- **At 30 % kept, pruned + fine-tuned is within about 0.1 dB of the fine-tuned unpruned scene** (counter 0.11, garden 0.06); at 20 % the gap is 0.45 and 0.27. This meets the "worth pursuing" reading below 40 % kept.
-- The GA mask stays at least 0.1 dB above the sweep mask only at 30 % and 20 %, so the "most levels" reading is not met. SSIM and LPIPS order the two the same way.
-- One seed, two scenes, not compared with published pruning-with-fine-tuning methods: future work, not a claim.
+| Scene | unpruned, fine-tuned | GA 30 % | sweep 30 % | GA 20 % | sweep 20 % | GA 30 % gap |
+|---|---|---|---|---|---|---|
+| bonsai | 32.27 | 29.44 -> 31.97 | 26.78 -> 31.18 | 25.96 -> 31.28 | 24.10 -> 29.79 | 0.30 dB, 3.7 % |
+| bicycle | 25.22 | 22.57 -> 25.13 | 23.14 -> 25.13 | 18.18 -> 24.96 | 21.04 -> 24.77 | 0.09 dB, 7.5 % |
+| kitchen | 31.16 | 28.66 -> 31.07 | 26.68 -> 30.97 | 25.53 -> 30.77 | 22.84 -> 30.51 | 0.08 dB, 5.8 % |
+| room | 31.46 | 30.74 -> 31.32 | 29.89 -> 31.30 | 28.80 -> 31.10 | 27.51 -> 30.93 | 0.14 dB, 2.0 % |
+| stump | 26.52 | 24.79 -> 26.51 | 24.87 -> 26.50 | 22.67 -> 26.40 | 22.54 -> 26.24 | 0.01 dB, 4.1 % |
+| counter (hint) | 29.03 | 27.86 -> 28.92 | 27.31 -> 28.81 | 25.94 -> 28.58 | 25.18 -> 28.36 | 0.11 dB, 4.2 % |
+| garden (hint) | 27.39 | 25.29 -> 27.33 | 24.37 -> 27.19 | 22.75 -> 27.12 | 21.56 -> 26.71 | 0.06 dB, 5.8 % |
+
+**Written readings, on the five new scenes (needed 4 of 5):**
+- **Near unpruned: supported, 4 of 5.** At 30 % kept the fine-tuned GA mask is within 0.2 dB of the fine-tuned unpruned scene everywhere but bonsai (0.30). At 20 % the gap is 0.11-0.99 dB.
+- **GA over sweep: not supported, 1 of 5:** only bonsai has a 0.1 dB lead after fine-tuning at 3 or more sizes. At 50 % kept the two masks end within 0.06 dB of each other
+  on all seven scenes; at 20 % the GA mask leads on all seven (0.17-1.49 dB).
+
+**Descriptive:**
+- The PSNR result does not carry over fully to LPIPS: at 30 % it stays 2.0-7.5 % worse than unpruned. On bicycle and stump LPIPS prefers the sweep mask at some sizes where PSNR prefers GA or ties.
+- Fine-tuning barely moves the unpruned scenes (-0.08 to +0.04 dB), so the recovery is not just extra training. Against the untouched unpruned scene GA 30 % is 0.02-0.27 dB behind.
+- Before fine-tuning the GA mask is not always the better one far below its evolved size (bicycle: 18.18 against 21.04 dB at 20 %).
+- One seed per scene, no comparison with published pruning-with-fine-tuning methods. Bonsai's and room's own GA genomes miss 40 / 35 on test views to begin with.
 
 ## Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
 Criteria written and committed before the runs (`docs/archive/analysis_plans.md`). Same seven scenes the leads came from, so a check, not a test on new data.
@@ -351,7 +363,8 @@ but on all unseen views only the GA on counter (10 of 10), about half of garden 
 (6) CMA-ES vs GA: CMA-ES keeps 2.4-3.3 points fewer, the GA passes unseen views more often (18 vs 9 of 40; 4 vs 3 of 30 on new scenes), though not compared at equal size; (7) limits: fitness views decide how well it generalizes
 (coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M.
 (8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned. Its two leads were then checked (P, Q): averaged
-genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), as future work: 30 % kept comes back to within about 0.1 dB of unpruned.
+genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), one seed: at 30 % kept, PSNR comes back to within 0.2 dB of unpruned on 4 of 5 new scenes (LPIPS stays a few % worse);
+after fine-tuning the evolved mask beats the sweep mask clearly only at heavy pruning.
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Demo: `results/weighted/counter_t41_w36/orbit.mp4` and
@@ -368,7 +381,7 @@ frame); the orbit leaves them, where pruned and unpruned differ far more (28.1 d
 - per-view PSNR bars on every camera view, fitness / test / other-train coloured: `per_view_psnr.png`
 - search curves of the main study (GA / CMA-ES / random against the sweep; no random runs on kitchen, room, stump): `search_curves.png`
 - leave-one-scene-out (N): `transfer.png` (every run; hollow = misses 40 / 35 on test views), `<scene>/transfer_median.jpg`, `transfer_worst.jpg` (renders and error maps)
-- fine-tuning proof of concept (`python -m easplatting.viz.plot_earn finetune`): `finetune.png`, `finetune_<scene>.jpg` (bottom row zooms on the region pruning changed most)
+- fine-tuning (`python -m easplatting.viz.plot_earn finetune`): `finetune.png`, `finetune_<scene>.jpg` (bottom row zooms on the region pruning changed most)
 - how each step works (`python -m easplatting.viz.explain`, `explain/`): the whole method (`pipeline.png`, `pipeline.gif`), one GA run generation by generation
   (`search_<scene>.gif`), which cameras are searched / held out (`views_<scene>.png`), leave one scene out (`loso.gif`), unpruned -> pruned -> fine-tuned
   (`finetune_<scene>.gif`, zoomed on the most changed region). Rendered (`scripts/runs/run_visuals.sh`): the genome's score blended per pixel next to `max` alone

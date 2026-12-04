@@ -22,7 +22,8 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
   averaging single-scene genomes.
 - **Its two leads, checked (P, Q):** at equal size borrowed GA weights do not generalize better than the scene's own; borrowed CMA-ES does, only at the threshold and unevenly across scenes.
   Ten averaged genomes per scene prune more than the sweep but pass test views less often.
-- **Fine-tuning (O, one seed):** at 30 % kept, within about 0.1 dB of unpruned on counter and garden; the GA mask leads the sweep by 0.1+ dB only at 30 and 20 %.
+- **Fine-tuning (O, one seed per scene):** at 30 % kept, within 0.2 dB PSNR of unpruned on 4 of 5 new scenes (supported); the GA mask does not lead the sweep by 0.1+ dB at most sizes
+  (1 of 5), only clearly at 20 % kept.
 - **Lessons:** use full res (half res over-reports quality outdoors), constrain the worst view, and search with a margin.
 - Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded. Its note that Gaussian count is a poor speed proxy (opacity pruning is faster at equal count) is untested at full res.
 
@@ -52,16 +53,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 
 ## Analysis plans
 Written before their runs, applied, and kept unchanged in [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
-"does the GA earn its place?" (2026-12-02; N, O) and its two follow-ups (2026-12-04; P, Q).
-
-## Analysis plan: fine-tuning on five more scenes (written 2026-12-04, before the runs)
-Does the hint from table O (counter, garden) hold on bonsai, bicycle, kitchen, room and stump? Only these five count; the two that gave the hint do not.
-- **Setting, as study 2 (frozen):** median-kept main-study GA seed's weights and the `max` sweep, cutoff moved to keep 50 / 40 / 30 / 20 %, plus the unpruned scene; 3,000 steps, fixed mask,
-  scored against the photos on test views. One seed per scene. `scripts/runs/run_finetune_more.sh` -> `figures/finetune/<scene>.json`.
-- **Reading 1 (near unpruned):** holds on a scene if the fine-tuned GA mask at 30 % kept is within 0.2 dB PSNR of the unpruned scene fine-tuned the same way. Supported if it holds on at least 4 of 5.
-- **Reading 2 (GA over sweep):** holds on a scene if the GA mask ends at least 0.1 dB above the sweep mask at 3 or more of the 4 sizes. Supported if it holds on at least 4 of 5.
-- **Secondary, descriptive:** the same 30 % and 20 % gaps in SSIM and LPIPS (reading 1 is about PSNR only).
-- **Known before running:** bonsai's and room's own GA genomes miss 40 / 35 on test views, so recovery there says nothing about the search floors.
+"does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q) and fine-tuning on five more scenes (2026-12-04; O).
 
 ## Analysis plan: pilot for fine-tuning inside the fitness (written 2026-12-04, before the run)
 Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easplatting/runs/finetune_pilot.py`, queued by `scripts/runs/run_finetune_pilot.sh`.
@@ -81,7 +73,7 @@ Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easp
    PUP 3D-GS and LightGaussian; compare against their no-fine-tuning numbers).
 5. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
-**Lead to confirm** (plan to be written first): fine-tuning pruned scenes (more seeds and scenes, against published pruning-with-fine-tuning methods, and with the mask searched under fine-tuning).
+**Open on fine-tuning** (plans to be written first): more seeds, a comparison with published pruning-with-fine-tuning methods, and searching the mask under fine-tuning (pilot above).
 
 **More ideas (not started)**
 - GA design: `ga_c32` to 10 seeds (inconclusive at 3), then population size and selection pressure, tuned on two scenes and reported on the other two.

@@ -185,7 +185,8 @@ python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmae
 bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
 bash scripts/runs/run_earn.sh                                           # seven-scene leave-one-scene-out + fine-tuning, logs to results/earn.log
 bash scripts/runs/run_followups.sh                                      # equal-size comparison and ten averaged genomes (~15 min), needs run_earn.sh
-python -m easplatting.runs.finetune --scene counter                     # proof of concept: fine-tune pruned scenes, figures/finetune/
+python -m easplatting.runs.finetune --scene counter                     # fine-tune pruned scenes, figures/finetune/
+bash scripts/runs/run_finetune_more.sh                                  # the five scenes beyond counter and garden (~2 h); run_finetune_pilot.sh queues behind it
 bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
 python scripts/runs/summarize_weighted.py                                    # tables for the 40 / 35 and transfer runs
 python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum

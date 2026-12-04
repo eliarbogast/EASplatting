@@ -60,3 +60,13 @@ Both leads were noticed in table N, on the same seven scenes, so these test whet
   `loso.py --methods mean_seed` (appended to `results/loso/<scene>_t41_w36_7s/`), then `unseen_views.py --averages`.
 - **Reading, study 1's criteria unchanged:** averaging transfers if it keeps 2+ points fewer than the scene's own sweep in at least 5 of 7 scenes and its summed test pass fraction is at least the sweep's (6.0).
   Wilcoxon against the sweep, Holm over seven. All-unseen passes are secondary.
+
+## Analysis plan: fine-tuning on five more scenes (written 2026-12-04, before the runs)
+**Run and applied 2026-12-04; results in `figures/README.md`, table O.**
+Does the hint from table O (counter, garden) hold on bonsai, bicycle, kitchen, room and stump? Only these five count; the two that gave the hint do not.
+- **Setting, as study 2 (frozen):** median-kept main-study GA seed's weights and the `max` sweep, cutoff moved to keep 50 / 40 / 30 / 20 %, plus the unpruned scene; 3,000 steps, fixed mask,
+  scored against the photos on test views. One seed per scene. `scripts/runs/run_finetune_more.sh` -> `figures/finetune/<scene>.json`.
+- **Reading 1 (near unpruned):** holds on a scene if the fine-tuned GA mask at 30 % kept is within 0.2 dB PSNR of the unpruned scene fine-tuned the same way. Supported if it holds on at least 4 of 5.
+- **Reading 2 (GA over sweep):** holds on a scene if the GA mask ends at least 0.1 dB above the sweep mask at 3 or more of the 4 sizes. Supported if it holds on at least 4 of 5.
+- **Secondary, descriptive:** the same 30 % and 20 % gaps in SSIM and LPIPS (reading 1 is about PSNR only).
+- **Known before running:** bonsai's and room's own GA genomes miss 40 / 35 on test views, so recovery there says nothing about the search floors.

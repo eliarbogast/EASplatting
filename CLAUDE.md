@@ -5,7 +5,7 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
 **Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
-`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part; seven-scene leave-one-scene-out did not meet its criteria (its follow-ups left little of the leads); fine-tuning is a one-seed proof of concept. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part; seven-scene leave-one-scene-out did not meet its criteria (its follow-ups left little of the leads); fine-tuning (one seed) recovers 30 % kept to near unpruned PSNR, with little GA edge over the sweep. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open
@@ -43,7 +43,7 @@ Put a new module in the folder that matches its job, and keep the README layout 
 - `weighted.py` weights over 10 per-Gaussian feature ranks + one cutoff, full-res protocol, GA variants by name (`GA_VARIANTS`); main runs pass
   `--tau 41 --worst-tau 36` (defaults are 40 / 35); `--drop <features>` and `--view-select coverage` change the genome and the fitness views (own folder suffix)
 - `loso.py` leave-one-scene-out transfer of the weighted genome (`--all-scenes`: six of seven; methods `mean` / `mean_seed` = averaged GA genomes, all seeds / one seed per scene)
-- `finetune.py` proof of concept: fine-tunes pruned scenes against the train photos, written to `figures/finetune/`
+- `finetune.py` fine-tunes pruned scenes against the train photos, written to `figures/finetune/`
 - `finetune_pilot.py` pilot for fine-tuning inside the fitness (does a short fine-tune rank masks like a long one?), written to `figures/finetune_pilot/`
 - `worst_views.py` per-test-view PSNR of finished weighted genomes, against the unpruned render and the photo, with image strips
 - `front.py` NSGA-II / MAP-Elites / random / sweeps on the size-quality plane
