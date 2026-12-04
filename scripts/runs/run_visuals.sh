@@ -3,7 +3,6 @@
 # Waits for "queue finished" in results/after_earn.log; gives up if neither log has
 # moved for 4 hours. Progress is appended to results/visuals.log.
 PY=${PY:-python}
-SCENES="counter garden bicycle"
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export MPLCONFIGDIR=${MPLCONFIGDIR:-/tmp}
 exec >>results/visuals.log 2>&1
@@ -23,7 +22,9 @@ step() {
 }
 
 # one scene per process, so a failure costs one scene
-for scene in $SCENES; do
-  step -m easplatting.viz.explain score cutoff fitness orbit --scene "$scene"
+# gifs for the demo scene only, they are large; stills for two more
+step -m easplatting.viz.explain score cutoff fitness orbit --scene counter
+for scene in garden bicycle; do
+  step -m easplatting.viz.explain score --scene "$scene"
 done
 echo "== $(date '+%F %T') visuals finished"

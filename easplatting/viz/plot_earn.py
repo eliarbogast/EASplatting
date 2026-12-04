@@ -140,7 +140,7 @@ def transfer_arms(scene):
 def transfer():
     fig, axes = grid(
         "Leave one scene out: % kept on the unseen scene, cutoff re-fit"
-        " (hollow = misses 40 / 35 dB on test views)"
+        " (hollow = misses 40 / 35 dB on test views); full res, search floors 41 / 36"
     )
     used, handles = 0, {}
     for scene in SCENES:
@@ -216,7 +216,10 @@ def finetune():
                     lw=1,
                     label=f"unpruned, {when}",
                 )
-        _style(ax, f"{report['scene']}: fine-tuned {report['steps']} steps, 1 seed")
+        _style(
+            ax,
+            f"{report['scene']}: fine-tuned {report['steps']} steps, 1 seed, full res",
+        )
         ax.set_xlabel("% of Gaussians kept")
         ax.set_ylabel("test PSNR against photos, dB")
     axes[0][0].legend(frameon=False, fontsize=8)

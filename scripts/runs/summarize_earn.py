@@ -2,8 +2,8 @@
 
     python scripts/runs/summarize_earn.py
 
-Reads results/loso/<scene>_t41_w36_7s/, results/weighted/<scene>_t41_w36/ and
-figures/finetune/; prints what exists so far and applies the written criteria once
+Reads results/loso/<scene>_t41_w36_7s/, results/weighted/<scene>_t41_w36/,
+figures/unseen_views/ and figures/finetune/; prints what exists so far and applies the written criteria once
 every scene has 10 seeds.
 """
 
@@ -107,6 +107,32 @@ def transfer_study():
         print(f"  mean genome minus joint GA: {gap:+.1f} points on average")
 
 
+def unseen_pass(psnr, fit):
+    # strictly 40 / 35 on every view the search did not see
+    values = np.delete(np.array(psnr), fit)
+    return values.mean() >= 40 and values.min() >= 35
+
+
+def unseen_study():
+    # the secondary measure: share of runs passing on all unseen views, per arm
+    totals = {}
+    for scene in SCENES:
+        own = load(f"figures/unseen_views/{scene}{TAG}.json")
+        borrowed = load(f"figures/unseen_views/{scene}{TAG}_loso.json")
+        if not own or not borrowed:
+            continue
+        arms = [(f"own {m}", own, m) for m in ("sweep", "ga", "cmaes")]
+        arms += [(f"borrowed {m}", borrowed, m) for m in ("ga", "cmaes", "mean")]
+        print(f"\n{scene}: all unseen views")
+        for name, report, method in arms:
+            runs = [r for r in report["runs"] if r["method"] == method]
+            passed = sum(unseen_pass(r["psnr"], report["fit"]) for r in runs)
+            totals[name] = totals.get(name, 0) + passed / len(runs)
+            print(f"  {name:>14}: pass {passed}/{len(runs)}")
+    for name, value in totals.items():
+        print(f"summed pass fractions, all unseen, {name}: {value:.1f}")
+
+
 def finetune_study():
     for path in sorted(Path("figures/finetune").glob("*.json")):
         report = load(path)
@@ -125,4 +151,5 @@ def finetune_study():
 
 if __name__ == "__main__":
     transfer_study()
+    unseen_study()
     finetune_study()

@@ -538,20 +538,30 @@ def render(splats, cams, i):
     return render_views(splats, cams, [i])[0]
 
 
+def heatmap(splats, values, cams, i):
+    # the blend of the per-Gaussian values in each pixel, stretched to the 2-98 % range
+    painted = recolored(splats, values[:, None].expand(-1, 3))
+    image = render(painted, cams, i)[..., 0]
+    sample = image.flatten()[::7]
+    low, high = (torch.quantile(sample, q) for q in (0.02, 0.98))
+    return colormap((image - low) / (high - low).clamp(min=1e-6))
+
+
 def score(sc, width=640):
     i = sc.views["median"]
-    scores = dict(
-        genome=genome_score(sc).to(sc.scene["means"].device),
-        max=sc.ranks[:, FEATURES.index("max")].to(sc.scene["means"].device),
-    )
+    device = sc.scene["means"].device
+    scores = dict(genome=genome_score(sc), max=sc.ranks[:, FEATURES.index("max")])
     panels = [to_panel(render(sc.scene, sc.cams, i), width, ["unpruned"])]
     for key, label in (("genome", "genome score"), ("max", "'max' alone (the sweep)")):
-        painted = recolored(sc.scene, colormap(scores[key]))
         panels.append(
             to_panel(
-                render(painted, sc.cams, i),
+                heatmap(sc.scene, scores[key].to(device), sc.cams, i),
                 width,
-                [label, "yellow: kept longest, purple: deleted first"],
+                [
+                    label,
+                    "blended per pixel: yellow high, purple low",
+                    "contrast stretched",
+                ],
             )
         )
     kept = 100 * sc.mask.float().mean().item()
@@ -565,7 +575,7 @@ def score(sc, width=640):
     print(f"wrote {OUT / f'score_{sc.name}.jpg'}")
 
 
-def cutoff(sc, width=360):
+def cutoff(sc, width=300):
     i = sc.views["median"]
     reference = render(sc.scene, sc.cams, i)
     frames = []
@@ -586,7 +596,7 @@ def cutoff(sc, width=360):
     save_gif(frames + frames[-2:0:-1], f"cutoff_{sc.name}.gif", 450)
 
 
-def fitness(sc, width=300):
+def fitness(sc, width=280):
     fit = select_indices(len(sc.ctx["cams"]), "train", k=32)
     cams = sc.ctx["cams"].subset(fit)
     values, frames = [], []
@@ -623,7 +633,7 @@ def fitness(sc, width=300):
     save_gif(frames, f"fitness_{sc.name}.gif", 300, hold=12)
 
 
-def orbit(sc, width=300, count=40):
+def orbit(sc, width=280, count=32):
     train = sc.ctx["cams"].subset(sc.ctx["train_idx"])
     cams = path_cameras(orbit_path(train, count), train)
     removed = prune(sc.scene, ~sc.mask)

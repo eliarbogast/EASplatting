@@ -5,7 +5,7 @@ Evolving post-hoc pruning thresholds for pretrained 3D Gaussian Splatting scenes
 Gaussians → render with gsplat → compare to unpruned renders → fitness. No retraining.
 
 **Current phase: the EA is built and evaluated** on four Mip-NeRF 360 scenes (4-gene and weighted-feature genomes, leave-one-scene-out; results in
-`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
+`figures/README.md`). Main setting: search floors 41 / 36, pass at 40 / 35 on views the search never saw (test, and all unseen). New scenes confirmed it only in part; seven-scene leave-one-scene-out did not meet its criteria; fine-tuning is a one-seed proof of concept. Next: generalization to unseen views, bonsai and room worst views (see `docs/EA_PLAN.md`). The local gsplat bring-up is done and verified on Eli's
 machine (record: `docs/archive/bring_up/README.md`).
 
 Start at `README.md` (status, quickstart, layout, doc map). `docs/EA_PLAN.md`: status, decisions, next steps, open

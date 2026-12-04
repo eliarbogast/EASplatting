@@ -1,0 +1,138 @@
+
+bonsai: own sweep 53.5% (test pass 1), own GA 44.0%
+      ga calibrated:  48.9 ± 3.1% kept, test pass 6/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  47.2 ± 2.0% kept, test pass 9/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  42.8 ± 0.0% kept, test pass 0/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+counter: own sweep 45.7% (test pass 1), own GA 42.4%
+      ga calibrated:  44.9 ± 2.5% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  42.4 ± 0.8% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  40.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+garden: own sweep 58.9% (test pass 1), own GA 54.6%
+      ga calibrated:  58.6 ± 0.9% kept, test pass 7/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  57.8 ± 0.5% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  54.6 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+bicycle: own sweep 56.9% (test pass 1), own GA 55.3%
+      ga calibrated:  59.3 ± 3.7% kept, test pass 8/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  59.3 ± 1.6% kept, test pass 6/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  54.5 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+kitchen: own sweep 54.5% (test pass 1), own GA 47.9%
+      ga calibrated:  53.0 ± 3.9% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  50.1 ± 0.6% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  48.0 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+room: own sweep 37.0% (test pass 0), own GA 31.8%
+      ga calibrated:  35.4 ± 3.7% kept, test pass 2/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  32.3 ± 2.6% kept, test pass 0/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  31.9 ± 0.0% kept, test pass 0/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  60.4 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+
+stump: own sweep 60.4% (test pass 1), own GA 59.7%
+      ga calibrated:  66.0 ± 1.9% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+   cmaes calibrated:  65.7 ± 0.9% kept, test pass 10/10, floors on fitness views 10/10, infeasible in training 0
+    mean calibrated:  64.0 ± 0.0% kept, test pass 1/1, floors on fitness views 1/1, infeasible in training 0
+   sweep  zero_shot:  58.9 ± 0.0% kept, test pass 1/1, floors on fitness views 0/1, infeasible in training 0
+
+study 1, written criteria
+    bonsai: GA minus own sweep -4.6 points, Holm p 0.0234
+   counter: GA minus own sweep -0.9 points, Holm p 0.3906
+    garden: GA minus own sweep -0.3 points, Holm p 0.3926
+   bicycle: GA minus own sweep +2.3 points, Holm p 0.3906
+   kitchen: GA minus own sweep -1.5 points, Holm p 0.3926
+      room: GA minus own sweep -1.6 points, Holm p 0.3926
+     stump: GA minus own sweep +5.6 points, Holm p 0.0137
+  2+ points under the sweep: 1/7; test pass fraction summed: GA 5.3, sweep 6.0 -> transfer wins: False
+  within 2 points of own GA: 0/7 -> cost argument: False
+  mean genome minus joint GA: -4.2 points on average
+
+bonsai: all unseen views
+       own sweep: pass 1/1
+          own ga: pass 0/10
+       own cmaes: pass 0/10
+     borrowed ga: pass 6/10
+  borrowed cmaes: pass 9/10
+   borrowed mean: pass 0/1
+
+counter: all unseen views
+       own sweep: pass 1/1
+          own ga: pass 10/10
+       own cmaes: pass 3/10
+     borrowed ga: pass 8/10
+  borrowed cmaes: pass 9/10
+   borrowed mean: pass 1/1
+
+garden: all unseen views
+       own sweep: pass 1/1
+          own ga: pass 5/10
+       own cmaes: pass 6/10
+     borrowed ga: pass 7/10
+  borrowed cmaes: pass 10/10
+   borrowed mean: pass 1/1
+
+bicycle: all unseen views
+       own sweep: pass 1/1
+          own ga: pass 3/10
+       own cmaes: pass 0/10
+     borrowed ga: pass 9/10
+  borrowed cmaes: pass 10/10
+   borrowed mean: pass 1/1
+
+kitchen: all unseen views
+       own sweep: pass 1/1
+          own ga: pass 2/10
+       own cmaes: pass 0/10
+     borrowed ga: pass 6/10
+  borrowed cmaes: pass 10/10
+   borrowed mean: pass 1/1
+
+room: all unseen views
+       own sweep: pass 0/1
+          own ga: pass 0/10
+       own cmaes: pass 0/10
+     borrowed ga: pass 2/10
+  borrowed cmaes: pass 0/10
+   borrowed mean: pass 0/1
+
+stump: all unseen views
+       own sweep: pass 0/1
+          own ga: pass 2/10
+       own cmaes: pass 3/10
+     borrowed ga: pass 3/10
+  borrowed cmaes: pass 4/10
+   borrowed mean: pass 0/1
+summed pass fractions, all unseen, own sweep: 5.0
+summed pass fractions, all unseen, own ga: 2.2
+summed pass fractions, all unseen, own cmaes: 1.2
+summed pass fractions, all unseen, borrowed ga: 4.1
+summed pass fractions, all unseen, borrowed cmaes: 5.2
+summed pass fractions, all unseen, borrowed mean: 4.0
+
+counter: fine-tuned 3000 steps, test vs photos
+    unpruned 100.0%  psnr 28.99 -> 29.03  ssim 0.9085 -> 0.9080  lpips 0.2632 -> 0.2625
+       ga_50  50.0%  psnr 28.89 -> 29.03  ssim 0.9062 -> 0.9078  lpips 0.2667 -> 0.2641
+    sweep_50  50.0%  psnr 28.84 -> 29.02  ssim 0.9049 -> 0.9074  lpips 0.2682 -> 0.2648
+       ga_40  40.0%  psnr 28.62 -> 29.00  ssim 0.9011 -> 0.9068  lpips 0.2733 -> 0.2668
+    sweep_40  40.0%  psnr 28.41 -> 28.97  ssim 0.8958 -> 0.9056  lpips 0.2786 -> 0.2692
+       ga_30  30.0%  psnr 27.86 -> 28.92  ssim 0.8873 -> 0.9039  lpips 0.2889 -> 0.2735
+    sweep_30  30.0%  psnr 27.31 -> 28.81  ssim 0.8727 -> 0.8994  lpips 0.3029 -> 0.2811
+       ga_20  20.0%  psnr 25.94 -> 28.58  ssim 0.8509 -> 0.8945  lpips 0.3235 -> 0.2910
+    sweep_20  20.0%  psnr 25.18 -> 28.36  ssim 0.8258 -> 0.8827  lpips 0.3482 -> 0.3071
+
+garden: fine-tuned 3000 steps, test vs photos
+    unpruned 100.0%  psnr 27.35 -> 27.39  ssim 0.8639 -> 0.8648  lpips 0.1241 -> 0.1236
+       ga_50  50.0%  psnr 27.10 -> 27.38  ssim 0.8572 -> 0.8646  lpips 0.1286 -> 0.1241
+    sweep_50  50.0%  psnr 26.87 -> 27.37  ssim 0.8522 -> 0.8644  lpips 0.1326 -> 0.1245
+       ga_40  40.0%  psnr 26.56 -> 27.38  ssim 0.8459 -> 0.8642  lpips 0.1393 -> 0.1256
+    sweep_40  40.0%  psnr 26.05 -> 27.33  ssim 0.8330 -> 0.8629  lpips 0.1490 -> 0.1273
+       ga_30  30.0%  psnr 25.29 -> 27.33  ssim 0.8180 -> 0.8618  lpips 0.1635 -> 0.1308
+    sweep_30  30.0%  psnr 24.37 -> 27.19  ssim 0.7869 -> 0.8574  lpips 0.1825 -> 0.1363
+       ga_20  20.0%  psnr 22.75 -> 27.12  ssim 0.7509 -> 0.8524  lpips 0.2139 -> 0.1478
+    sweep_20  20.0%  psnr 21.56 -> 26.71  ssim 0.6835 -> 0.8388  lpips 0.2464 -> 0.1648

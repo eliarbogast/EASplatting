@@ -4,7 +4,7 @@ Status, decisions, next steps, compute budget, how fitness is measured and open 
 How to run things: [`RUNNING.md`](RUNNING.md). Result tables: [`figures/README.md`](../figures/README.md).
 Background: [`BACKGROUND.md`](BACKGROUND.md). Early questions and the first prototype: [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
 
-## Status (2026-12-02)
+## Status (2026-12-03)
 
 **Built and verified** on a real GPU (RTX 5070 Ti): loading, cameras, rendering and metrics (match NerfBaselines and gsplat's own eval), the viewer, and the EA with two
 genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites (module map: [`CLAUDE.md`](../CLAUDE.md)). CPU tests run in GitHub Actions.
@@ -18,6 +18,9 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **4 genes:** the importance gene is the big win, but one basin: CMA-ES ties a 1-D sweep and the GA loses to both.
 - **Limit:** bonsai test view `DSCF5661` is damaged by the evolved genomes and by the `sum` score alone, not by the `max` sweep; dropping `sum` from the genome did not fix it. Room's worst views are damaged too.
 - **Photos and speed:** against the photos evolved genomes lose no more PSNR than the sweep with fewer Gaussians; FPS 1.3-1.6x, files 1.7-3.1x smaller (tables K, L, M).
+- **Leave-one-scene-out, seven scenes (N):** the planned claim failed: borrowed joint-GA weights beat the scene's own sweep by 2+ points on 1 of 7 scenes, and joint evolution did no better in size than
+  averaging single-scene genomes. Post hoc: borrowed weights hold the floors on unseen views much more often than per-scene ones (at somewhat more Gaussians).
+- **Fine-tuning (O, one seed):** at 30 % kept, within about 0.1 dB of unpruned on counter and garden; the GA mask leads the sweep by 0.1+ dB only at 30 and 20 %.
 - **Lessons:** use full res (half res over-reports quality outdoors), constrain the worst view, and search with a margin.
 - Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded. Its note that Gaussian count is a poor speed proxy (opacity pruning is faster at equal count) is untested at full res.
 
@@ -60,6 +63,8 @@ Setting: weighted genome, 41 / 36 dB floors, full res, 32 fitness views (`script
 - **Limit:** the margin was chosen after seeing test views. Confirmed on new scenes with the settings frozen: partly (table L). Before the final checks (`scripts/runs/run_final_checks.sh`, `run_new_scenes.sh`) the success criteria were written in their headers.
 
 ## Analysis plan: does the GA earn its place? (written 2026-12-02, before the runs)
+**Run and applied 2026-12-03; results in `figures/README.md`, tables N and O.** The plan is kept as written. Study 1: transfer does not win, the cost argument
+fails, and the control says joint evolution adds nothing over averaging. Study 2: worth pursuing by the second reading (pruned + fine-tuned near unpruned below 40 % kept), not the first.
 Two studies, in this order. Batch: `scripts/runs/run_earn.sh` (resumable; log `results/earn.log`): study 1's primary arms (GA, sweep, `mean`) at 3 seeds, study 2,
 then study 1's CMA-ES at 3 seeds and every arm up to 10.
 
@@ -86,17 +91,17 @@ then study 1's CMA-ES at 3 seeds and every arm up to 10.
 - **Reading:** worth pursuing if the GA mask is at least 0.1 dB above the sweep mask after fine-tuning at most levels on both scenes, or if pruned + fine-tuned stays within 0.2 dB of the unpruned scene below 40 % kept. One seed, so a hint only.
 
 ## Next steps (in order)
-0. **Running now:** the two studies above.
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
+   Lead from table N: weights searched jointly on other scenes generalize across views better; test it against per-scene weights at equal size.
 2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).
 3. **FPS-aware objective** (count is a poor speed proxy).
 4. **Fine-tune finals only** and a byte-size objective (SH-degree gene) to compare with published methods (our `max`, `fisher` and `lg` only approximate RadSplat,
    PUP 3D-GS and LightGaussian; compare against their no-fine-tuning numbers).
 5. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
-**Benched:** leave-one-scene-out (preliminary result in `figures/README.md`, table H). To revive: rerun at 41 / 36, 10 seeds, with random search (`scripts/runs/run_loso.sh`
-plus the floor flags), and consider transfer without search or warm-starting the GA from borrowed weights.
+**Leads to confirm** (from the 2026-12-02 studies, plans to be written first): averaged single-scene genomes as the transfer method (several seeds of averages, and new scenes);
+fine-tuning pruned scenes (more seeds and scenes, against published pruning-with-fine-tuning methods, and with the mask searched under fine-tuning).
 
 **More ideas (not started)**
 - GA design: `ga_c32` to 10 seeds (inconclusive at 3), then population size and selection pressure, tuned on two scenes and reported on the other two.
