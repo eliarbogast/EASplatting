@@ -54,6 +54,15 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 Written before their runs, applied, and kept unchanged in [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
 "does the GA earn its place?" (2026-12-02; N, O) and its two follow-ups (2026-12-04; P, Q).
 
+## Analysis plan: fine-tuning on five more scenes (written 2026-12-04, before the runs)
+Does the hint from table O (counter, garden) hold on bonsai, bicycle, kitchen, room and stump? Only these five count; the two that gave the hint do not.
+- **Setting, as study 2 (frozen):** median-kept main-study GA seed's weights and the `max` sweep, cutoff moved to keep 50 / 40 / 30 / 20 %, plus the unpruned scene; 3,000 steps, fixed mask,
+  scored against the photos on test views. One seed per scene. `scripts/runs/run_finetune_more.sh` -> `figures/finetune/<scene>.json`.
+- **Reading 1 (near unpruned):** holds on a scene if the fine-tuned GA mask at 30 % kept is within 0.2 dB PSNR of the unpruned scene fine-tuned the same way. Supported if it holds on at least 4 of 5.
+- **Reading 2 (GA over sweep):** holds on a scene if the GA mask ends at least 0.1 dB above the sweep mask at 3 or more of the 4 sizes. Supported if it holds on at least 4 of 5.
+- **Secondary, descriptive:** the same 30 % and 20 % gaps in SSIM and LPIPS (reading 1 is about PSNR only).
+- **Known before running:** bonsai's and room's own GA genomes miss 40 / 35 on test views, so recovery there says nothing about the search floors.
+
 ## Next steps (in order)
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
