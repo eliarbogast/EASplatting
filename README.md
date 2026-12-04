@@ -20,7 +20,7 @@ fewer Gaussians and faster rendering with minimal quality loss, no retraining. R
 - **Photos, size and speed:** pruned scenes lose 0.1-0.7 dB PSNR against the photos, are 1.7-3.1x smaller (uncompressed) and render 1.3-1.6x faster (table M in `figures/README.md`).
   Presentation stills, GIF and tables: `figures/showcase/`.
 - **Borrowed weights (seven-scene leave-one-scene-out):** they did not beat each scene's own sweep as planned, and two follow-ups left little of the leads (averaged genomes pass less often than the sweep;
-  better unseen-view passes were mostly less pruning). **Fine-tuning (one seed per scene):** 30 % kept comes back to within 0.2 dB PSNR of unpruned on 4 of 5 new scenes; the evolved mask's edge over the sweep mostly disappears except at heavy pruning.
+  better unseen-view passes were mostly less pruning). **Fine-tuning (one seed per scene):** 30 % kept comes back to within 0.2 dB PSNR of unpruned on 4 of 5 new scenes; the evolved mask's edge over the sweep mostly disappears except at heavy pruning, and fine-tuning inside the search did not pass its pilot.
 - **Next:** make the genomes generalize to unseen views (coverage-picked fitness views, margins), fix the bonsai and room worst views.
 
 Plan and open questions: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). All result tables: [`figures/README.md`](figures/README.md).

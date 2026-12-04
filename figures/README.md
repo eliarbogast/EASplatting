@@ -19,6 +19,7 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
 | `weighted_tune/bonsai/`, `loso/<scene>/` | GA variants (F); the earlier four-scene leave-one-scene-out (H, [archived](../docs/archive/loso_four_scenes.md)) |
 | `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out and its follow-ups (N, P, Q) |
 | `finetune/<scene>.json` | fine-tuning pruned scenes (O) |
+| `finetune_pilot/<scene>.json` | pilot for fine-tuning inside the fitness (R) |
 | `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
 | `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
 | `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
@@ -309,6 +310,24 @@ Study 2 on counter and garden gave a hint; its two readings were then written do
 - Before fine-tuning the GA mask is not always the better one far below its evolved size (bicycle: 18.18 against 21.04 dB at 20 %).
 - One seed per scene, no comparison with published pruning-with-fine-tuning methods. Bonsai's and room's own GA genomes miss 40 / 35 on test views to begin with.
 
+## Pilot: fine-tuning inside the fitness (2026-12-04; counter, 30 % kept)
+Is a GA that briefly fine-tunes each candidate worth building? Criteria written before the run. 20 masks: the 10 GA weight sets, the `max` sweep, 9 random weight sets;
+every 6th train view is never fine-tuned on. `python -m easplatting.runs.finetune_pilot`, `finetune_pilot/counter.json`.
+
+**R. Spearman rank correlation with the test PSNR after 3,000 steps,** and the readings.
+
+| Score on the held-back train views | all 20 masks | 11 non-random |
+|---|---|---|
+| no fine-tuning | 0.88 | 0.49 |
+| after 200 steps | 0.90 | 0.67 |
+
+- **A short fine-tune predicts a long one: met, weakly** (needed 0.8 and 0.6). The correlation over all 20 comes mostly from the random masks (no fine-tuning already gets 0.88),
+  and the 200-step run is the first 200 steps of the 3,000-step one (same seed), so they share some of their path.
+- **It adds something: not met.** Both scores pick the same mask (gain 0.00 dB, needed 0.05 and more than the seed range). **Verdict: not worth building.**
+- **There is little to gain:** the 11 non-random masks span 0.11 dB after 3,000 steps, and one mask fine-tuned with three seeds spans 0.06 dB. With that noise, a range of about 0.1 dB over 11 masks is what chance would give.
+  One random weight set ranks first (28.85 dB), within noise of the best GA mask (28.84).
+- One scene, one size. 20 % kept, where the GA mask led clearly after fine-tuning (O), was not tested. PSNRs run about 0.08 dB under table O: fewer training views.
+
 ## Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
 Criteria written and committed before the runs (`docs/archive/analysis_plans.md`). Same seven scenes the leads came from, so a check, not a test on new data.
 `scripts/runs/run_followups.sh`; numbers from `summarize_earn.py`.
@@ -364,7 +383,7 @@ but on all unseen views only the GA on counter (10 of 10), about half of garden 
 (coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M.
 (8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned. Its two leads were then checked (P, Q): averaged
 genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), one seed: at 30 % kept, PSNR comes back to within 0.2 dB of unpruned on 4 of 5 new scenes (LPIPS stays a few % worse);
-after fine-tuning the evolved mask beats the sweep mask clearly only at heavy pruning.
+after fine-tuning the evolved mask beats the sweep mask clearly only at heavy pruning. Fine-tuning inside the search did not pass its pilot (R).
 
 **Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
 **Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Demo: `results/weighted/counter_t41_w36/orbit.mp4` and

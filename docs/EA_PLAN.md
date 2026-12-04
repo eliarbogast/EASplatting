@@ -23,7 +23,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **Its two leads, checked (P, Q):** at equal size borrowed GA weights do not generalize better than the scene's own; borrowed CMA-ES does, only at the threshold and unevenly across scenes.
   Ten averaged genomes per scene prune more than the sweep but pass test views less often.
 - **Fine-tuning (O, one seed per scene):** at 30 % kept, within 0.2 dB PSNR of unpruned on 4 of 5 new scenes (supported); the GA mask does not lead the sweep by 0.1+ dB at most sizes
-  (1 of 5), only clearly at 20 % kept.
+  (1 of 5), only clearly at 20 % kept. A GA with fine-tuning inside its fitness did not pass its pilot (R).
 - **Lessons:** use full res (half res over-reports quality outdoors), constrain the worst view, and search with a margin.
 - Older half-res exploration (unmerged branch `explore/harder-search-2026-11-19`) is superseded. Its note that Gaussian count is a poor speed proxy (opacity pruning is faster at equal count) is untested at full res.
 
@@ -53,15 +53,7 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 
 ## Analysis plans
 Written before their runs, applied, and kept unchanged in [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
-"does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q) and fine-tuning on five more scenes (2026-12-04; O).
-
-## Analysis plan: pilot for fine-tuning inside the fitness (written 2026-12-04, before the run)
-Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easplatting/runs/finetune_pilot.py`, queued by `scripts/runs/run_finetune_pilot.sh`.
-- **Setting:** counter, 30 % kept. 20 masks: the 10 main-study GA weight sets, the `max` sweep and 9 random weight sets (generator seed 0). Every 6th train view is a selection view, never fine-tuned on.
-  PSNR against the photos: selection views after 0 and 200 steps (what a fitness would see), test views after 3,000 steps (what we care about).
-- **Reading 1 (a short fine-tune predicts a long one):** Spearman between the 200-step and 3,000-step scores at least 0.8 over all 20 and at least 0.6 over the 11 non-random masks.
-- **Reading 2 (it adds something):** the mask with the best 200-step score ends at least 0.05 dB above the mask with the best 0-step score after 3,000 steps, and by more than the range of one mask fine-tuned with three seeds.
-- **Worth building only if both hold.** Reported too: the same correlations for the 0-step score, and the 3,000-step spread over the non-random masks (room to gain). One scene, one size: decides only whether to build it.
+"does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q), fine-tuning on five more scenes (2026-12-04; O) and the fine-tuning pilot (2026-12-04; R).
 
 ## Next steps (in order)
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
@@ -73,7 +65,7 @@ Is it worth building a GA whose fitness fine-tunes each candidate briefly? `easp
    PUP 3D-GS and LightGaussian; compare against their no-fine-tuning numbers).
 5. **Final study:** 20-30 seeds on the winning comparison, with the tests in `BACKGROUND.md` section 8.
 
-**Open on fine-tuning** (plans to be written first): more seeds, a comparison with published pruning-with-fine-tuning methods, and searching the mask under fine-tuning (pilot above).
+**Open on fine-tuning** (plans to be written first): more seeds and a comparison with published pruning-with-fine-tuning methods. Searching under fine-tuning: only worth revisiting at 20 % kept (R).
 
 **More ideas (not started)**
 - GA design: `ga_c32` to 10 seeds (inconclusive at 3), then population size and selection pressure, tuned on two scenes and reported on the other two.
@@ -125,7 +117,7 @@ also constrain the worst (`--worst-tau`).
 ## Open questions
 1. **Real loss differs per scene:** a fixed 40 dB is not the same damage vs the photos everywhere (`--allowed-loss` derives the floor instead).
 2. **Size in bytes?** Needs an SH-degree gene.
-3. **Fine-tune after pruning?** Lean: prune-only in the loop, optional fine-tune of final solutions, reported separately.
+3. **Fine-tune after pruning?** Decided: prune-only in the loop, optional fine-tune of final solutions, reported separately (tables O, R).
 4. **Which comparison gets the 20-30 seeds?**
 5. **Who owns what** (genome / fitness vs logging / plots vs run scripts).
 

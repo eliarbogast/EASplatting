@@ -13,6 +13,6 @@ History only; nothing here is kept up to date. The working docs are one level up
 | [`run_weighted.sh`](run_weighted.sh) | All scenes, all methods, 10 seeds; superseded by `scripts/runs/run_main_plan.sh` | 2026-11-30 |
 | [`figures_2026-12-01.md`](figures_2026-12-01.md) | Results doc while 40 / 35 was still the main setting (tables lettered differently) | 2026-12-01 |
 | [`ea_plan_2026-12-01.md`](ea_plan_2026-12-01.md) | EA plan before adopting 41 / 36 and condensing the budget and fitness sections | 2026-12-01 |
-| [`analysis_plans.md`](analysis_plans.md) | Pre-run analysis plans and success criteria: GA vs CMA-ES, the two "earn its place" studies and their follow-ups | 2026-12-04 |
+| [`analysis_plans.md`](analysis_plans.md) | Pre-run analysis plans and success criteria: GA vs CMA-ES, the two "earn its place" studies, their follow-ups and the later fine-tuning runs | 2026-12-04 |
 | [`loso_four_scenes.md`](loso_four_scenes.md) | The preliminary four-scene leave-one-scene-out at 40 / 35 (old table H), superseded by the seven-scene one | 2026-12-04 |
 | [`figures_2026-12-01_test_views.md`](figures_2026-12-01_test_views.md) | Results doc when "passes" counted test views only (before the all-unseen-views check, photo metrics and new scenes) | 2026-12-01 |
