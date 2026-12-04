@@ -55,6 +55,14 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 Written before their runs, applied, and kept unchanged in [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
 "does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q), fine-tuning on five more scenes (2026-12-04; O) and the fine-tuning pilot (2026-12-04; R).
 
+### Analysis plan: the fine-tuning pilot at 20 % kept (written 2026-12-04, before the run)
+The 30 % pilot (R) left 20 % open: there the GA mask still led the sweep after fine-tuning (O).
+- **Setting:** as the 30 % pilot, only the size changes. `python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20`.
+- **Readings and verdict:** unchanged (a short fine-tune predicts a long one; it adds something; worth building only if both hold).
+- **Decision:** both hold: fine-tuning inside the fitness is worth building for heavy pruning, and comparing schedules comes next. Otherwise: drop it and fine-tune finals only.
+- **Known limits:** the random masks will likely carry the all-20 correlation, so the 11 non-random one matters. Counter showed no GA / sweep ranking flip at 20 % in O (bicycle did),
+  so "not met" here does not settle bicycle. One scene, one size.
+
 ## Next steps (in order)
 0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
