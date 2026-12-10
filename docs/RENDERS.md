@@ -32,6 +32,13 @@ screen is "this frame against the unpruned render", not the test PSNR (the singl
 Not fixed: classic 3DGS can still pop a little when the depth order of overlapping Gaussians flips, and novel camera
 positions can show floaters. Both are in the unpruned render too; tune the camera to avoid them.
 
+## First render (2026-12-10, pop-os)
+
+Preview about 40 s and final about 2 min for all five shots; default camera fine for counter and garden. `--tint` shows
+nothing: the Gaussians the genome removes barely change the image, so their orange never shows (the `removed` layout is
+the way to show what goes). Overshoot split: during the hold at the genome one novel orbit frame reads 37.9 dB against
+the unpruned render, under the 40 dB floor (the open unseen-view problem; expect the question).
+
 ## Steps on pop-os
 
 1. `conda activate gsprune`, from the repo root: `bash scripts/runs/run_prune_videos.sh preview` (960 wide, 30 fps, no

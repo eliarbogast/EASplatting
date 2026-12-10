@@ -1,7 +1,7 @@
 #!/bin/bash
 # presentation videos of scenes being pruned (easplatting.viz.prune_video), plan in docs/RENDERS.md.
 #   bash scripts/runs/run_prune_videos.sh preview   # minutes: 960 wide, 30 fps, to check the camera
-#   bash scripts/runs/run_prune_videos.sh final     # under an hour (a guess): 60 fps, 2x supersampled
+#   bash scripts/runs/run_prune_videos.sh final     # about 2 min on the RTX 5070 Ti: 60 fps, 2x supersampled
 # Videos and stills go to results/showcase/prune_video/ (not tracked); progress to results/prune_video.log.
 PY=${PY:-python}
 MODE=${1:-preview}
