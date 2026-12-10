@@ -56,7 +56,7 @@ Written before their runs, applied, and kept unchanged in [`archive/analysis_pla
 "does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q), fine-tuning on five more scenes (2026-12-04; O) and the fine-tuning pilot at 30 % and at 20 % kept (2026-12-04; R).
 
 ## Next steps (in order)
-0. **Final presentation:** use `figures/showcase/` (counter is the demo scene); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
+0. **Final presentation:** use `figures/showcase/` (counter is the demo scene) and the pruning videos of `docs/RENDERS.md` (written, not yet rendered); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
    Searching across scenes is not a clear fix (table P).
 2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).

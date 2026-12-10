@@ -48,6 +48,7 @@ are local and git-ignored; `figures/` is tracked.
 | Plan, decisions, open questions, compute budget, how fitness is measured | [`docs/EA_PLAN.md`](docs/EA_PLAN.md) |
 | How the GA and CMA-ES work, and how they compare so far | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
 | Results, figures, presentation ideas | [`figures/README.md`](figures/README.md) |
+| Presentation videos of a scene being pruned (shot list, how to render) | [`docs/RENDERS.md`](docs/RENDERS.md) |
 | Background (metrics, fitness options, baselines, pitfalls) | [`docs/BACKGROUND.md`](docs/BACKGROUND.md) (long) |
 | History (first GPU results, VACC notes, early plans) | [`docs/archive/`](docs/archive/README.md) |
 | Module-by-module layout and conventions (also the rules for Claude Code sessions) | [`CLAUDE.md`](CLAUDE.md) |
@@ -62,12 +63,12 @@ easplatting/
   pruning/    what a genome removes and how it is scored: thresholds, genome, fitness, scores
   search/     searchers, no scene or GPU knowledge: ea, cmaes, nsga2, map_elites
   runs/       tools that run searches: experiment (4 genes), weighted, loso, front, rescore, worst_views, unseen_views, photo_eval, finetune, finetune_pilot
-  viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), plot_earn (search curves, follow-up studies), showcase (presentation stills, GIF, wipe page, tables), explain (how each step works), viewer
+  viz/        figures and viewing: plot_run, plot_front, strip (render strips), orbit (video), prune_video (pruning videos), plot_earn (search curves, follow-up studies), showcase (presentation stills, GIF, wipe page, tables), explain (how each step works), viewer
 scripts/
   setup/      setup_local.sh, get_data.sh, train_gsplat.sh, check_env.py, download.py, measure.py
-  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_followups.sh, run_finetune_more.sh, run_finetune_pilot.sh, run_after_earn.sh, run_visuals.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
+  runs/       run_main_plan.sh, run_view_checks.sh, run_overnight.sh, run_final_checks.sh, run_new_scenes.sh, run_earn.sh, run_followups.sh, run_finetune_more.sh, run_finetune_pilot.sh, run_after_earn.sh, run_visuals.sh, run_prune_videos.sh, run_loso.sh, summarize_weighted.py, analyze_overnight.py, summarize_final.py, summarize_earn.py
 tests/        CPU tests with a fake gsplat
-docs/         RUNNING.md, EA_PLAN.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
+docs/         RUNNING.md, EA_PLAN.md, RENDERS.md, BACKGROUND.md, GA_VS_CMAES.md, archive/ (history only)
 figures/      TRACKED results: README.md (current tables), runs/ and runs_halfres/ (4-gene), weighted*/, single_sweeps/, loso/ (weighted genome)
 ```
 
