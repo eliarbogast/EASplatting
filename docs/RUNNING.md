@@ -198,6 +198,8 @@ bash scripts/runs/run_new_scenes.sh                                     # kitche
 python scripts/runs/summarize_final.py                                      # tables from figures/unseen_views and figures/photo_eval
 python scripts/runs/analyze_overnight.py                                    # applies that plan to the results
 python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
+python -m easplatting.viz.prune_video sweep overshoot evolution --scene counter       # the scene being pruned as the camera moves; --layout split|removed, --tint, --preview
+bash scripts/runs/run_prune_videos.sh preview                          # the presentation shot list (docs/RENDERS.md), then `final`
 ```
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,

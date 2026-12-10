@@ -96,8 +96,15 @@ def camera_axes(cams):
     return centers, downs, forwards
 
 
-def orbit_path(cams, frames, radius_scale=1.0, height_scale=1.0):
-    # a circle around the focus point at the typical camera distance and height
+def orbit_path(
+    cams,
+    frames,
+    radius_scale=1.0,
+    height_scale=1.0,
+    degrees=360.0,
+    start=0.0,
+):
+    # a circle (or an arc) around the focus point at the typical camera distance and height
     centers, downs, forwards = camera_axes(cams)
     up = -normalize(downs.mean(axis=0))
     focus = focus_point(centers, forwards)
@@ -110,7 +117,8 @@ def orbit_path(cams, frames, radius_scale=1.0, height_scale=1.0):
     second = np.cross(up, first)
 
     viewmats = []
-    for angle in np.linspace(0, 2 * np.pi, frames, endpoint=False):
+    angles = np.radians(start + np.linspace(0, degrees, frames, endpoint=False))
+    for angle in angles:
         around = np.cos(angle) * first + np.sin(angle) * second
         position = focus + radius * around + height * up
         viewmats.append(look_at(position, focus - position, -up))
