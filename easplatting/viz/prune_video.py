@@ -250,7 +250,8 @@ def make_video(sc, shot, args):
     show_psnr = args.layout == "split" or args.psnr
     test = ""
     if "test_psnr" in sc.run:
-        test = f"test views {sc.run['test_psnr']:.1f} dB (worst {sc.run['test_worst']:.1f})"
+        # the final genome's test-view numbers, not this frame's
+        test = f"final: test {sc.run['test_psnr']:.1f} dB, worst {sc.run['test_worst']:.1f}"
 
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / f"{sc.name}_{shot}_{args.layout}.mp4"
