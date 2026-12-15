@@ -30,7 +30,7 @@ from easplatting.pruning.thresholds import keep_mask
 
 SURFACE, INK, INK2 = "#fcfcfb", "#0b0b0b", "#52514e"
 CAPTION = {
-    "ga": "GA best",
+    "ga": "EA best",
     "sweep_importance": "importance sweep",
     "sweep_opacity": "opacity sweep",
 }
@@ -115,7 +115,7 @@ def write_index(img_dir, title, records):
         f"# {title}",
         "",
         "Lossless full-resolution PNGs (8-bit, not resized). Error map: black = identical, white = pixel error >= "
-        f"{ERR_MAX:g} of full brightness. `zoom{ZOOM}x` = the yellow box of `../renders.jpg` (the window, 1/{ZOOM} of the image's width and height, where the GA genome's error is "
+        f"{ERR_MAX:g} of full brightness. `zoom{ZOOM}x` = the yellow box of `../renders.jpg` (the window, 1/{ZOOM} of the image's width and height, where the EA genome's error is "
         "highest, the same for every column of a view) cut out at native pixels; the overview shows it {ZOOM}x larger. PSNR is against the unpruned render of the same view.",
         "",
     ]
@@ -229,7 +229,7 @@ def render_strip(run_dir, ctx=None, out=None):
                 err_ax.text(
                     0.04,
                     0.5,
-                    f"error row: |pruned - unpruned|\nblack = identical\nwhite = off by >= {ERR_MAX:g}\n(of full brightness)\n\nzoom row: {ZOOM}x crop of the\nyellow box (worst spot of\nthe GA genome)",
+                    f"error row: |pruned - unpruned|\nblack = identical\nwhite = off by >= {ERR_MAX:g}\n(of full brightness)\n\nzoom row: {ZOOM}x crop of the\nyellow box (worst spot of\nthe EA genome)",
                     fontsize=8.5,
                     color=INK2,
                     va="center",

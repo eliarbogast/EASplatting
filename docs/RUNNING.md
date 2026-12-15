@@ -210,7 +210,7 @@ python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figur
 ```bash
 python -m easplatting.viz.showcase --help                                   # stills, GIF, wipe page, tables -> figures/showcase/
 python -m easplatting.viz.explain --help                                    # how-each-step-works visuals -> figures/showcase/explain/
-python -m easplatting.viz.plot_earn curves transfer finetune                # search curves, leave-one-scene-out, fine-tuning plots
+python -m easplatting.viz.plot_earn curves transfer finetune                # search curves, leave-one-scene-out, fine-tuning plots; --paper: no in-image title
 python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
 python -m easplatting.viz.prune_video sweep overshoot evolution --scene counter       # the scene being pruned as the camera moves; --layout split|removed, --tint, --preview
 ```

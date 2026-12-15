@@ -25,8 +25,10 @@ from easplatting.viz.plot_run import AQUA, BLUE, GRAY, INK, ORANGE, SURFACE, _st
 SCENES = ["bonsai", "counter", "garden", "bicycle", "kitchen", "room", "stump"]
 TAG = "_t41_w36"
 OUT = Path("figures/showcase")
-METHODS = (("cmaes", "CMA-ES", AQUA), ("ga", "GA", BLUE), ("random", "random", ORANGE))
+METHODS = (("cmaes", "CMA-ES", AQUA), ("ga", "EA", BLUE), ("random", "random", ORANGE))
 NOTE = "full res, search floors 41 / 36 dB on 32 views"
+# --paper: no title inside the image (the caption carries it), written as <name>_paper.png
+PAPER = False
 
 
 def load(path):
@@ -44,7 +46,15 @@ def best_so_far(rows):
 
 def grid(title):
     fig, axes = plt.subplots(2, 4, figsize=(15, 7.5), facecolor=SURFACE)
-    fig.suptitle(title, x=0.01, ha="left", color=INK, fontsize=12, fontweight="bold")
+    if not PAPER:
+        fig.suptitle(
+            title,
+            x=0.01,
+            ha="left",
+            color=INK,
+            fontsize=12,
+            fontweight="bold",
+        )
     return fig, list(axes.flat)
 
 
@@ -52,7 +62,9 @@ def save(fig, axes, used, handles, name):
     for ax in axes[used:]:
         ax.axis("off")
     axes[used].legend(handles=handles, loc="center", frameon=False, fontsize=11)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    fig.tight_layout(rect=(0, 0, 1, 1 if PAPER else 0.95))
+    if PAPER:
+        name = name.replace(".png", "_paper.png")
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / name, dpi=130, facecolor=SURFACE)
     plt.close(fig)
@@ -125,15 +137,15 @@ def transfer_arms(scene):
 
     return [
         ("own 1-D sweep", INK, "D", picked(own["runs"], "sweep")),
-        ("borrowed GA", BLUE, "o", picked(borrowed["runs"], "ga", "calibrated")),
+        ("borrowed EA", BLUE, "o", picked(borrowed["runs"], "ga", "calibrated")),
         ("borrowed CMA-ES", AQUA, "o", picked(borrowed["runs"], "cmaes", "calibrated")),
         (
-            "averaged GA genomes",
+            "averaged EA genomes",
             ORANGE,
             "s",
             picked(borrowed["runs"], "mean", "calibrated"),
         ),
-        ("own GA", GRAY, "^", picked(own["runs"], "ga")),
+        ("own EA", GRAY, "^", picked(own["runs"], "ga")),
     ]
 
 
@@ -187,7 +199,7 @@ def finetune():
     for ax, report in zip(axes, reports):
         runs = report["runs"]
         for method, label, color in (
-            ("ga", "GA weights", BLUE),
+            ("ga", "EA weights", BLUE),
             ("sweep", "max sweep", ORANGE),
         ):
             picked = sorted(
@@ -288,7 +300,15 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("what", nargs="+", choices=list(PLOTS))
-    for name in parser.parse_args().what:
+    parser.add_argument(
+        "--paper",
+        action="store_true",
+        help="no title inside the image, written as <name>_paper.png",
+    )
+    args = parser.parse_args()
+    global PAPER
+    PAPER = args.paper
+    for name in args.what:
         PLOTS[name]()
 
 

@@ -135,7 +135,7 @@ def stills(sc, width=800):
                 image,
                 width,
                 [
-                    "pruned (GA genome)",
+                    "pruned (EA genome)",
                     f"{kept:.1f}% kept",
                     f"{psnr:.1f} dB vs unpruned",
                 ],
@@ -263,7 +263,7 @@ def evolution(sc, width=420):
     sheet(
         [frames[g] for g in chosen],
         1,
-        f"{sc.caption(i)}: GA seed {sc.run['seed']}; {LABEL}",
+        f"{sc.caption(i)}: EA seed {sc.run['seed']}; {LABEL}",
     ).save(out / "evolution.jpg", quality=90)
 
 
@@ -271,7 +271,7 @@ def race(sc, width=520):
     # the methods at equal budget: median-kept feasible run of each, render and error
     out = OUT / sc.name
     out.mkdir(parents=True, exist_ok=True)
-    names = dict(sweep="1-D sweep", random="random", cmaes="CMA-ES", ga="GA")
+    names = dict(sweep="1-D sweep", random="random", cmaes="CMA-ES", ga="EA")
     for tag in ("median", "worst"):
         i = sc.views[tag]
         reference = render_one(sc.scene, sc.cams, i)
@@ -303,7 +303,7 @@ def transfer(sc, width=520):
         return
     borrowed = json.loads(path.read_text())
     picks = [("own 1-D sweep", median_run(sc.summary, "sweep"))]
-    for method, label in (("ga", "borrowed GA"), ("mean", "averaged GA genomes")):
+    for method, label in (("ga", "borrowed EA"), ("mean", "averaged EA genomes")):
         run = median_run(
             dict(
                 runs=[
@@ -314,7 +314,7 @@ def transfer(sc, width=520):
             method,
         )
         picks.append((label, run and dict(run, method=method)))
-    picks.append(("own GA", sc.run))
+    picks.append(("own EA", sc.run))
     for tag in ("median", "worst"):
         i = sc.views[tag]
         reference = render_one(sc.scene, sc.cams, i)
@@ -330,7 +330,7 @@ def transfer(sc, width=520):
             lines = [label, f"{kept:.1f}% kept", f"{psnr:.1f} dB"]
             top.append(to_panel(image, width, lines))
             bottom.append(to_panel(error_map(image, reference), width, [label]))
-        title = f"{sc.caption(i)} ({tag} view of own GA): leave one scene out; {LABEL}"
+        title = f"{sc.caption(i)} ({tag} view of own EA): leave one scene out; {LABEL}"
         sheet(top + bottom, len(top), title).save(
             out / f"transfer_{tag}.jpg", quality=90
         )
@@ -397,7 +397,7 @@ def halfres(width=640):
     name = Path(str(views.names[j])).stem
     title = (
         f"bicycle train view {name}, full res render: the half-res search's worst view"
-        f" (4-gene, GA seeds {runs['half']['seed']} / {runs['full']['seed']}, floors 40 / 35)"
+        f" (4-gene, EA seeds {runs['half']['seed']} / {runs['full']['seed']}, floors 40 / 35)"
     )
     sheet(panels, 2, title).save(out / "halfres_failure.jpg", quality=90)
 
@@ -418,7 +418,7 @@ def export(name):
 
 def table(font_size=22):
     # cross-scene table: thumbnails, size, quality against the photo, FPS
-    heads = ["scene", "unpruned", "pruned (GA)", "kept", "PSNR vs photo", "FPS"]
+    heads = ["scene", "unpruned", "pruned (EA)", "kept", "PSNR vs photo", "FPS"]
     cell_w, cell_h = 360, 240
     widths = [170, cell_w, cell_w, 130, 260, 260]
     font = ImageFont.load_default(size=font_size)
@@ -461,7 +461,7 @@ def table(font_size=22):
                     (x + 10, y + cell_h // 2 - 20), text, font=font, fill=(11, 11, 11)
                 )
             x += w
-    note = "median-kept GA seed per scene; test views, full res, floors 41 / 36 (pass 40 / 35); FPS on an RTX 5070 Ti"
+    note = "median-kept EA seed per scene; test views, full res, floors 41 / 36 (pass 40 / 35); FPS on an RTX 5070 Ti"
     draw.text(
         (10, out.height - 40),
         note,
@@ -498,14 +498,18 @@ def bars():
         ax.bar(range(len(run["psnr"])), run["psnr"], color=colors, width=0.9)
         ax.plot(sweep["psnr"], "k.", ms=2, label="1-D sweep")
         ax.axhline(35, color="#b00020", ls="--", lw=1)
-        ax.set_ylim(min(run["psnr"]) - 2, 60)
+        # fit the axis to both runs, the floor stays in view
+        both = run["psnr"] + sweep["psnr"]
+        ax.set_ylim(min(min(both), 35) - 2, max(both) + 2)
         ax.set_xlim(-1, len(run["psnr"]))
         ax.set_title(
-            f"{name}: GA seed {run['seed']}, {100 * run['kept']:.1f}% kept",
+            f"{name}: EA seed {run['seed']}, {100 * run['kept']:.1f}% kept;"
+            f" 1-D sweep {100 * sweep['kept']:.1f}% kept",
             loc="left",
             fontsize=10,
         )
         ax.set_ylabel("dB vs unpruned")
+    from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
     fig.legend(
@@ -513,9 +517,10 @@ def bars():
             Patch(color="#1f77b4", label="fitness view (searched)"),
             Patch(color="#d95f02", label="test view"),
             Patch(color="#9a9a9a", label="other train view"),
-            Patch(color="#b00020", label="35 dB worst-view floor"),
+            Line2D([], [], color="k", marker=".", ls="", label="1-D max sweep"),
+            Line2D([], [], color="#b00020", ls="--", label="35 dB worst-view floor"),
         ],
-        ncol=4,
+        ncol=5,
         fontsize=8,
         loc="upper center",
     )

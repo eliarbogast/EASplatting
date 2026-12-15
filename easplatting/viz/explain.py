@@ -299,7 +299,7 @@ def search(scene):
         _style(ax, f"best passing genome: {sizes[-1]:.1f}% kept")
         ax.set_xlabel("generation")
         fig.suptitle(
-            f"{scene}: GA seed {run['seed']}, generation {g}, {len(seen)} evaluations; {LABEL}",
+            f"{scene}: EA seed {run['seed']}, generation {g}, {len(seen)} evaluations; {LABEL}",
             x=0.01,
             ha="left",
             color=INK,

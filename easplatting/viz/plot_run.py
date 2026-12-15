@@ -22,7 +22,7 @@ SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 BLUE, ORANGE, AQUA, GRAY = "#2a78d6", "#eb6834", "#1baf7a", "#8a8984"
 COLOR = {"ga": BLUE, "random": ORANGE, "sweep_importance": AQUA}
 LABEL = {
-    "ga": "GA",
+    "ga": "EA",
     "random": "random",
     "cmaes": "CMA-ES",
     "sweep_importance": "importance sweep",
@@ -331,7 +331,7 @@ def plot_compare(results_dir="results", out=None):
         constrained_layout=True,
     )
     fig.suptitle(
-        "% of Gaussians kept at the quality constraint, 4 genes (lower is better; GA/random: mean of seeds, bar = range)",
+        "% of Gaussians kept at the quality constraint, 4 genes (lower is better; EA/random: mean of seeds, bar = range)",
         x=0.01,
         ha="left",
         fontsize=11,
@@ -385,7 +385,7 @@ def plot_compare(results_dir="results", out=None):
                         fontsize=7.5,
                         color="white",
                     )
-            ax.set_xticks(range(len(show)), ["GA", "rand", "imp.", "opac."], fontsize=8)
+            ax.set_xticks(range(len(show)), ["EA", "rand", "imp.", "opac."], fontsize=8)
     fig.text(
         0.01,
         -0.01,

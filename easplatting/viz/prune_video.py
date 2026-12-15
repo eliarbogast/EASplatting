@@ -218,7 +218,7 @@ def evolution_shot(sc, fps, step=0.5):
         g = int(round(values[frame]))
         state = "passes" if bests[g]["fitness"] >= 0 else "misses"
         return [
-            f"{sc.name}: GA seed {sc.run['seed']}, generation {g:3d}",
+            f"{sc.name}: EA seed {sc.run['seed']}, generation {g:3d}",
             f"best genome {state} the floors",
             f"{kept * 100:5.1f}% of {len(masks[0]):,} kept",
         ]
