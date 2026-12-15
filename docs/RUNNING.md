@@ -159,7 +159,7 @@ python -m easplatting.runs.front --scene bonsai --views 32 --importance max     
 
 The half-res runs these flags grew out of are in [`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md).
 Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
-loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
+loss vs the photos), `--parents/--children/--generations/--mutation` (EA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
 `density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
 `fisher` did not work well alone).
 
@@ -182,7 +182,7 @@ python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods cmaes,ga
 python -m easplatting.runs.weighted --scene bicycle --seeds 3 --methods cmaes --view-select coverage --tau 41 --worst-tau 36   # coverage fitness views (_cov)
 ```
 
-Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
+Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the EA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
 `ga_cx02` (crossover, step 0.03 / 0.2), `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01) and `ga_c32` (32 children). Controls: `cmaes_rs` (random start),
 `sweep_<feature>[_low]` (a sweep on one feature, keeping high or low values).
 Output: `results/weighted/<scene>/`; non-default `--tau/--worst-tau`, `--views`, `--evals`, `--drop` or `--view-select coverage` add a suffix
@@ -228,7 +228,7 @@ log in `results/` (`grep FAILED` it). From Claude Code, set `PY=/home/eli/minifo
 | `run_main_plan.sh` | weighted genome at 40 / 35: single scenes (10 seeds), then leave-one-scene-out (3 seeds) | ~7 h | data for the four scenes |
 | `run_loso.sh` | leave-one-scene-out at 3, then 10 seeds (`METHODS=...` overrides) | | |
 | `run_view_checks.sh` | 64 fitness views, then the 41 / 36 margin | ~1.5 h | |
-| `run_overnight.sh` | **the main study**: GA vs CMA-ES at 41 / 36 | ~10 h | |
+| `run_overnight.sh` | **the main study**: EA vs CMA-ES at 41 / 36 | ~10 h | |
 | `run_final_checks.sh` | no-`sum`, coverage views, unseen views, photo metrics and FPS | ~2 h | `run_overnight.sh` |
 | `run_new_scenes.sh` | kitchen, room, stump with frozen settings | ~4 h | their data (section 2) |
 | `run_earn.sh` | seven-scene leave-one-scene-out and the fine-tuning proof of concept | | the above |
@@ -245,7 +245,7 @@ Tables from the results (CPU, print to the terminal; the tables in `figures/READ
 | Script | Tables for |
 |---|---|
 | `summarize_weighted.py` | the 40 / 35 and leave-one-scene-out runs (one-sided Mann-Whitney p values) |
-| `analyze_overnight.py` | the GA vs CMA-ES plan applied to the main study |
+| `analyze_overnight.py` | the EA vs CMA-ES plan applied to the main study |
 | `summarize_final.py` | `run_final_checks.sh` and `run_new_scenes.sh` (from `figures/unseen_views/` and `figures/photo_eval/`) |
 | `summarize_earn.py` | `run_earn.sh` and `run_followups.sh`, with their written criteria |
 

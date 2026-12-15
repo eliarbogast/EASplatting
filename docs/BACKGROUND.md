@@ -15,7 +15,7 @@ feasibility-first constraint (5.2 B) instead of a weighted sum; mutation + tourn
 ## 1. Project in one paragraph
 
 Take a **pretrained** 3DGS scene, define a small vector of pruning thresholds
-(min opacity, max scale, …), and evolve that vector with a GA (tournament
+(min opacity, max scale, …), and evolve that vector with an EA (tournament
 selection + mutation; crossover is optional, section 6.2). Each candidate produces a keep-mask over the
 Gaussians; the pruned scene is rendered from a set of cameras and compared to the
 unpruned renders. Fitness rewards high quality and few Gaussians. Stretch goal:
@@ -253,7 +253,7 @@ Most interpretable claim: "X% fewer Gaussians at < 0.5 dB loss."
 
 ### 6.3 Alternative genome (worth a sentence in the write-up)
 A direct per-Gaussian binary mask (millions of bits) is the "fully dynamic"
-version but is intractable for a GA; the threshold vector is a compact
+version but is intractable for an EA; the threshold vector is a compact
 **indirect encoding**. Spatial chunks (stretch goal) sit in between.
 
 ---
@@ -264,14 +264,14 @@ version but is intractable for a GA; the threshold vector is a compact
 2. **Fixed hand-tuned thresholds** — e.g. 3DGS's own opacity cull (0.005).
 3. **LightGaussian-style global pruning** — prune the bottom p% by importance
    score, for p ∈ {50, 60, 66, 75}, **without** fine-tuning.
-4. **Random search with the same evaluation budget** as the GA.
+4. **Random search with the same evaluation budget** as the EA.
 5. (Optional) **CMA-ES** with the same budget — a strong continuous optimizer;
-   good to show whether the GA's operators actually matter.
+   good to show whether the EA's operators actually matter.
 
-*(All five are implemented in `experiment.py`; 1-D sweeps are a sixth. Result: on 4 genes CMA-ES and a refined sweep matched or beat the GA; on weighted features CMA-ES < GA < sweep in kept %. See `figures/README.md`.)*
+*(All five are implemented in `experiment.py`; 1-D sweeps are a sixth. Result: on 4 genes CMA-ES and a refined sweep matched or beat the EA; on weighted features CMA-ES < EA < sweep in kept %. See `figures/README.md`.)*
 
 The search space is low-dimensional and fairly monotone (lower thresholds keep
-more), so random search / CMA-ES may match the GA. That's a legitimate finding —
+more), so random search / CMA-ES may match the EA. That's a legitimate finding —
 but you need the baseline to know.
 
 ---
@@ -285,7 +285,7 @@ but you need the baseline to know.
   seed/scene) on final quality at matched size (or size at matched quality);
   report median + IQR; Holm/Bonferroni if many comparisons.
 - **Plots:**
-  - Best-fitness-vs-evaluations curves (median ± IQR across seeds) for GA vs.
+  - Best-fitness-vs-evaluations curves (median ± IQR across seeds) for EA vs.
     random search vs. CMA-ES.
   - Quality-vs-size scatter / Pareto front with baselines as points.
   - Side-by-side renders + error heatmaps (`|pruned − unpruned|`) on a few views.
@@ -358,7 +358,7 @@ scene once, cache baselines); write each run's results to its own file. Cluster/
   - *PUP 3D-GS*, *Mini-Splatting*, *LightGaussian*, *EAGLES*, *Compact3D*, *ELMGS*.
   - All prune **during training and fine-tune**. Our angle: **post-hoc, training-free,
     gradient-free** threshold search; compare against their pruning stage only.
-  - A quick search found no prior EA/GA work on 3DGS pruning thresholds (not exhaustive).
+  - A quick search found no prior EA work on 3DGS pruning thresholds (not exhaustive).
 - *Faster-GS* (Hahlbohm et al., CVPR 2026) consolidates training optimizations (up to
   5× faster training); its summary doesn't mention pruning thresholds — read it before
   citing it as precedent for threshold tuning.
@@ -392,5 +392,5 @@ scene once, cache baselines); write each run's results to its own file. Cluster/
 
 The current layout is in `README.md`. Build order that worked: `gs_loader` → `cameras` + `render` (verify unpruned vs. GT) →
 `metrics` (verify against a known value, e.g. NerfBaselines' published numbers) → `thresholds` + `genome` + `fitness` → random search (simplest
-optimizer, validates the loop) → GA → the other searchers → multi-scene runs. The planned `search.py`, `run.py` and `configs/` were never built:
+optimizer, validates the loop) → EA → the other searchers → multi-scene runs. The planned `search.py`, `run.py` and `configs/` were never built:
 the searchers live in `easplatting/search/`, and `easplatting/runs/` holds the run tools.

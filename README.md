@@ -16,7 +16,7 @@ In one line each (details, caveats and the date of each finding: [`docs/EA_PLAN.
 - **Main result:** a weighted-feature genome (10 per-Gaussian feature ranks + one cutoff), evolved per scene, keeps fewer Gaussians than the best
   single-score sweep on all seven Mip-NeRF 360 scenes tried, at the same quality floor (search at 41 / 36 dB mean / worst view, pass at 40 / 35 on views the search never saw).
 - **Main limit:** on all unseen views the evolved genomes pass that floor much less often than the sweeps.
-- **CMA-ES vs GA:** CMA-ES prunes more, the GA passes unseen views more often ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
+- **CMA-ES vs EA:** CMA-ES prunes more, the EA passes unseen views more often ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
 - **Follow-ups:** weights borrowed from other scenes did not beat each scene's own sweep; fine-tuning after pruning recovers most of the quality,
   and the evolved mask's edge over the sweep then mostly disappears except at heavy pruning.
 - **Next:** the final presentation, then generalization to unseen views ([`docs/EA_PLAN.md`](docs/EA_PLAN.md), "Next steps").
@@ -44,7 +44,7 @@ Each fact lives in one doc; the others point to it.
 | Know where the project stands, what was decided and why, what comes next | [`docs/EA_PLAN.md`](docs/EA_PLAN.md) |
 | See the results (every table, figure and presentation note) | [`figures/README.md`](figures/README.md) |
 | Set up, run, check or measure anything; every tool and batch script with its options; GPU jobs from Claude Code | [`docs/RUNNING.md`](docs/RUNNING.md) |
-| Understand how the GA and CMA-ES work and how they compare | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
+| Understand how the EA and CMA-ES work and how they compare | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
 | Render the presentation videos of a scene being pruned | [`docs/RENDERS.md`](docs/RENDERS.md) |
 | Read a one-page explainer of the method and claims (results as of 2026-12-02) | [`docs/explainer.html`](docs/explainer.html) |
 | Look up background: file formats, cameras, metrics, fitness options, baselines, related work, pitfalls | [`docs/BACKGROUND.md`](docs/BACKGROUND.md) (long; written before the EA) |
@@ -91,8 +91,8 @@ A new module goes in the folder that matches its job, with a line here.
 
 | Module | Job |
 |---|---|
-| `experiment.py` | 4-gene genome on one scene: GA / random / CMA-ES / 1-D sweeps, JSONL per evaluation, held-out test PSNR |
-| `weighted.py` | weighted-feature genome on one scene (the main study); GA variants by name (`GA_VARIANTS`) |
+| `experiment.py` | 4-gene genome on one scene: EA / random / CMA-ES / 1-D sweeps, JSONL per evaluation, held-out test PSNR |
+| `weighted.py` | weighted-feature genome on one scene (the main study); EA variants by name (`GA_VARIANTS`) |
 | `front.py` | NSGA-II / MAP-Elites / random / sweeps on the size-quality plane |
 | `loso.py` | leave-one-scene-out transfer of the weighted genome |
 | `rescore.py` | re-score finished runs' best genomes at full resolution, no new search |

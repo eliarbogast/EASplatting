@@ -11,11 +11,11 @@ stills you use into `figures/showcase/`).
 | 1 | `sweep --tint` | counter, single, 1920 wide | 10 s | Hero shot. The genome's cutoff eases from 100 % kept to its own size while the camera arcs; Gaussians turn orange as they fade out. Bar and counter show % kept. |
 | 2 | `overshoot` | counter, split (unpruned \| pruned), 2 x 1280 | 21 s | Down to the genome (holds, ~40 dB), on to 10 % kept (visibly breaks), back to the genome. PSNR vs unpruned on screen. |
 | 3 | `sweep` | counter, removed (pruned \| removed only), 2 x 1280 | 10 s | What goes: haze, floaters and hidden Gaussians collecting on the right while the left barely changes. |
-| 4 | `evolution` | counter, single | ~2 s + 0.5 s per generation | The search: the best genome after each GA generation, crossfaded, with pass/miss and % kept. |
+| 4 | `evolution` | counter, single | ~2 s + 0.5 s per generation | The search: the best genome after each EA generation, crossfaded, with pass/miss and % kept. |
 | 5 | `sweep --tint` | garden, single | 10 s | The hero shot on an outdoor scene. |
 
-The genome is the median-kept GA run of the main study (`results/weighted/<scene>_t41_w36`), as in `showcase.py`. Counter
-first: all ten of its GA seeds pass on every unseen view. The camera path is new, so say on the slide that the PSNR on
+The genome is the median-kept EA run of the main study (`results/weighted/<scene>_t41_w36`), as in `showcase.py`. Counter
+first: all ten of its EA seeds pass on every unseen view. The camera path is new, so say on the slide that the PSNR on
 screen is "this frame against the unpruned render", not the test PSNR (the single layout shows the test PSNR instead).
 
 ## Why it won't flicker or stutter
