@@ -1,5 +1,5 @@
 #!/bin/bash
-# fine-tuning on the five scenes that did not give the hint (docs/EA_PLAN.md, written
+# fine-tuning on the five scenes that did not give the hint (docs/archive/analysis_plans.md, written
 # before the runs; about 2 h on an RTX 5070 Ti). Needs the main-study results.
 # Resumable: finished cases are skipped. Log: results/finetune.log.
 PY=${PY:-python}

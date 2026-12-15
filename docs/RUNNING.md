@@ -1,15 +1,17 @@
 # Running it
 
-How to set up, run, check and measure everything, on this machine. Commands run from the
-repo root with the env active (`conda activate gsprune`); tools are `python -m easplatting.<folder>.<name>`
-(folders: `scene`, `pruning`, `search`, `runs`, `viz`; see the README layout). For the plan and design questions see
-[`EA_PLAN.md`](EA_PLAN.md).
+How to set up, run, check and measure everything. Commands run from the repo root with the env active
+(`conda activate gsprune`); tools are `python -m easplatting.<folder>.<name>` (what each module does: the README layout).
+Sections 0-7 set up and verify the pipeline, 8 is for GPU jobs from Claude Code, 9 lists the EA tools and 10 the batch
+script behind each study. Why things are set the way they are: [`EA_PLAN.md`](EA_PLAN.md).
 
 ## 0. Check the machine first
 
 ```bash
 python scripts/setup/check_env.py            # safe anywhere, even before installing; paste the output when asking for help
 python scripts/setup/check_env.py --smoke    # after setup: also compile gsplat and render one Gaussian
+python scripts/setup/check_env.py --smoke-only        # only the compile + render, no report (pre-warms the build cache)
+python scripts/setup/check_env.py --prefetch-weights  # only download the LPIPS weights (gpu-run jobs have no network)
 ```
 
 | | Status |
@@ -102,6 +104,7 @@ readout of kept count, estimated size, render time and the current view's PSNR v
 modes: pruned, unpruned, removed only (what the thresholds delete), error x5. Buttons save the thresholds
 (`results/viewer/thresholds.json`) or the pruned `.ply`; `--cameras` adds a jump-to-camera dropdown. It binds to
 127.0.0.1 only (`--host 0.0.0.0` to expose it). The opacity-0.005 preset reproduces `evaluate`'s 87.9% kept on bonsai.
+It needs `viser` and `nerfview`, which come with gsplat's trainer requirements (`setup_local.sh`, unless `WITH_TRAINER=0`).
 
 ## 6. Measure this machine
 
@@ -136,26 +139,25 @@ Without `CUDA_HOME`, gsplat prints "No CUDA toolkit found" and fails with `'None
 `~/miniforge3/envs/gsprune/bin/python -m pytest -q tests`. (Also saved in Claude's memory, `gpu-runs-easplatting`.)
 Cluster (VACC) notes are archived in [`archive/vacc.md`](archive/vacc.md).
 
-## 9. Run the EA experiments (GPU; from Claude Code wrap each in `gpu-run`, section 8)
+## 9. The EA tools (GPU; from Claude Code wrap each in `gpu-run`, section 8)
 
-Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2). `--scene` is
-a Mip-NeRF 360 scene name (bonsai, counter, kitchen and room are indoor, `images_2`; the rest `images_4`; the weighted tools also take kitchen, room and stump). Importance scores are computed once per scene and mode and cached in
-`results/cache/`. Defaults are in each tool's `--help`. The main 4-gene protocol is the full-res command below plus `--score-scale 1`; the others reproduce the history in
-[`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md):
+Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data.sh mipnerf360 garden counter bicycle` and `... nb-checkpoints ...`, section 2).
+`--scene` is a Mip-NeRF 360 scene name (bonsai, counter, kitchen and room are indoor, `images_2`; the rest `images_4`; the weighted tools also take
+kitchen, room and stump). Importance scores and features are computed once per scene and cached in `results/cache/`. Defaults are in each tool's `--help`.
+**Code defaults are the older settings** (40 / 35 floors; for `experiment.py` also 8 half-res views): the main setting needs the flags below.
+
+### 9.1 4-gene genome (`runs/experiment.py`, `runs/front.py`, `runs/rescore.py`)
 
 ```bash
-python -m easplatting.runs.experiment --scene bonsai                       # 4 genes, ga,random,sweep, 3 seeds, 8 views, mean PSNR >= 40 dB
-python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35        # robust: 32 views, worst view >= 35 dB too
-python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max \
-    --methods ga,random,cmaes,sweep --sweep-refine 12                 # main run (chosen score, CMA-ES, refined sweeps)
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 --score-scale 1 \
+    --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # the full-res 4-gene protocol (folder gets _res1_sres1)
+python -m easplatting.runs.experiment --scene bonsai                       # defaults: ga,random,sweep, 3 seeds, 8 half-res views, mean PSNR >= 40 dB
 python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
-python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 \
-    --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # full-resolution fitness views (output folder gets _res1)
-#   main protocol: add --score-scale 1 (importance scores at full res; folder gets _res1_sres1)
 python -m easplatting.runs.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
 python -m easplatting.runs.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
 ```
 
+The half-res runs these flags grew out of are in [`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md).
 Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
 loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
 `density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
@@ -166,47 +168,86 @@ loss vs the photos), `--parents/--children/--generations/--mutation` (GA budget:
 `plots.png` (or `front.png`), `renders.jpg` and `summary.json` into the tracked `figures/runs/<run>/` and refreshes `figures/compare.png`: **commit `figures/` with every run**.
 
 Redo a run's figures without rerunning the search: `python -m easplatting.viz.plot_run results/<run>` (plots + `compare.png`; `--all` also copies
-the half-res runs into `figures/runs/`), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU),
-`python -m easplatting.viz.plot_run results/<run> --images` (publish a run's full-resolution images, ~17 MB). After a run, update the tables in `figures/README.md`.
+the half-res runs into `figures/runs/`; `--images` publishes the full-resolution images, ~17 MB), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU).
 
-### Weighted-feature genome, leave-one-scene-out and video
+### 9.2 Weighted-feature genome, one scene (`runs/weighted.py`): the main study
 
-Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views. **Main setting: `--tau 41 --worst-tau 36`**
-(search floors; the defaults are the older 40 / 35). `run_overnight.sh` reproduces the main results.
+Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views, 1,312 evaluations per run.
+**Main setting: `--tau 41 --worst-tau 36`.**
 
 ```bash
 python -m easplatting.runs.weighted --scene bonsai --features-only          # cache features first, one scene per process (GPU memory)
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods sweep,cmaes,ga,random --tau 41 --worst-tau 36
 python -m easplatting.runs.weighted --scene bonsai --seeds 10 --methods cmaes,ga --drop sum --tau 41 --worst-tau 36    # features left out (folder _nosum)
 python -m easplatting.runs.weighted --scene bicycle --seeds 3 --methods cmaes --view-select coverage --tau 41 --worst-tau 36   # coverage fitness views (_cov)
-python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every finished genome on every view -> figures/unseen_views/; --loso, --averages, --equal
-python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
-python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai (--all-scenes: other six of seven; methods mean, mean_seed average GA genomes)
-bash scripts/runs/run_main_plan.sh                                      # the 40 / 35 study: single scenes, then leave-one-scene-out (~7 h)
-bash scripts/runs/run_earn.sh                                           # seven-scene leave-one-scene-out + fine-tuning, logs to results/earn.log
-bash scripts/runs/run_followups.sh                                      # equal-size comparison and ten averaged genomes (~15 min), needs run_earn.sh
-python -m easplatting.runs.finetune --scene counter                     # fine-tune pruned scenes, figures/finetune/
-bash scripts/runs/run_finetune_more.sh                                  # the five scenes beyond counter and garden (~2 h); run_finetune_pilot.sh queues behind it
-python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20   # pilot at 20 % kept (~1 h)
-bash scripts/runs/run_loso.sh                                           # leave-one-scene-out at 3 then 10 seeds; METHODS=... overrides
-python scripts/runs/summarize_weighted.py                                    # tables for the 40 / 35 and transfer runs
-python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum
-bash scripts/runs/run_view_checks.sh                                    # 64 fitness views, then a 41 / 36 dB margin (~1.5 h)
-bash scripts/runs/run_overnight.sh                                      # the main study at 41 / 36 (~10 h)
-bash scripts/runs/run_final_checks.sh                                   # no-sum, coverage views, unseen views, photo metrics and FPS (~1 h)
-bash scripts/runs/run_new_scenes.sh                                     # kitchen, room, stump (~4 h; needs their data, section 2)
-python scripts/runs/summarize_final.py                                      # tables from figures/unseen_views and figures/photo_eval
-python scripts/runs/analyze_overnight.py                                    # applies that plan to the results
-python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
-python -m easplatting.viz.prune_video sweep overshoot evolution --scene counter       # the scene being pruned as the camera moves; --layout split|removed, --tint, --preview
-bash scripts/runs/run_prune_videos.sh preview                          # the presentation shot list (docs/RENDERS.md), then `final`
 ```
 
 Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the GA variants `ga_sa` (self-adaptive step), `ga_cx` (crossover), `ga_sacx`, `ga_cx003`,
 `ga_cx02` (crossover, step 0.03 / 0.2), `ga_cxdecay` (crossover, step 0.3 shrinking to 0.01) and `ga_c32` (32 children). Controls: `cmaes_rs` (random start),
-`sweep_<feature>[_low]` (a sweep on one feature, keeping high or low values). 1,312 evaluations per run.
-Output: `results/weighted/<scene>/` and `results/loso/<held out>/`; non-default `--tau/--worst-tau`, `--views`, `--evals`, `--drop` or `--view-select coverage` add a suffix (`_t41_w36`, `_v64`, `_e672`, `_nosum`, `_cov`). Finished runs are skipped on restart. From Claude Code, set
-`PY=/home/eli/miniforge3/envs/gsprune/bin/python` for the scripts and wrap them in `gpu-run`.
+`sweep_<feature>[_low]` (a sweep on one feature, keeping high or low values).
+Output: `results/weighted/<scene>/`; non-default `--tau/--worst-tau`, `--views`, `--evals`, `--drop` or `--view-select coverage` add a suffix
+(`_t41_w36`, `_v64`, `_e672`, `_nosum`, `_cov`), so the main study is `results/weighted/<scene>_t41_w36/`. Finished runs are skipped on restart.
+
+### 9.3 Checks on finished genomes (no new search)
+
+```bash
+python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every genome on every view -> figures/unseen_views/; --loso, --averages, --equal
+python -m easplatting.runs.worst_views --scene bonsai                       # per test view, vs unpruned and vs photo; --tag _t41_w36, --single sum
+python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
+```
+
+### 9.4 Across scenes and fine-tuning
+
+```bash
+python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai -> results/loso/<held out>/
+#   --all-scenes: the other six of seven; methods mean, mean_seed average GA genomes (all seeds / one seed per scene)
+python -m easplatting.runs.finetune --scene counter                     # fine-tune pruned scenes -> figures/finetune/
+python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20   # pilot at 20 % kept (~1 h)
+```
+
+### 9.5 Presentation figures and videos
+
+```bash
+python -m easplatting.viz.showcase --help                                   # stills, GIF, wipe page, tables -> figures/showcase/
+python -m easplatting.viz.explain --help                                    # how-each-step-works visuals -> figures/showcase/explain/
+python -m easplatting.viz.plot_earn curves transfer finetune                # search curves, leave-one-scene-out, fine-tuning plots
+python -m easplatting.viz.orbit --run results/weighted/counter_t41_w36               # video: unpruned | best | removed; --path flythrough
+python -m easplatting.viz.prune_video sweep overshoot evolution --scene counter       # the scene being pruned as the camera moves; --layout split|removed, --tint, --preview
+```
+
+Shot list and steps for the pruning videos: [`RENDERS.md`](RENDERS.md).
+
+## 10. Batch scripts: one per study
+
+Each `scripts/runs/run_*.sh` reproduces one study, resumes if stopped (finished runs are skipped), logs a failed step and goes on, and appends to a
+log in `results/` (`grep FAILED` it). From Claude Code, set `PY=/home/eli/miniforge3/envs/gsprune/bin/python` in the `env` list and run
+`/bin/bash scripts/runs/<script>` through `gpu-run` (section 8). Times are on the RTX 5070 Ti. In the order they were written:
+
+| Script | Study | Time | Needs |
+|---|---|---|---|
+| `run_main_plan.sh` | weighted genome at 40 / 35: single scenes (10 seeds), then leave-one-scene-out (3 seeds) | ~7 h | data for the four scenes |
+| `run_loso.sh` | leave-one-scene-out at 3, then 10 seeds (`METHODS=...` overrides) | | |
+| `run_view_checks.sh` | 64 fitness views, then the 41 / 36 margin | ~1.5 h | |
+| `run_overnight.sh` | **the main study**: GA vs CMA-ES at 41 / 36 | ~10 h | |
+| `run_final_checks.sh` | no-`sum`, coverage views, unseen views, photo metrics and FPS | ~2 h | `run_overnight.sh` |
+| `run_new_scenes.sh` | kitchen, room, stump with frozen settings | ~4 h | their data (section 2) |
+| `run_earn.sh` | seven-scene leave-one-scene-out and the fine-tuning proof of concept | | the above |
+| `run_after_earn.sh` | figures of that study and the counter videos (queued: waits for `run_earn.sh`) | | |
+| `run_followups.sh` | equal-size comparison and per-seed averaged genomes | ~15 min | `run_earn.sh` |
+| `run_finetune_more.sh` | fine-tuning on the five scenes beyond counter and garden | ~2 h | main study |
+| `run_finetune_pilot.sh` | fine-tuning inside the fitness, pilot (queued: waits for `run_finetune_more.sh`) | ~1 h | |
+| `run_visuals.sh` | rendered explainer visuals (queued: waits for `run_after_earn.sh`) | | |
+| `run_prune_videos.sh` | presentation pruning videos: `preview`, then `final` ([`RENDERS.md`](RENDERS.md)) | ~2 min | main study |
+
+The analysis plans these studies were judged by, written before the runs, are in [`archive/analysis_plans.md`](archive/analysis_plans.md).
+Tables from the results (CPU, print to the terminal; the tables in `figures/README.md` come from them):
+
+| Script | Tables for |
+|---|---|
+| `summarize_weighted.py` | the 40 / 35 and leave-one-scene-out runs (one-sided Mann-Whitney p values) |
+| `analyze_overnight.py` | the GA vs CMA-ES plan applied to the main study |
+| `summarize_final.py` | `run_final_checks.sh` and `run_new_scenes.sh` (from `figures/unseen_views/` and `figures/photo_eval/`) |
+| `summarize_earn.py` | `run_earn.sh` and `run_followups.sh`, with their written criteria |
 
 ## Troubleshooting
 

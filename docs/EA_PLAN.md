@@ -1,15 +1,15 @@
 # EA plan
 
 Status, decisions, next steps, compute budget, how fitness is measured and open questions (Eli + Areeb).
-How to run things: [`RUNNING.md`](RUNNING.md). Result tables: [`figures/README.md`](../figures/README.md).
-Background: [`BACKGROUND.md`](BACKGROUND.md). Early questions and the first prototype: [`archive/ea_plan_2026-11.md`](archive/ea_plan_2026-11.md).
+This is the one place for findings in words; the numbers behind them are in [`figures/README.md`](../figures/README.md) (tables named by letter).
+How to run things: [`RUNNING.md`](RUNNING.md). Background: [`BACKGROUND.md`](BACKGROUND.md). Earlier versions of this plan: [`archive/`](archive/README.md).
 
 ## Status (2026-12-04)
 
 **Built and verified** on a real GPU (RTX 5070 Ti): loading, cameras, rendering and metrics (match NerfBaselines and gsplat's own eval), the viewer, and the EA with two
-genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites (module map: [`CLAUDE.md`](../CLAUDE.md)). CPU tests run in GitHub Actions.
+genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II / MAP-Elites (module map: [`README.md`](../README.md#layout)). CPU tests run in GitHub Actions.
 
-**Findings** (tables and caveats in `figures/README.md`):
+**Findings:**
 - **Weighted features, 41 / 36:** CMA-ES < GA < best single-score sweep on all four scenes (and on kitchen, room, stump, which were run with frozen settings). On views the search never saw,
   the evolved genomes hold 40 / 35 less often than on test views alone: all four scenes 9 (CMA-ES) and 18 (GA) of 40 runs, new scenes 3 and 4 of 30; the sweeps pass 4 of 4 and 1 of 3.
   Robust gains: GA on counter, about half of garden, and kitchen with coverage-picked fitness views; not bicycle, room or stump.
@@ -34,7 +34,8 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
   test split (every 8th name-sorted camera), LPIPS-VGG on [-1,1]-rescaled inputs. Unpruned baseline = NerfBaselines'
   `gaussian-splatting` checkpoints (trained on the train split only, published per-scene metrics). Inria's own
   pretrained models may include test views, so use them only for quick tests.
-- **Scenes:** bonsai and counter (indoor, ~1.2 M Gaussians), garden and bicycle (outdoor, several million). bonsai is the dev scene.
+- **Scenes:** bonsai and counter (indoor, ~1.2 M Gaussians), garden and bicycle (outdoor, several million); bonsai is the dev scene, counter the demo scene.
+  kitchen, room and stump were added later as confirmation, run with settings frozen beforehand.
   Tanks & Temples comes from Inria's `tandt_db` (not NerfBaselines' T&T, which is preprocessed differently).
 - **Fitness:** feasibility-first. Minimize the kept fraction subject to a mean and a worst-view PSNR floor vs the unpruned renders (cached, not the photos; final
   numbers report both) on 32 train views at FULL resolution. Evolve on train views, report on test views.
@@ -52,11 +53,11 @@ genomes, feasibility-first fitness and GA / CMA-ES / random / sweeps / NSGA-II /
 - **Accepted:** our LPIPS-VGG is 0.008 above NerfBaselines' (within tolerance).
 
 ## Analysis plans
-Written before their runs, applied, and kept unchanged in [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
+Each written here before its run, then moved unchanged to [`archive/analysis_plans.md`](archive/analysis_plans.md): GA vs CMA-ES (2026-11-30; tables A-C),
 "does the GA earn its place?" (2026-12-02; N, O), its two follow-ups (2026-12-04; P, Q), fine-tuning on five more scenes (2026-12-04; O) and the fine-tuning pilot at 30 % and at 20 % kept (2026-12-04; R).
 
 ## Next steps (in order)
-0. **Final presentation:** use `figures/showcase/` (counter is the demo scene) and the pruning videos of `docs/RENDERS.md` (written, not yet rendered); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
+0. **Final presentation and write-up:** use `figures/showcase/` (counter is the demo scene) and the pruning videos of [`RENDERS.md`](RENDERS.md) (first rendered 2026-12-10); state the limits (unseen-view passes, the post-hoc margin). Do not start new scenes before it.
 1. **Generalization to unseen views** is the open problem: coverage-picked fitness views as the main setting (10 seeds on the four original scenes), a floor margin on the worst view, or more fitness views for the GA.
    Searching across scenes is not a clear fix (table P).
 2. **Bonsai and room worst views:** a gene that always keeps a high `max` rank (dropping `sum` did not help).
@@ -123,5 +124,5 @@ also constrain the worst (`--worst-tau`).
 
 ## Logging and visualization
 One rule: **one JSONL row per evaluation** (`results/<run>/log.jsonl`), plots are post-processing. Built: `summary.json` per run, run plots, render strips, viewer, video
-(see `RUNNING.md`). Ideas: load an evolved genome into the viewer; progress plots and health warnings during a run; per-gene histograms over generations; camera poses
+(see `RUNNING.md` section 9.5). Ideas: load an evolved genome into the viewer; progress plots and health warnings during a run; per-gene histograms over generations; camera poses
 coloured by PSNR. Talk visuals: `figures/README.md`, "Presentation kit".

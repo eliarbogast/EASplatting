@@ -58,7 +58,7 @@ def median_ga(summary):
 
 
 def readings(report):
-    # the written criteria (docs/EA_PLAN.md)
+    # the written criteria (docs/archive/analysis_plans.md)
     masks = report["masks"]
     names = list(masks)
     evolved = [n for n in names if masks[n]["method"] != "random"]

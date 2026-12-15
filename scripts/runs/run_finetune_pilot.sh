@@ -1,5 +1,5 @@
 #!/bin/bash
-# the fine-tuning-in-the-fitness pilot (docs/EA_PLAN.md, written before the run; about
+# the fine-tuning-in-the-fitness pilot (docs/archive/analysis_plans.md, written before the run; about
 # 1 h on an RTX 5070 Ti), queued behind run_finetune_more.sh. Gives up if that log is
 # silent for 1 hour. Resumable. Log: results/finetune_pilot.log.
 PY=${PY:-python}

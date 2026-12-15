@@ -3,7 +3,7 @@
 Long reference doc (skim the section you need; start at `README.md`; plan and status are in `EA_PLAN.md`). Notes for the EA-based
 3DGS pruning project (Eli & Areeb). Covers file
 formats and conventions, metrics, fitness design, genome/operators, baselines,
-experiment protocol, and known pitfalls. Pairs with `gs_loader.py`.
+experiment protocol, and known pitfalls. The conventions of section 2 are implemented in `easplatting/scene/gs_loader.py`.
 
 **Written before the EA existed (2026-11-02), so sections 5-8 and 10 are options and advice, not a record of what was built.** What we chose and
 why is in `EA_PLAN.md` ("Decisions already made"); what happened is in `figures/README.md`. Where this doc and those disagree, they win. Main differences:
