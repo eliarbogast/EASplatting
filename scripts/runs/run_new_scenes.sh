@@ -35,6 +35,10 @@ for scene in $SCENES; do
   run -m easplatting.runs.weighted --scene $scene --seeds 5 --methods cmaes,ga \
     --view-select coverage $MARGIN
 done
+# added after the runs above (2026-12-15): random search, 5 seeds, as in the main study
+for scene in $SCENES; do
+  run -m easplatting.runs.weighted --scene $scene --seeds 5 --methods random $MARGIN
+done
 for scene in $SCENES; do
   run -m easplatting.runs.unseen_views --scene $scene --tags _t41_w36 _t41_w36_cov
 done

@@ -13,7 +13,7 @@ The pipeline (loading, cameras, rendering and metrics; they match NerfBaselines 
 **The main experiment** (tables A-D, I-M): a weighted-feature genome (10 per-Gaussian feature weights + one cutoff), evolved per scene at search floors
 41 / 36 on 32 full-res train views, 10 seeds, 1,312 evaluations per run; EA and CMA-ES against random search and the best single-score sweep;
 bonsai, counter, garden, bicycle, then kitchen, room, stump with the settings frozen.
-- **Size:** CMA-ES < EA < best single-score sweep in % kept on all seven scenes.
+- **Size:** CMA-ES < EA < best single-score sweep in % kept on all seven scenes; random search (on the new scenes added 2026-12-15) keeps more than both on all seven.
 - **Unseen views (the main limit):** the evolved genomes hold 40 / 35 on all views the search never saw less often than on test views alone: all four scenes 9 (CMA-ES) and 18 (EA) of 40 runs, new scenes 3 and 4 of 30; the sweeps pass 4 of 4 and 1 of 3.
   Robust gains: EA on counter, about half of garden, and kitchen with coverage-picked fitness views; not bicycle, room or stump.
 - **EA vs CMA-ES:** CMA-ES keeps 2.4-3.3 points fewer, ~2.4 still at 4x budget; its middle start is not why. The EA passes unseen views more often (not compared at equal size; see table P). No EA variant beat the original `ga` (bonsai, 3 seeds).

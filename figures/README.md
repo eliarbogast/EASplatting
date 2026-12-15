@@ -64,12 +64,14 @@ Test-view quality, mean / worst view (dB, averaged over seeds):
 
 **L. Confirmation on new scenes** (kitchen, room, stump; settings frozen before the runs, `scripts/runs/run_new_scenes.sh`; 10 seeds, 41 / 36, `max` was also the best single score). Runs passing 40 / 35, test -> all unseen views.
 
-| Scene | % kept: sweep | CMA-ES | EA | Passes: sweep | CMA-ES | EA |
-|---|---|---|---|---|---|---|
-| kitchen | 54.5 | 45.3 | 47.9 | pass -> pass | 3 -> 0 of 10 | 8 -> 2 of 10 |
-| room | 37.0 | 28.6 | 31.8 | **fails** (worst 34.8) | 0 -> 0 | 0 -> 0 |
-| stump | 60.4 | 57.5 | 59.7 | pass -> **fails** (33.5) | 10 -> 3 | 10 -> 2 |
-| **Total** | | | | 2 -> 1 of 3 | **13 -> 3 of 30** | **18 -> 4 of 30** |
+| Scene | % kept: sweep | CMA-ES | EA | Random | Passes: sweep | CMA-ES | EA | Random (test only) |
+|---|---|---|---|---|---|---|---|---|
+| kitchen | 54.5 | 45.3 | 47.9 | 53.3 ± 2.4 | pass -> pass | 3 -> 0 of 10 | 8 -> 2 of 10 | 5 of 5 |
+| room | 37.0 | 28.6 | 31.8 | 41.2 ± 2.0 | **fails** (worst 34.8) | 0 -> 0 | 0 -> 0 | 3 of 5 |
+| stump | 60.4 | 57.5 | 59.7 | 65.7 ± 4.5 | pass -> **fails** (33.5) | 10 -> 3 | 10 -> 2 | 5 of 5 |
+| **Total** | | | | | 2 -> 1 of 3 | **13 -> 3 of 30** | **18 -> 4 of 30** | 13 of 15 |
+
+Random search (5 seeds, added 2026-12-15 for the search curves, outside the frozen plan; not run on all unseen views) keeps more than CMA-ES and the EA on all three, and more than the sweep on room and stump.
 
 Coverage-picked fitness views (5 seeds each; passes test -> all unseen): kitchen CMA-ES **5 -> 5** at 47.6 % kept, EA **5 -> 5** at 51.1 % (the same seeds with evenly spaced views: 3 -> 0 and 5 -> 2); room 0 of 5 for both (worst view about 31 dB, evenly spaced 26-28);
 stump CMA-ES 5 -> 1, EA 5 -> 2 (evenly spaced 5 -> 1 and 5 -> 1).

@@ -28,8 +28,8 @@ together with the test views they form the "all unseen" set used in Fig. 4.
 
 **Figure 3 — Search progress on seven scenes** (`showcase/search_curves.png`; without the in-image title: `showcase/search_curves_paper.png`)
 Smallest feasible % kept found so far against the number of fitness evaluations (lower is better); lines are the median over seeds, bands the range over seeds
-(CMA-ES and EA 10 seeds, random search 5; no random runs on kitchen, room and stump). Dashed: the best 1-D sweep over a single feature (`max`, the largest blend weight
-of a Gaussian in any view). Both evolutionary methods end below the sweep on every scene, and CMA-ES ends below the EA on every scene
+(CMA-ES and EA 10 seeds, random search 5). Dashed: the best 1-D sweep over a single feature (`max`, the largest blend weight
+of a Gaussian in any view). Both evolutionary methods end below the sweep on every scene, and CMA-ES ends below the EA on every scene; random search ends above both everywhere
 (by 2.4–3.3 points on the first four, Mann–Whitney, Holm p ≤ 0.0022). These are fitness-view results; Fig. 4 shows how they hold on unseen views. [A, L]
 
 **Figure 4 — Quality on every camera view** (`showcase/per_view_psnr.png`)

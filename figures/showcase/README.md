@@ -31,7 +31,7 @@ frame); the orbit leaves them, where pruned and unpruned differ far more (28.1 d
 - half-res vs full-res failure view: `bicycle/halfres_failure.jpg` (the half-res search's worst view at full res: 27.2 dB, a pass at half res)
 - cross-scene table with thumbnails, PSNR vs photo and FPS: `cross_scene.jpg`
 - per-view PSNR bars on every camera view, fitness / test / other-train coloured: `per_view_psnr.png`
-- search curves of the main study (EA / CMA-ES / random against the sweep; no random runs on kitchen, room, stump): `search_curves.png`
+- search curves of the main study (EA / CMA-ES / random against the sweep, all seven scenes): `search_curves.png`
 - leave-one-scene-out (N): `transfer.png` (every run; hollow = misses 40 / 35 on test views), `<scene>/transfer_median.jpg`, `transfer_worst.jpg` (renders and error maps)
 - fine-tuning (`python -m easplatting.viz.plot_earn finetune`; `--paper` adds `<name>_paper.png` without the in-image title): `finetune.png`, `finetune_<scene>.jpg` (bottom row zooms on the region pruning changed most)
 - how each step works (`python -m easplatting.viz.explain`, `explain/`): the whole method (`pipeline.png`, `pipeline.gif`), one EA run generation by generation
