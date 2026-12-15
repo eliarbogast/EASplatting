@@ -90,8 +90,8 @@ the GIFs and videos (presentation only).
 
 ---
 
-## Still to regenerate (on the machine with `results/` and the GPU)
-These images still say "GA" inside them, and the two `_paper` copies above do not exist yet; the code already uses "EA":
+## Regenerating these images (on the machine with `results/` and the GPU)
+Regenerated with "EA" labels and the two `_paper` copies on 2026-12-15 by:
 ```bash
 python -m easplatting.viz.plot_earn curves transfer --paper    # search_curves_paper.png, transfer_paper.png
 python -m easplatting.viz.plot_earn curves transfer            # search_curves.png, transfer.png (titled)
