@@ -4,7 +4,7 @@ What is in this folder and how it was made. The figures picked for the writeup, 
 [`../CAPTIONS.md`](../CAPTIONS.md). The tables they come from: [`../README.md`](../README.md). Pruning videos: [`docs/RENDERS.md`](../../docs/RENDERS.md).
 
 ## Story for the talk
-**Story** (letters are tables in [`../README.md`](../README.md)): (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
+**Story** (letters are tables: A-M in [`../README.md`](../README.md), N-R in [`../FOLLOWUPS.md`](../FOLLOWUPS.md), E-H in [`../archive/`](../archive/README.md)): (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
 (3) an importance score is the big gain, but on 4 genes CMA-ES only ties a sweep; (4) full resolution, a worst-view floor and a safety margin keep results honest;
 (5) over 10 per-Gaussian features evolution keeps 2.5-8 points fewer Gaussians than the best single score and holds 40 / 35 on test views in about half the runs,
 but on all unseen views only the EA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);

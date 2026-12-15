@@ -2,7 +2,7 @@
 
 **In short:** both beat every single-score sweep on the search views. Our CMA-ES keeps fewer Gaussians than the EA on the same budget (still 2.4 points fewer at four times the budget),
 but the EA's results pass more often on views the search never saw (not compared at equal size, which matters: table P in
-[`figures/README.md`](../figures/README.md)). Plan: [`archive/analysis_plans.md`](archive/analysis_plans.md).
+[`figures/FOLLOWUPS.md`](../figures/FOLLOWUPS.md)). Plan: [`archive/analysis_plans.md`](archive/analysis_plans.md).
 
 ## What both are searching (`runs/weighted.py`)
 

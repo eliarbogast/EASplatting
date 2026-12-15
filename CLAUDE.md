@@ -12,7 +12,7 @@ Status, findings and next steps: `docs/EA_PLAN.md`. Results: `figures/README.md`
 - `docs/EA_PLAN.md`: status, decisions, next steps, compute budget, how fitness is measured, open questions.
 - `docs/RUNNING.md`: how to run, check and measure things; the `gpu-run` recipe (section 8); every EA tool with its
   options (section 9); the batch scripts, one per study (section 10).
-- `figures/README.md`: every result table, main experiment first, then the follow-ups. `figures/CAPTIONS.md`: the writeup
+- `figures/README.md`: the main experiment's tables (A-M); `figures/FOLLOWUPS.md`: the follow-up studies (N-R). `figures/CAPTIONS.md`: the writeup
   figures and captions; `figures/showcase/README.md`: the presentation material; `figures/archive/`: earlier results (4-gene,
   half-res, no margin), where new 4-gene runs still publish.
 - `docs/BACKGROUND.md`: long reference written before the EA (metrics, fitness options, baselines, pitfalls).
@@ -60,7 +60,7 @@ line in the README layout.
 - Tests: `python -m pytest -q tests` (CPU, no GPU needed). Keep them passing; add a test
   with the fake rasterizer for new plumbing. GitHub Actions runs them on every push (`.github/workflows/tests.yml`, installs only
   `requirements.txt` + CPU torch): any new third-party import must be added to `requirements.txt`, or CI fails with `ModuleNotFoundError`.
-- Docs: state each fact once and point to it elsewhere. After a new run update `figures/README.md`; after a decision or a
+- Docs: state each fact once and point to it elsewhere. After a new run update `figures/README.md` (or `FOLLOWUPS.md`); after a decision or a
   finished step update `docs/EA_PLAN.md` (status, next steps); after a new module or script update the README layout and
   `docs/RUNNING.md`. An analysis plan is written in `docs/EA_PLAN.md` before its run, then moved unchanged to
   `docs/archive/analysis_plans.md`. Keep docs brief.

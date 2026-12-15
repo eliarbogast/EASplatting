@@ -1,7 +1,8 @@
 # EA plan
 
 Where the project stands, what was decided and why, and what comes next (Eli + Areeb). Findings are stated here in words; the numbers behind
-them are in [`figures/README.md`](../figures/README.md) (tables named by letter). How to run things: [`RUNNING.md`](RUNNING.md).
+them are in tables named by letter: A-M (main experiment) in [`figures/README.md`](../figures/README.md), N-R (follow-ups) in
+[`figures/FOLLOWUPS.md`](../figures/FOLLOWUPS.md), E-H (earlier work) in [`figures/archive/`](../figures/archive/README.md). How to run things: [`RUNNING.md`](RUNNING.md).
 Earlier versions of this plan, the fitness-metric assessment and the pre-run analysis plans: [`archive/`](archive/README.md).
 
 ## Status (2026-12-15)

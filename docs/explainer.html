@@ -24,7 +24,7 @@ polyline.cma{stroke:var(--evo)}polyline.sw{stroke:var(--sweep)}.bad{fill:var(--b
 .k i{display:inline-block;width:18px;height:3px;margin:0 6px 3px 14px}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap"></head><body><main>
 <h1>How evolved pruning works, and what we can claim</h1>
-<p class="mute">EASplatting notes for Eli and Areeb. Results as of 2026-12-02 (numbers re-checked against the data 2026-12-10); table letters refer to <code>figures/README.md</code>. Not covered here: the later seven-scene leave-one-scene-out, fine-tuning and size/speed studies (tables M-R there).</p>
+<p class="mute">EASplatting notes for Eli and Areeb. Results as of 2026-12-02 (numbers re-checked against the data 2026-12-10); table letters refer to <code>figures/README.md</code> (A-M), <code>figures/FOLLOWUPS.md</code> (N-R) and <code>figures/archive/README.md</code> (E-H). Not covered here: the later seven-scene leave-one-scene-out, fine-tuning and size/speed studies (tables M-R there).</p>
 <blockquote>Evolution keeps a few points fewer Gaussians than the best single importance score. We cannot claim "no loss in quality": there is a small average loss on views from the same capture, worst views often fail on views the search never saw, and viewpoints off the capture path are untested.</blockquote>
 
 <h2>The sweep is a competitor, not a first stage</h2>

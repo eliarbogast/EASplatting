@@ -23,7 +23,7 @@ The search sees 32 full-resolution train views and must hold 41 dB mean / 36 dB 
 
 ![Search progress on seven scenes](figures/showcase/search_curves.png)
 
-Every table: [`figures/README.md`](figures/README.md). Writeup figures and captions: [`figures/CAPTIONS.md`](figures/CAPTIONS.md).
+Every table: [`figures/README.md`](figures/README.md) (main experiment) and [`figures/FOLLOWUPS.md`](figures/FOLLOWUPS.md). Writeup figures and captions: [`figures/CAPTIONS.md`](figures/CAPTIONS.md).
 What it means and what comes next: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). Reproduce it: `bash scripts/runs/run_overnight.sh` and `run_new_scenes.sh` ([`docs/RUNNING.md`](docs/RUNNING.md) sections 9.1 and 10).
 Earlier work (the 4-gene genome, half-res runs, no safety margin) is in [`figures/archive/`](figures/archive/README.md) and [`docs/archive/`](docs/archive/README.md).
 
@@ -48,7 +48,7 @@ Each fact lives in one doc; the others point to it.
 | I want to... | Read |
 |---|---|
 | Know where the project stands, what was decided and why, what comes next | [`docs/EA_PLAN.md`](docs/EA_PLAN.md) |
-| See the results (every table) | [`figures/README.md`](figures/README.md) |
+| See the results: the main experiment; the follow-up studies | [`figures/README.md`](figures/README.md), [`figures/FOLLOWUPS.md`](figures/FOLLOWUPS.md) |
 | Use the writeup figures and their captions; the presentation material | [`figures/CAPTIONS.md`](figures/CAPTIONS.md), [`figures/showcase/README.md`](figures/showcase/README.md) |
 | Set up, run, check or measure anything; every tool and batch script with its options; GPU jobs from Claude Code | [`docs/RUNNING.md`](docs/RUNNING.md) |
 | Understand how the EA and CMA-ES work and how they compare | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
@@ -133,7 +133,7 @@ scripts/runs/    one batch script per study (run_*.sh, resumable) and the script
                  (summarize_*.py, analyze_overnight.py); which is which: docs/RUNNING.md section 10
 tests/           CPU tests with a fake gsplat (tests/fake_gsplat); run in GitHub Actions (.github/workflows/tests.yml)
 docs/            the docs in the table above; archive/ holds history only
-figures/         TRACKED results. README.md (all tables), CAPTIONS.md (writeup figures); weighted/ and single_sweeps/ (main study,
+figures/         TRACKED results. README.md (main experiment tables), FOLLOWUPS.md (follow-up tables), CAPTIONS.md (writeup figures); weighted/ and single_sweeps/ (main study,
                  <scene>_t41_w36), unseen_views/, photo_eval/ (its checks), loso/, finetune/, finetune_pilot/ (follow-ups),
                  showcase/ (writeup and presentation figures), archive/ (earlier work: 4-gene runs, half-res, no margin)
 data/ pretrained/ results/ ext/ .torch_extensions/   local and git-ignored (datasets, checkpoints, run logs, gsplat source, build cache)

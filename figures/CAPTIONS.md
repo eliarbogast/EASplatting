@@ -1,6 +1,6 @@
 # Writeup figures and captions
 
-Draft captions for the final writeup; paths are relative to `figures/`. Numbers come from the tables in [`README.md`](README.md)
+Draft captions for the final writeup; paths are relative to `figures/`. Numbers come from the tables in [`README.md`](README.md) (A-M), [`FOLLOWUPS.md`](FOLLOWUPS.md) (N-R) and [`archive/README.md`](archive/README.md) (E-H)
 (the letters in brackets point to them and are not for the writeup). "EA" is our genetic algorithm (mutation, tournament selection,
 elitism); CMA-ES is reported by name. `python -m easplatting.viz.plot_earn curves transfer finetune --paper` writes the `_paper` copies.
 
