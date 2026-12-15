@@ -4,7 +4,7 @@
 
 Quality is the worst-view PSNR (--quality mean for the mean), clipped to [20, 60] dB.
 Hypervolume 1.0 would mean nothing kept at 60 dB.
-Writes results/<scene>_front_v<views>/ and publishes front.png into figures/runs/.
+Writes results/<scene>_front_v<views>/ and publishes front.png into figures/archive/runs/.
 """
 
 import argparse

@@ -8,18 +8,24 @@ weights gives a keep-mask over the Gaussians; the pruned scene is rendered with
 Evaluation follows the [NerfBaselines](https://nerfbaselines.github.io/mipnerf360) Mip-NeRF 360 protocol.
 (EA class project: Eli + Areeb.)
 
-## Status
+## The main experiment
 
-The pipeline and the EA are built and evaluated; the project is in its write-up and presentation phase.
-In one line each (details, caveats and the date of each finding: [`docs/EA_PLAN.md`](docs/EA_PLAN.md), "Status"; numbers: [`figures/README.md`](figures/README.md)):
+A **weighted-feature genome** (one weight per per-Gaussian feature rank, 10 features, plus one cutoff that sets how many Gaussians go) is evolved
+separately on each scene, by our EA and by CMA-ES, against random search and the best single-score 1-D sweep at the same budget (1,312 evaluations).
+The search sees 32 full-resolution train views and must hold 41 dB mean / 36 dB worst view against the unpruned render; a run passes if it holds
+40 / 35 on views it never saw. Seven Mip-NeRF 360 scenes: bonsai, counter, garden, bicycle (10 seeds each), then kitchen, room, stump with the settings frozen.
 
-- **Main result:** a weighted-feature genome (10 per-Gaussian feature ranks + one cutoff), evolved per scene, keeps fewer Gaussians than the best
-  single-score sweep on all seven Mip-NeRF 360 scenes tried, at the same quality floor (search at 41 / 36 dB mean / worst view, pass at 40 / 35 on views the search never saw).
-- **Main limit:** on all unseen views the evolved genomes pass that floor much less often than the sweeps.
-- **CMA-ES vs EA:** CMA-ES prunes more, the EA passes unseen views more often ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)).
+- **Result:** both evolved searchers keep fewer Gaussians than the best single score on all seven scenes; CMA-ES prunes most, the EA passes unseen views more
+  often ([`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md)). Pruned scenes are 1.7-3.1x smaller and render 1.3-1.6x faster.
+- **Main limit:** on all unseen views the evolved genomes pass the floor much less often than the sweeps (robust on counter, about half of garden).
 - **Follow-ups:** weights borrowed from other scenes did not beat each scene's own sweep; fine-tuning after pruning recovers most of the quality,
   and the evolved mask's edge over the sweep then mostly disappears except at heavy pruning.
-- **Next:** the final presentation, then generalization to unseen views ([`docs/EA_PLAN.md`](docs/EA_PLAN.md), "Next steps").
+
+![Search progress on seven scenes](figures/showcase/search_curves.png)
+
+Every table: [`figures/README.md`](figures/README.md). Writeup figures and captions: [`figures/CAPTIONS.md`](figures/CAPTIONS.md).
+What it means and what comes next: [`docs/EA_PLAN.md`](docs/EA_PLAN.md). Reproduce it: `bash scripts/runs/run_overnight.sh` and `run_new_scenes.sh` ([`docs/RUNNING.md`](docs/RUNNING.md) sections 9.1 and 10).
+Earlier work (the 4-gene genome, half-res runs, no safety margin) is in [`figures/archive/`](figures/archive/README.md) and [`docs/archive/`](docs/archive/README.md).
 
 ## Quickstart (Linux + NVIDIA GPU)
 
@@ -42,12 +48,14 @@ Each fact lives in one doc; the others point to it.
 | I want to... | Read |
 |---|---|
 | Know where the project stands, what was decided and why, what comes next | [`docs/EA_PLAN.md`](docs/EA_PLAN.md) |
-| See the results (every table, figure and presentation note) | [`figures/README.md`](figures/README.md) |
+| See the results (every table) | [`figures/README.md`](figures/README.md) |
+| Use the writeup figures and their captions; the presentation material | [`figures/CAPTIONS.md`](figures/CAPTIONS.md), [`figures/showcase/README.md`](figures/showcase/README.md) |
 | Set up, run, check or measure anything; every tool and batch script with its options; GPU jobs from Claude Code | [`docs/RUNNING.md`](docs/RUNNING.md) |
 | Understand how the EA and CMA-ES work and how they compare | [`docs/GA_VS_CMAES.md`](docs/GA_VS_CMAES.md) |
 | Render the presentation videos of a scene being pruned | [`docs/RENDERS.md`](docs/RENDERS.md) |
 | Read a one-page explainer of the method and claims (results as of 2026-12-02) | [`docs/explainer.html`](docs/explainer.html) |
 | Look up background: file formats, cameras, metrics, fitness options, baselines, related work, pitfalls | [`docs/BACKGROUND.md`](docs/BACKGROUND.md) (long; written before the EA) |
+| Read earlier results (4-gene genome, half-res, no margin) | [`figures/archive/`](figures/archive/README.md) |
 | Read the pre-run analysis plans, old plans and bring-up records | [`docs/archive/`](docs/archive/README.md) (history only) |
 | Know the code conventions and the rules for Claude Code sessions | [`CLAUDE.md`](CLAUDE.md) |
 
@@ -91,8 +99,8 @@ A new module goes in the folder that matches its job, with a line here.
 
 | Module | Job |
 |---|---|
-| `experiment.py` | 4-gene genome on one scene: EA / random / CMA-ES / 1-D sweeps, JSONL per evaluation, held-out test PSNR |
-| `weighted.py` | weighted-feature genome on one scene (the main study); EA variants by name (`GA_VARIANTS`) |
+| `weighted.py` | **the main experiment**: weighted-feature genome on one scene; EA variants by name (`GA_VARIANTS`) |
+| `experiment.py` | earlier 4-gene genome on one scene: EA / random / CMA-ES / 1-D sweeps, JSONL per evaluation, held-out test PSNR |
 | `front.py` | NSGA-II / MAP-Elites / random / sweeps on the size-quality plane |
 | `loso.py` | leave-one-scene-out transfer of the weighted genome |
 | `rescore.py` | re-score finished runs' best genomes at full resolution, no new search |
@@ -106,7 +114,7 @@ A new module goes in the folder that matches its job, with a line here.
 
 | Module | Job |
 |---|---|
-| `plot_run.py` | standard PNG per run + `figures/compare.png` (`experiment.py` calls its `publish()`) |
+| `plot_run.py` | standard PNG per 4-gene run + `figures/archive/compare.png` (`experiment.py` calls its `publish()`) |
 | `plot_front.py` | `front.png` for a `front.py` run |
 | `plot_earn.py` | weighted-genome search curves, leave-one-scene-out and fine-tuning plots -> `figures/showcase/` |
 | `strip.py` | render strip per run (GPU): `renders.jpg` + full-res `images/` |
@@ -125,9 +133,9 @@ scripts/runs/    one batch script per study (run_*.sh, resumable) and the script
                  (summarize_*.py, analyze_overnight.py); which is which: docs/RUNNING.md section 10
 tests/           CPU tests with a fake gsplat (tests/fake_gsplat); run in GitHub Actions (.github/workflows/tests.yml)
 docs/            the docs in the table above; archive/ holds history only
-figures/         TRACKED results: README.md (all tables), compare.png, runs/ and runs_halfres/ (4-gene), weighted/ (main study,
-                 <scene>_t41_w36), weighted_checks/, weighted_tune/, single_sweeps/, loso/, unseen_views/, photo_eval/,
-                 finetune/, finetune_pilot/, showcase/ (presentation material)
+figures/         TRACKED results. README.md (all tables), CAPTIONS.md (writeup figures); weighted/ and single_sweeps/ (main study,
+                 <scene>_t41_w36), unseen_views/, photo_eval/ (its checks), loso/, finetune/, finetune_pilot/ (follow-ups),
+                 showcase/ (writeup and presentation figures), archive/ (earlier work: 4-gene runs, half-res, no margin)
 data/ pretrained/ results/ ext/ .torch_extensions/   local and git-ignored (datasets, checkpoints, run logs, gsplat source, build cache)
 ```
 

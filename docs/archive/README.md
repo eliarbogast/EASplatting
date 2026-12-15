@@ -16,3 +16,5 @@ History only; nothing here is kept up to date. The working docs are one level up
 | [`figures_2026-12-01_test_views.md`](figures_2026-12-01_test_views.md) | Results doc when "passes" counted test views only (before the all-unseen-views check, photo metrics and new scenes) | 2026-12-01 |
 | [`analysis_plans.md`](analysis_plans.md) | Pre-run analysis plans and success criteria: GA vs CMA-ES, the two "earn its place" studies, their follow-ups and the later fine-tuning runs | 2026-12-04 |
 | [`loso_four_scenes.md`](loso_four_scenes.md) | The preliminary four-scene leave-one-scene-out at 40 / 35 (old table H), superseded by the seven-scene one | 2026-12-04 |
+| [`fitness_assessment_2026-11-11.md`](fitness_assessment_2026-11-11.md) | What PSNR / SSIM / LPIPS against the unpruned render mean for pruning (bonsai), and why PSNR alone is enough in the loop | 2026-12-15 |
+| [`ea_plan_2026-12-15.md`](ea_plan_2026-12-15.md) | The EA plan before it was reorganized around the main experiment (longer fitness section, logging ideas, open questions since answered) | 2026-12-15 |

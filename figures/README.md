@@ -1,6 +1,13 @@
-# Results and figures
+# Results
 
-The single place for results; plans and open questions are in [`docs/EA_PLAN.md`](../docs/EA_PLAN.md).
+All results, one table each; what they mean for the project and what comes next is in [`docs/EA_PLAN.md`](../docs/EA_PLAN.md).
+**Figures for the writeup and their captions: [`CAPTIONS.md`](CAPTIONS.md).** Everything else made for the talk: [`showcase/README.md`](showcase/README.md).
+
+**The main experiment:** a weighted-feature genome (one weight per per-Gaussian feature rank, 10 features, plus one cutoff) evolved separately on each
+scene by an EA and by CMA-ES, against random search and the best single-score sweep at the same budget. Four Mip-NeRF 360 scenes (bonsai, counter,
+garden, bicycle), confirmed on three more (kitchen, room, stump). Tables A-D and I-M below. Two follow-up studies come after it: borrowing weights from
+other scenes (N, P, Q) and fine-tuning after pruning (O, R). Earlier work (no safety margin, EA variants, the 4-gene genome, half-res runs; tables E-H)
+is in [`archive/README.md`](archive/README.md).
 
 **Terms**
 - **Quality:** PSNR (dB) of the pruned render against the unpruned one; higher is closer. **% kept:** share of Gaussians left (lower is better).
@@ -10,24 +17,20 @@ The single place for results; plans and open questions are in [`docs/EA_PLAN.md`
   features still use all train views). The all-unseen check was added after the main runs (tables I, J): a worst-view floor over ten times more views is stricter by construction,
   and the sweeps pass it too.
 
+
 | Folder | Holds (`summary.json` per run folder unless noted) |
 |---|---|
-| `weighted/<scene>_t41_w36/`, `weighted/<scene>_t41_w36_e5216/` | main results (A, C) and the long runs (B) |
-| `single_sweeps/<scene>[_t41_w36]/` | a 1-D sweep of every feature, at both settings |
-| `weighted/<scene>/` | no margin, 40 / 35 (E) |
-| `weighted_checks/<scene>_v64/` | 64 fitness views (E) |
-| `weighted_tune/bonsai/`, `loso/<scene>/` | EA variants (F); the earlier four-scene leave-one-scene-out (H, [archived](../docs/archive/loso_four_scenes.md)) |
+| `weighted/<scene>_t41_w36/`, `weighted/<scene>_t41_w36_e5216/` | **main study** (A, C) and its long runs (B) |
+| `single_sweeps/<scene>_t41_w36/` | its baseline: a 1-D sweep of every feature |
+| `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
+| `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
+| `showcase/` | writeup and presentation figures ([`CAPTIONS.md`](CAPTIONS.md), [`showcase/README.md`](showcase/README.md)) |
 | `loso/<scene>_t41_w36_7s/`, `loso/summary_earn.txt` | seven-scene leave-one-scene-out and its follow-ups (N, P, Q) |
 | `finetune/<scene>.json` | fine-tuning pruned scenes (O) |
 | `finetune_pilot/<scene>.json`, `finetune_pilot/keep20/<scene>.json` | pilot for fine-tuning inside the fitness at 30 % and 20 % kept (R) |
-| `unseen_views/<scene><tag>.json` | every final genome on every view (I, J, L); `<tag>`: `_t41_w36` main, `_nosum`, `_cov`, `_v64`; main also `_loso`, `_equal`, `_averages` (N, P, Q) |
-| `photo_eval/<scene>.json` | photo metrics, size and FPS on test views (K) |
-| `runs/<run>/` | 4-gene runs (G): `plots.png`, `renders.jpg`, `images/`; `compare.png` summarizes them |
-| `showcase/` | presentation stills, GIF, wipe page, cross-scene table, per-view bars (`python -m easplatting.viz.showcase`); see Presentation kit |
-| `runs_halfres/` | half-res history, own [`README.md`](runs_halfres/README.md) |
-| [`CAPTIONS.md`](CAPTIONS.md) | figures picked for the writeup and their draft captions |
+| `archive/` | earlier work (E-H): own [`README.md`](archive/README.md) |
 
-`experiment.py`, `unseen_views.py` and `photo_eval.py` write here themselves; the other summaries are copied from `results/` by hand. **Commit this folder with each run.**
+`unseen_views.py`, `photo_eval.py`, `finetune.py` and `finetune_pilot.py` write here themselves; the other summaries are copied from `results/` by hand. **Commit this folder with each run.**
 `python scripts/runs/summarize_final.py` prints tables I-L; `scripts/runs/run_final_checks.sh` and `run_new_scenes.sh` produce them.
 
 ## Main results: weighted-feature genome, search floors 41 / 36
@@ -198,60 +201,9 @@ Size = uncompressed PLY, 248 bytes per Gaussian. Frame time = median single-view
 - **Quality:** the average loss against the photo is under 0.7 dB, but the mean hides the worst view and unseen views: see I, J and L for how often the 40 / 35 floors hold (they do not on every scene).
 - **What evolution adds over the 1-D sweep** is the gap between the sweep's and EA's rows in K and L: 0-9 points kept, so at most about 1.1x more speed. The cheap sweep already gives most of the benefit.
 
-## Without the margin: search floors 40 / 35
+## Follow-up studies
 
-**E. % kept (in brackets: runs that pass).** Same genome, budget and seeds. Best single score here: `max`, except bonsai `sum` (48.6).
-
-| Scene | CMA-ES | EA | Random | 4-gene CMA-ES | `max` sweep |
-|---|---|---|---|---|---|
-| bonsai | 39.6 (0/10) | 43.1 (0/10) | 51.0 (1/5) | 52.1 | 52.0 (0/1) |
-| counter | 37.1 (10/10) | 40.6 (8/10) | 47.6 (5/5) | 44.1 | 44.0 (0/1) |
-| garden | 50.9 (1/10) | 52.9 (2/10) | 56.3 (4/5) | 57.8 | 57.1 (0/1) |
-| bicycle | 51.3 (0/10) | 53.2 (5/10) | 56.7 (4/5) | 55.7 | 55.6 (0/1) |
-
-- **Why the margin:** passing runs go from 11 to 25 of 40 for CMA-ES and 15 to 25 for the EA, for 1-2 points more kept. Without it, bicycle's test mean
-  misses (39.0 dB, CMA-ES) and garden's and bonsai's worst view miss. The `max` sweep's test mean also fell just short of 40, so these comparisons are not matched.
-- CMA-ES keeps 4.3-8.9 points fewer than the best single score on fitness views, the EA 2.4-5.5. CMA-ES < EA < random everywhere (one-sided Mann-Whitney, p <= 0.0007).
-- **64 fitness views instead of a margin did not help** (CMA-ES, 3 seeds): no scene went from failing to passing, at twice the run time.
-
-## EA variants on bonsai (2026-11-29; search floors 40 / 35)
-**F.** Used to pick the EA. **Bonsai only, 3 seeds, no significance tests.** `weighted_tune/bonsai/summary.json`.
-
-| Method | % kept, mean (sample std) | Test mean dB | Test worst dB, mean (min) |
-|---|---|---|---|
-| 1-D sweep on `max` (deterministic) | 52.0 | 39.9 | 38.1 (38.1) |
-| CMA-ES | **39.7** (0.9) | 40.0 | 31.8 (31.6) |
-| `ga`: mutation only, step 0.1 | 42.1 (2.2) | 40.0 | 32.4 (31.9) |
-| `ga_cxdecay`: crossover, step 0.3 -> 0.01 | 42.3 (2.3) | 40.2 | 32.2 (31.2) |
-| `ga_cx02`: crossover, step 0.2 | 42.4 (1.2) | 41.0 | 32.1 (31.4) |
-| `ga_cx`: crossover, step 0.1 | 43.3 (2.0) | 41.2 | 33.2 (32.1) |
-| `ga_sa`: self-adaptive step | 43.5 (0.9) | 40.8 | 32.8 (31.6) |
-| `ga_sacx`: self-adaptive + crossover | 43.9 (2.4) | 40.4 | 32.4 (31.8) |
-| `ga_cx003`: crossover, step 0.03 | 47.3 (2.2) | 40.7 | 33.5 (33.3) |
-
-- **No variant beat the original EA**, so `ga` stays. Crossover and step-size changes move the mean by 0-2 points (within noise), except the small step 0.03, which is clearly worse.
-- CMA-ES keeps ~2.4 points fewer than the best EA.
-- On bonsai every evolved genome (bar `ga_cx003`) is about 8-12 points under the `max` sweep, **but misses the 35 dB worst-view floor on the test views** (31-34 dB), while the sweep holds it (38.1).
-
-## 4-gene genome (2026-11-20; search floors 40 / 35; `runs/<scene>_4g_v32_w35_imax_res1_sres1/`)
-**G.** Genes: opacity, max scale, max anisotropy, importance percentile (`max` score). Full-res fitness and scores, 32 views, mean >= 40 dB, worst >= 35 dB.
-EA / random / CMA-ES 10 seeds x 672 evaluations; 1-D sweeps with 12 bisection steps.
-
-| Scene | CMA-ES | Importance sweep | EA | Random | Opacity sweep | CMA-ES on test views, mean / min worst dB |
-|---|---|---|---|---|---|---|
-| bonsai | **52.1** | 52.0 | 55.5 | 65.3 | 73.1 | 39.9 / 38.1 |
-| counter | **44.1** | 44.0 | 46.6 | 57.4 | 63.8 | 40.0 / 36.9 |
-| garden | **57.8** | 57.1 | 59.6 | 69.1 | 64.8 | 39.8 / 35.9 |
-| bicycle | **55.7** | 55.6 | 57.8 | 68.8 | 71.4 | 39.5 / 36.7 |
-
-- **The importance gene is the big win:** the best opacity threshold keeps 7-21 points more.
-- **The EA does not earn its place on this space:** EA beats random (p <= 0.007) but loses to CMA-ES (p <= 0.002), which only ties the refined 1-D sweep: one basin.
-- **Resolution matters:** half-res fitness views or importance scores over-report quality outdoors (up to +13 points kept at full res).
-  `*_res1` (half-res scores) is the ablation; the path here is in [`runs_halfres/README.md`](runs_halfres/README.md).
-
-These are at 40 / 35 only, so there is no measured 4-gene vs 10-feature comparison at 41 / 36.
-
-## Leave-one-scene-out on seven scenes (2026-12-03; 41 / 36)
+### Leave-one-scene-out on seven scenes (2026-12-03; 41 / 36)
 Plan and success criteria written before the runs (`docs/archive/analysis_plans.md`, "does the EA earn its place?"). Weights evolved jointly on six scenes (1,312 evaluations,
 every scene must hold both floors), then only the cutoff re-fit on the seventh (12 evaluations). 10 seeds; no run was infeasible in training.
 `averaged`: no joint search, the mean of the other six scenes' own EA genomes, cutoff re-fit (one genome per scene). `python scripts/runs/summarize_earn.py`
@@ -283,58 +235,7 @@ Single-genome columns are out of 1, the others out of 10 runs. **Applied criteri
   but only about as often as the scene's own `max` sweep (5.0), and while keeping more Gaussians. The equal-size comparison (P) shows most of that gap was less pruning.
 - A joint `max` cutoff applied as it is keeps 60.4 % on the six folds that train on stump (stump sets it); with stump held out, 58.9 %, which misses stump's fitness-view floors.
 
-## Fine-tuning pruned scenes (2026-12-02 and 12-04; one seed per scene)
-Study 2 on counter and garden gave a hint; its two readings were then written down for the other five scenes before running them (`docs/archive/analysis_plans.md`).
-
-**O. PSNR against the photos on test views, before -> after 3,000 steps** (fixed mask, no densification; `python -m easplatting.runs.finetune`;
-50 and 40 %, SSIM and LPIPS in `finetune/<scene>.json`). EA = the weights of the scene's median-kept main-study EA seed, sweep = `max`, cutoff moved to each size.
-"EA 30 % gap" = behind the unpruned scene fine-tuned the same way: PSNR, and how much higher (worse) LPIPS is.
-
-| Scene | unpruned, fine-tuned | EA 30 % | sweep 30 % | EA 20 % | sweep 20 % | EA 30 % gap |
-|---|---|---|---|---|---|---|
-| bonsai | 32.27 | 29.44 -> 31.97 | 26.78 -> 31.18 | 25.96 -> 31.28 | 24.10 -> 29.79 | 0.30 dB, 3.7 % |
-| bicycle | 25.22 | 22.57 -> 25.13 | 23.14 -> 25.13 | 18.18 -> 24.96 | 21.04 -> 24.77 | 0.09 dB, 7.5 % |
-| kitchen | 31.16 | 28.66 -> 31.07 | 26.68 -> 30.97 | 25.53 -> 30.77 | 22.84 -> 30.51 | 0.08 dB, 5.8 % |
-| room | 31.46 | 30.74 -> 31.32 | 29.89 -> 31.30 | 28.80 -> 31.10 | 27.51 -> 30.93 | 0.14 dB, 2.0 % |
-| stump | 26.52 | 24.79 -> 26.51 | 24.87 -> 26.50 | 22.67 -> 26.40 | 22.54 -> 26.24 | 0.01 dB, 4.1 % |
-| counter (hint) | 29.03 | 27.86 -> 28.92 | 27.31 -> 28.81 | 25.94 -> 28.58 | 25.18 -> 28.36 | 0.11 dB, 4.2 % |
-| garden (hint) | 27.39 | 25.29 -> 27.33 | 24.37 -> 27.19 | 22.75 -> 27.12 | 21.56 -> 26.71 | 0.06 dB, 5.8 % |
-
-**Written readings, on the five new scenes (needed 4 of 5):**
-- **Near unpruned: supported, 4 of 5.** At 30 % kept the fine-tuned EA mask is within 0.2 dB of the fine-tuned unpruned scene everywhere but bonsai (0.30). At 20 % the gap is 0.11-0.99 dB.
-- **EA over sweep: not supported, 1 of 5:** only bonsai has a 0.1 dB lead after fine-tuning at 3 or more sizes. At 50 % kept the two masks end within 0.06 dB of each other
-  on all seven scenes; at 20 % the EA mask leads on all seven (0.17-1.49 dB).
-
-**Descriptive:**
-- The PSNR result does not carry over fully to LPIPS: at 30 % it stays 2.0-7.5 % worse than unpruned. On bicycle and stump LPIPS prefers the sweep mask at some sizes where PSNR prefers EA or ties.
-- Fine-tuning barely moves the unpruned scenes (-0.08 to +0.04 dB), so the recovery is not just extra training. Against the untouched unpruned scene EA 30 % is 0.02-0.27 dB behind.
-- Before fine-tuning the EA mask is not always the better one far below its evolved size (bicycle: 18.18 against 21.04 dB at 20 %).
-- One seed per scene, no comparison with published pruning-with-fine-tuning methods. Bonsai's and room's own EA genomes miss 40 / 35 on test views to begin with.
-
-## Pilot: fine-tuning inside the fitness (2026-12-04; counter, 30 % and 20 % kept)
-Is an EA that briefly fine-tunes each candidate worth building? Criteria written before each run. 20 masks: the 10 EA weight sets, the `max` sweep, 9 random weight sets;
-every 6th train view is never fine-tuned on. `python -m easplatting.runs.finetune_pilot`, `finetune_pilot/counter.json` (30 %), `finetune_pilot/keep20/counter.json` (`--keep 0.2`).
-
-**R. Spearman rank correlation of the held-back train view score with the test PSNR after 3,000 steps** (all 20 masks / 11 non-random), and the readings.
-
-| | 30 % kept | 20 % kept |
-|---|---|---|
-| no fine-tuning | 0.88 / 0.49 | 0.86 / 0.41 |
-| after 200 steps | 0.90 / 0.67 | 0.96 / 0.87 |
-| gain from picking by the 200-step score, dB (needed 0.05 and more than the seed range) | 0.00 | -0.00 |
-| range of one mask over three seeds, dB | 0.06 | 0.07 |
-| range of the 11 non-random masks after 3,000 steps, dB | 0.11 | 0.28 |
-| **verdict** | **not worth building** | **not worth building** |
-
-- **A short fine-tune predicts a long one: met at both sizes** (needed 0.8 and 0.6), weakly at 30 %, clearly at 20 %. The correlation over all 20 owes much to the random masks, and the 200-step run is
-  the first 200 steps of the 3,000-step one (same seed), so they share some of their path.
-- **It adds something: not met at either size.**
-- **30 %: little to gain.** With that seed noise, a range of about 0.1 dB over 11 masks is what chance would give. One random weight set ranks first (28.85 dB), within noise of the best EA mask (28.84).
-- **20 %: masks do differ** (0.28 dB), but the plain fitness already picks near the best: its choice ends at 28.51 dB, the 200-step choice at 28.51, the best mask at 28.53.
-- Limits: one scene. The adds-something reading rests on one top pick; without fine-tuning the ranking among non-random masks is weak (0.41), so another set of masks might pick worse. Counter showed no
-  EA / sweep flip before and after fine-tuning at 20 % (O; bicycle did). PSNRs run slightly under table O: fewer training views.
-
-## Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
+### Follow-ups on the borrowed-weight leads (2026-12-04; 41 / 36)
 Criteria written and committed before the runs (`docs/archive/analysis_plans.md`). Same seven scenes the leads came from, so a check, not a test on new data.
 `scripts/runs/run_followups.sh`; numbers from `summarize_earn.py`.
 
@@ -373,45 +274,53 @@ Runs passing 40 / 35 on all unseen views, of 10 (in brackets: on test views).
 - **Averaging does not transfer by study 1's rule:** 2+ points under the sweep on 5 of 7 (enough), but test passes summed 4.6 against the sweep's 6.0. All unseen views: 2.8 against 5.0.
 - The averages keep 3.4 points fewer than the joint EA and pass less often (test 4.6 against 5.3, unseen 2.8 against 4.1): size traded for passes.
 
-## Reading the run figures
-- **`plots.png`:** A best feasible % kept vs evaluations | B every evaluation in the (% kept, mean PSNR) plane | C best genome per run |
-  D the same genomes on fitness, all train and test views, and the worst test view.
-- **`renders.jpg`** (`python -m easplatting.viz.strip results/<run>`, GPU): unpruned | best EA | importance sweep | opacity sweep, on the EA genome's worst and median test views,
-  with renders, error maps and a zoom of the worst window. `images/` has each panel lossless at full resolution with an index (~17 MB per run, published only with `--publish-images`).
-- Redo a run's figures without rerunning the search: `python -m easplatting.viz.plot_run results/<run>`.
+### Fine-tuning pruned scenes (2026-12-02 and 12-04; one seed per scene)
+Study 2 on counter and garden gave a hint; its two readings were then written down for the other five scenes before running them (`docs/archive/analysis_plans.md`).
 
-## Presentation kit
-**Story:** (1) prune pretrained 3DGS scenes by evolution, no retraining; (2) opacity / scale / anisotropy thresholds barely beat a 1-D sweep;
-(3) an importance score is the big gain, but on 4 genes CMA-ES only ties a sweep; (4) full resolution, a worst-view floor and a safety margin keep results honest;
-(5) over 10 per-Gaussian features evolution keeps 2.5-8 points fewer Gaussians than the best single score and holds 40 / 35 on test views in about half the runs,
-but on all unseen views only the EA on counter (10 of 10), about half of garden and kitchen with coverage-picked views hold up; not bicycle, room or stump (I, L);
-(6) CMA-ES vs EA: CMA-ES keeps 2.4-3.3 points fewer, the EA passes unseen views more often (18 vs 9 of 40; 4 vs 3 of 30 on new scenes), though not compared at equal size; (7) limits: fitness views decide how well it generalizes
-(coverage-picked ones helped on bicycle and kitchen), and one bonsai view stays damaged. Photo metrics, size and FPS: K, L, M.
-(8) Borrowed weights (N): joint leave-one-scene-out did **not** beat each scene's own sweep as planned. Its two leads were then checked (P, Q): averaged
-genomes prune more than the sweep but pass less often; the better view generalization of borrowed weights was mostly less pruning (a marginal, scene-dependent edge remains for CMA-ES). (9) Fine-tuning (O), one seed: at 30 % kept, PSNR comes back to within 0.2 dB of unpruned on 4 of 5 new scenes (LPIPS stays a few % worse);
-after fine-tuning the evolved mask beats the sweep mask clearly only at heavy pruning. Fine-tuning inside the search did not pass its pilot (R).
+**O. PSNR against the photos on test views, before -> after 3,000 steps** (fixed mask, no densification; `python -m easplatting.runs.finetune`;
+50 and 40 %, SSIM and LPIPS in `finetune/<scene>.json`). EA = the weights of the scene's median-kept main-study EA seed, sweep = `max`, cutoff moved to each size.
+"EA 30 % gap" = behind the unpruned scene fine-tuned the same way: PSNR, and how much higher (worse) LPIPS is.
 
-**Have:** `compare.png` (4-gene summary), `runs/*/plots.png`, `runs/*/renders.jpg` and `images/`, the tables above.
-**Videos** (not committed): `python -m easplatting.viz.orbit --run <results folder> [--path flythrough]`. Demo: `results/weighted/counter_t41_w36/orbit.mp4` and
-`flythrough.mp4` (the EA seed that keeps fewest, not the median one). **Show the flythrough:** it stays near the captured cameras (39.1 dB vs unpruned at its middle
-frame); the orbit leaves them, where pruned and unpruned differ far more (28.1 dB at its middle frame). Also rendered: a no-margin bonsai genome (38.2% kept), which damages `DSCF5661`.
+| Scene | unpruned, fine-tuned | EA 30 % | sweep 30 % | EA 20 % | sweep 20 % | EA 30 % gap |
+|---|---|---|---|---|---|---|
+| bonsai | 32.27 | 29.44 -> 31.97 | 26.78 -> 31.18 | 25.96 -> 31.28 | 24.10 -> 29.79 | 0.30 dB, 3.7 % |
+| bicycle | 25.22 | 22.57 -> 25.13 | 23.14 -> 25.13 | 18.18 -> 24.96 | 21.04 -> 24.77 | 0.09 dB, 7.5 % |
+| kitchen | 31.16 | 28.66 -> 31.07 | 26.68 -> 30.97 | 25.53 -> 30.77 | 22.84 -> 30.51 | 0.08 dB, 5.8 % |
+| room | 31.46 | 30.74 -> 31.32 | 29.89 -> 31.30 | 28.80 -> 31.10 | 27.51 -> 30.93 | 0.14 dB, 2.0 % |
+| stump | 26.52 | 24.79 -> 26.51 | 24.87 -> 26.50 | 22.67 -> 26.40 | 22.54 -> 26.24 | 0.01 dB, 4.1 % |
+| counter (hint) | 29.03 | 27.86 -> 28.92 | 27.31 -> 28.81 | 25.94 -> 28.58 | 25.18 -> 28.36 | 0.11 dB, 4.2 % |
+| garden (hint) | 27.39 | 25.29 -> 27.33 | 24.37 -> 27.19 | 22.75 -> 27.12 | 21.56 -> 26.71 | 0.06 dB, 5.8 % |
 
-**Made (`figures/showcase/`, from `python -m easplatting.viz.showcase`; the genome is the median-kept EA run of the main study, not the best seed):**
-- removed-only and error stills: `<scene>/stills_median.jpg`, `stills_worst.jpg` (median and worst test view of that genome)
-- steps 100 -> 40% kept: `<scene>/steps.jpg`, and `counter/wipe.html` (open in a browser: wipe + kept slider; one genome's weights, only the cutoff moves)
-- evolution animation (best mask per generation): `counter/evolution.gif`, `<scene>/evolution.jpg`
-- method race with renders (sweep / random / CMA-ES / EA, median seed each, equal evaluations): `<scene>/race_median.jpg`, `race_worst.jpg`
-- half-res vs full-res failure view: `bicycle/halfres_failure.jpg` (the half-res search's worst view at full res: 27.2 dB, a pass at half res)
-- cross-scene table with thumbnails, PSNR vs photo and FPS: `cross_scene.jpg`
-- per-view PSNR bars on every camera view, fitness / test / other-train coloured: `per_view_psnr.png`
-- search curves of the main study (EA / CMA-ES / random against the sweep; no random runs on kitchen, room, stump): `search_curves.png`
-- leave-one-scene-out (N): `transfer.png` (every run; hollow = misses 40 / 35 on test views), `<scene>/transfer_median.jpg`, `transfer_worst.jpg` (renders and error maps)
-- fine-tuning (`python -m easplatting.viz.plot_earn finetune`; `--paper` adds `<name>_paper.png` without the in-image title): `finetune.png`, `finetune_<scene>.jpg` (bottom row zooms on the region pruning changed most)
-- how each step works (`python -m easplatting.viz.explain`, `explain/`): the whole method (`pipeline.png`, `pipeline.gif`), one EA run generation by generation
-  (`search_<scene>.gif`), which cameras are searched / held out (`views_<scene>.png`), leave one scene out (`loso.gif`), unpruned -> pruned -> fine-tuned
-  (`finetune_<scene>.gif`, zoomed on the most changed region). Rendered (`scripts/runs/run_visuals.sh`): the genome's score blended per pixel next to `max` alone
-  (`score_<scene>.jpg`, counter, garden, bicycle; contrast stretched per panel), the cutoff moving (`cutoff_counter.gif`), one genome scored view by view
-  (`fitness_counter.gif`), a new camera path (`orbit_counter.gif`). Garden and bicycle GIFs are tracked as smaller copies (`*_small.gif`, `explain small`); full size in `results/showcase/explain/` (not tracked, ~12 MB a scene).
-- pruned `.ply` for a web viewer: only exported (`results/showcase/counter_ga_pruned.ply`, 125 MB, git-ignored; 505,750 of 1,197,099 Gaussians). Not hosted: open it in any
-  splat viewer (e.g. drag it into SuperSplat in a browser, nothing uploaded) or `python -m easplatting.viz.viewer`. Evolution GIF and wipe page are kept for counter only.
-Label every figure with resolution and floors.
+**Written readings, on the five new scenes (needed 4 of 5):**
+- **Near unpruned: supported, 4 of 5.** At 30 % kept the fine-tuned EA mask is within 0.2 dB of the fine-tuned unpruned scene everywhere but bonsai (0.30). At 20 % the gap is 0.11-0.99 dB.
+- **EA over sweep: not supported, 1 of 5:** only bonsai has a 0.1 dB lead after fine-tuning at 3 or more sizes. At 50 % kept the two masks end within 0.06 dB of each other
+  on all seven scenes; at 20 % the EA mask leads on all seven (0.17-1.49 dB).
+
+**Descriptive:**
+- The PSNR result does not carry over fully to LPIPS: at 30 % it stays 2.0-7.5 % worse than unpruned. On bicycle and stump LPIPS prefers the sweep mask at some sizes where PSNR prefers EA or ties.
+- Fine-tuning barely moves the unpruned scenes (-0.08 to +0.04 dB), so the recovery is not just extra training. Against the untouched unpruned scene EA 30 % is 0.02-0.27 dB behind.
+- Before fine-tuning the EA mask is not always the better one far below its evolved size (bicycle: 18.18 against 21.04 dB at 20 %).
+- One seed per scene, no comparison with published pruning-with-fine-tuning methods. Bonsai's and room's own EA genomes miss 40 / 35 on test views to begin with.
+
+### Pilot: fine-tuning inside the fitness (2026-12-04; counter, 30 % and 20 % kept)
+Is an EA that briefly fine-tunes each candidate worth building? Criteria written before each run. 20 masks: the 10 EA weight sets, the `max` sweep, 9 random weight sets;
+every 6th train view is never fine-tuned on. `python -m easplatting.runs.finetune_pilot`, `finetune_pilot/counter.json` (30 %), `finetune_pilot/keep20/counter.json` (`--keep 0.2`).
+
+**R. Spearman rank correlation of the held-back train view score with the test PSNR after 3,000 steps** (all 20 masks / 11 non-random), and the readings.
+
+| | 30 % kept | 20 % kept |
+|---|---|---|
+| no fine-tuning | 0.88 / 0.49 | 0.86 / 0.41 |
+| after 200 steps | 0.90 / 0.67 | 0.96 / 0.87 |
+| gain from picking by the 200-step score, dB (needed 0.05 and more than the seed range) | 0.00 | -0.00 |
+| range of one mask over three seeds, dB | 0.06 | 0.07 |
+| range of the 11 non-random masks after 3,000 steps, dB | 0.11 | 0.28 |
+| **verdict** | **not worth building** | **not worth building** |
+
+- **A short fine-tune predicts a long one: met at both sizes** (needed 0.8 and 0.6), weakly at 30 %, clearly at 20 %. The correlation over all 20 owes much to the random masks, and the 200-step run is
+  the first 200 steps of the 3,000-step one (same seed), so they share some of their path.
+- **It adds something: not met at either size.**
+- **30 %: little to gain.** With that seed noise, a range of about 0.1 dB over 11 masks is what chance would give. One random weight set ranks first (28.85 dB), within noise of the best EA mask (28.84).
+- **20 %: masks do differ** (0.28 dB), but the plain fitness already picks near the best: its choice ends at 28.51 dB, the 200-step choice at 28.51, the best mask at 28.53.
+- Limits: one scene. The adds-something reading rests on one top pick; without fine-tuning the ranking among non-random masks is weak (0.41), so another set of masks might pick worse. Counter showed no
+  EA / sweep flip before and after fine-tuning at 20 % (O; bicycle did). PSNRs run slightly under table O: fewer training views.

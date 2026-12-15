@@ -2,8 +2,8 @@
 
 How to set up, run, check and measure everything. Commands run from the repo root with the env active
 (`conda activate gsprune`); tools are `python -m easplatting.<folder>.<name>` (what each module does: the README layout).
-Sections 0-7 set up and verify the pipeline, 8 is for GPU jobs from Claude Code, 9 lists the EA tools and 10 the batch
-script behind each study. Why things are set the way they are: [`EA_PLAN.md`](EA_PLAN.md).
+Sections 0-7 set up and verify the pipeline, 8 is for GPU jobs from Claude Code, 9 lists the EA tools (9.1 is the main
+experiment) and 10 the batch script behind each study. Why things are set the way they are: [`EA_PLAN.md`](EA_PLAN.md).
 
 ## 0. Check the machine first
 
@@ -146,31 +146,7 @@ Needs the scene data and NerfBaselines checkpoints (`bash scripts/setup/get_data
 kitchen, room and stump). Importance scores and features are computed once per scene and cached in `results/cache/`. Defaults are in each tool's `--help`.
 **Code defaults are the older settings** (40 / 35 floors; for `experiment.py` also 8 half-res views): the main setting needs the flags below.
 
-### 9.1 4-gene genome (`runs/experiment.py`, `runs/front.py`, `runs/rescore.py`)
-
-```bash
-python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 --score-scale 1 \
-    --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # the full-res 4-gene protocol (folder gets _res1_sres1)
-python -m easplatting.runs.experiment --scene bonsai                       # defaults: ga,random,sweep, 3 seeds, 8 half-res views, mean PSNR >= 40 dB
-python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
-python -m easplatting.runs.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
-python -m easplatting.runs.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
-```
-
-The half-res runs these flags grew out of are in [`figures/runs_halfres/README.md`](../figures/runs_halfres/README.md).
-Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
-loss vs the photos), `--parents/--children/--generations/--mutation` (EA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
-`density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
-`fisher` did not work well alone).
-
-**Outputs.** `results/<run>/` holds `log.jsonl` (one row per evaluation) and `summary.json` (best genome per run, held-out PSNRs) plus `renders.jpg` and the full-resolution
-`images/`. The run name is `<scene>_<genes>g[_v<views>][_w<floor>][_i<mode>][_cov|_L<loss>]` (fronts: `<scene>_front_v<views>[_i<mode>]`). Each run also publishes
-`plots.png` (or `front.png`), `renders.jpg` and `summary.json` into the tracked `figures/runs/<run>/` and refreshes `figures/compare.png`: **commit `figures/` with every run**.
-
-Redo a run's figures without rerunning the search: `python -m easplatting.viz.plot_run results/<run>` (plots + `compare.png`; `--all` also copies
-the half-res runs into `figures/runs/`; `--images` publishes the full-resolution images, ~17 MB), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU).
-
-### 9.2 Weighted-feature genome, one scene (`runs/weighted.py`): the main study
+### 9.1 The main experiment: weighted-feature genome, one scene (`runs/weighted.py`)
 
 Genome: one weight per per-Gaussian feature rank (10 features) plus one cutoff. Full-res fitness and scores, 32 views, 1,312 evaluations per run.
 **Main setting: `--tau 41 --worst-tau 36`.**
@@ -188,7 +164,7 @@ Methods: `sweep`, `cmaes`, `random`, `ga` (mutation only) and the EA variants `g
 Output: `results/weighted/<scene>/`; non-default `--tau/--worst-tau`, `--views`, `--evals`, `--drop` or `--view-select coverage` add a suffix
 (`_t41_w36`, `_v64`, `_e672`, `_nosum`, `_cov`), so the main study is `results/weighted/<scene>_t41_w36/`. Finished runs are skipped on restart.
 
-### 9.3 Checks on finished genomes (no new search)
+### 9.2 Checks on finished genomes (no new search)
 
 ```bash
 python -m easplatting.runs.unseen_views --scene bonsai --tags _t41_w36 _t41_w36_nosum   # every genome on every view -> figures/unseen_views/; --loso, --averages, --equal
@@ -196,7 +172,7 @@ python -m easplatting.runs.worst_views --scene bonsai                       # pe
 python -m easplatting.runs.photo_eval --scene bonsai --extra _t41_w36_nosum         # photo metrics, size, FPS on test views -> figures/photo_eval/ (idle GPU)
 ```
 
-### 9.4 Across scenes and fine-tuning
+### 9.3 Across scenes and fine-tuning
 
 ```bash
 python -m easplatting.runs.loso --held-out bonsai --seeds 3 --methods sweep,cmaes,ga   # evolve on the other three, apply to bonsai -> results/loso/<held out>/
@@ -205,7 +181,7 @@ python -m easplatting.runs.finetune --scene counter                     # fine-t
 python -m easplatting.runs.finetune_pilot --scene counter --keep 0.2 --out figures/finetune_pilot/keep20   # pilot at 20 % kept (~1 h)
 ```
 
-### 9.5 Presentation figures and videos
+### 9.4 Presentation figures and videos
 
 ```bash
 python -m easplatting.viz.showcase --help                                   # stills, GIF, wipe page, tables -> figures/showcase/
@@ -216,6 +192,32 @@ python -m easplatting.viz.prune_video sweep overshoot evolution --scene counter 
 ```
 
 Shot list and steps for the pruning videos: [`RENDERS.md`](RENDERS.md).
+
+### 9.5 Earlier work: the 4-gene genome (`runs/experiment.py`, `runs/front.py`, `runs/rescore.py`)
+
+Results in [`figures/archive/`](../figures/archive/README.md); new runs publish there too.
+
+```bash
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance max --fit-scale 1 --score-scale 1 \
+    --methods ga,random,cmaes,sweep --sweep-refine 12 --seeds 10      # the full-res 4-gene protocol (folder gets _res1_sres1)
+python -m easplatting.runs.experiment --scene bonsai                       # defaults: ga,random,sweep, 3 seeds, 8 half-res views, mean PSNR >= 40 dB
+python -m easplatting.runs.experiment --scene bonsai --views 32 --worst-tau 35 --importance density --methods sweep   # score screening
+python -m easplatting.runs.rescore --runs bonsai_4g_v32_w35_imax          # re-score a finished run's genomes at full res, no new search
+python -m easplatting.runs.front --scene bonsai --views 32 --importance max           # NSGA-II / MAP-Elites / random / sweeps, size-quality fronts
+```
+
+The half-res runs these flags grew out of are in [`figures/archive/runs_halfres/README.md`](../figures/archive/runs_halfres/README.md).
+Other options: `--genes 3` (thresholds only), `--view-select coverage` (fitness views by camera coverage), `--allowed-loss 0.5` (derive tau from an allowed real
+loss vs the photos), `--parents/--children/--generations/--mutation` (EA budget: 32 + 64 x 10 = 672 evaluations), `--publish-images`. Importance modes: `sum`, `max`,
+`density`, `lg`, `learned`, `learned2`, `fisher` (`learned` is broken and kept to reproduce old runs, `learned2` is the repaired one; `learned` and
+`fisher` did not work well alone).
+
+**Outputs.** `results/<run>/` holds `log.jsonl` (one row per evaluation) and `summary.json` (best genome per run, held-out PSNRs) plus `renders.jpg` and the full-resolution
+`images/`. The run name is `<scene>_<genes>g[_v<views>][_w<floor>][_i<mode>][_cov|_L<loss>]` (fronts: `<scene>_front_v<views>[_i<mode>]`). Each run also publishes
+`plots.png` (or `front.png`), `renders.jpg` and `summary.json` into the tracked `figures/archive/runs/<run>/` and refreshes `figures/archive/compare.png`: **commit `figures/` with every run**.
+
+Redo a run's figures without rerunning the search: `python -m easplatting.viz.plot_run results/<run>` (plots + `compare.png`; `--all` also copies
+the half-res runs; `--images` publishes the full-resolution images, ~17 MB), `python -m easplatting.viz.strip results/<run>` (renders; needs the GPU).
 
 ## 10. Batch scripts: one per study
 

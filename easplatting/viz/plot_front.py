@@ -35,7 +35,7 @@ LABEL = {
     "random": "random",
     "sweep": "1-D sweeps",
 }
-FIG_DIR = Path("figures")
+FIG_DIR = Path("figures/archive")
 
 
 def best_run(runs, method):
@@ -134,7 +134,7 @@ def plot_front(run_dir, out=None):
 
 
 def publish_front(run_dir, fig_dir=FIG_DIR):
-    # front.png and summary.json into the tracked figures/runs/<run>/
+    # front.png and summary.json into the tracked figures/archive/runs/<run>/
     run_dir = Path(run_dir)
     dest = Path(fig_dir) / "runs" / run_dir.name
     dest.mkdir(parents=True, exist_ok=True)

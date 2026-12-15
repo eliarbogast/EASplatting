@@ -85,7 +85,7 @@ At this size the differences are barely visible.
 Bicycle, a training view rendered at full resolution, for the early 4-gene genome. Searched with half-resolution views and scores, the genome keeps 53.3 % and looks feasible,
 but at full resolution this view drops to 27.2 dB; searched at full resolution it keeps 56.2 % and holds 40.3 dB. Half resolution over-reports quality outdoors (up to 13 points kept). [G]
 
-Left out: `compare.png` (4-gene history, nine panels of mostly half-res settings; table G says it better), `evolution.jpg/gif`, `transfer_*.jpg`, `race_worst.jpg`,
+Left out: `archive/compare.png` (4-gene history, nine panels of mostly half-res settings; table G says it better), `evolution.jpg/gif`, `transfer_*.jpg`, `race_worst.jpg`,
 the GIFs and videos (presentation only).
 
 ---

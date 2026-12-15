@@ -4,7 +4,7 @@
 
 Methods: ga, random, cmaes (same budget), sweep (1-D sweep of each gene alone).
 All minimise the kept fraction subject to PSNR >= tau vs the unpruned render.
-Writes results/<run>/log.jsonl and summary.json and publishes figures/runs/<run>/.
+Writes results/<run>/log.jsonl and summary.json and publishes figures/archive/runs/<run>/.
 """
 
 import argparse
@@ -292,7 +292,7 @@ def main():
     ap.add_argument(
         "--publish-images",
         action="store_true",
-        help="also commit-ready copy of the full-resolution images (~17 MB) in figures/",
+        help="also commit-ready copy of the full-resolution images (~17 MB) in figures/archive/",
     )
     args = ap.parse_args()
     n = args.genes

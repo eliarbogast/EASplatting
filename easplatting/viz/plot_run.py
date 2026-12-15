@@ -4,7 +4,7 @@
     python -m easplatting.viz.plot_run --all
 
 plots.png: A best % kept vs evaluations, B kept vs PSNR, C best per run, D held-out check.
-experiment.py publishes into the tracked figures/runs/<run>/; commit it with the run.
+experiment.py publishes into the tracked figures/archive/runs/<run>/; commit it with the run.
 """
 
 import argparse
@@ -291,7 +291,7 @@ def plot_run(run_dir, out=None):
     return out
 
 
-FIG_DIR = Path("figures")
+FIG_DIR = Path("figures/archive")
 
 
 def plot_compare(results_dir="results", out=None):
@@ -399,7 +399,7 @@ def plot_compare(results_dir="results", out=None):
 
 
 def publish(run_dir, fig_dir=FIG_DIR, images=False):
-    # Copy a run's plots.png, summary.json, renders.jpg into the tracked figures/runs/<run>/ and refresh compare.png.
+    # Copy a run's plots.png, summary.json, renders.jpg into the tracked figures/archive/runs/<run>/ and refresh compare.png.
     # images=True also copies the full-resolution images/ (~17 MB per run, so opt-in: python -m easplatting.viz.plot_run <run> --images).
     run_dir = Path(run_dir)
     dest = Path(fig_dir) / "runs" / run_dir.name
@@ -423,7 +423,7 @@ def main():
     ap.add_argument(
         "--all",
         action="store_true",
-        help="every run under results/, plus figures/compare.png",
+        help="every run under results/, plus figures/archive/compare.png",
     )
     ap.add_argument(
         "--images",

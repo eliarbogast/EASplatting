@@ -12,9 +12,11 @@ Status, findings and next steps: `docs/EA_PLAN.md`. Results: `figures/README.md`
 - `docs/EA_PLAN.md`: status, decisions, next steps, compute budget, how fitness is measured, open questions.
 - `docs/RUNNING.md`: how to run, check and measure things; the `gpu-run` recipe (section 8); every EA tool with its
   options (section 9); the batch scripts, one per study (section 10).
-- `figures/README.md`: every result table and the presentation notes.
+- `figures/README.md`: every result table, main experiment first, then the follow-ups. `figures/CAPTIONS.md`: the writeup
+  figures and captions; `figures/showcase/README.md`: the presentation material; `figures/archive/`: earlier results (4-gene,
+  half-res, no margin), where new 4-gene runs still publish.
 - `docs/BACKGROUND.md`: long reference written before the EA (metrics, fitness options, baselines, pitfalls).
-- `docs/archive/`: history only. Don't update it; move retired material there (with a line in its README) instead of
+- `docs/archive/` and `figures/archive/`: history only. Don't update it; move retired material there (with a line in its README) instead of
   deleting it. Paths and commands in it are as they were then.
 
 Code lives in the `easplatting/` package (`scene/`, `pruning/`, `search/`, `runs/`, `viz/`); run tools as

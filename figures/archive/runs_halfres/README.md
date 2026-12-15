@@ -1,7 +1,7 @@
 # Earlier 4-gene results (half-res runs and the move to full res)
 
 History, kept for how the protocol was chosen: **not headline numbers** (half-res fitness over-reports quality outdoors).
-Current results: [`../README.md`](../README.md). Folder paths below are relative to `figures/`.
+Current results: [`../../README.md`](../../README.md); the rest of the earlier work: [`../README.md`](../README.md). Folder paths below are relative to `figures/archive/`.
 Fronts, `<scene>_front_*/front.png`: A fronts on the fitness views | B hypervolume vs evaluations | C best fronts on test views | D MAP-Elites archive.
 
 ## Half-res fitness, summed importance (2026-11-18; 4 genes, 3 seeds, 672 evals per GA/random run, sweeps 64 evals per gene)
